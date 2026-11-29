@@ -8,3 +8,5 @@ sheets/
 *.log
 mix.wav
 pv/
+frv/
+test_h/

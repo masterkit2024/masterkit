@@ -36,19 +36,19 @@ const TEXTS=[
   {a:76.9,b:78.55,big:[['СЕГОДНЯ'],['—'],['НЕ'],['ПОНЕДЕЛЬНИК']]},
   {a:78.78,b:99,small:'ЗНАЧИТ,',big:[['САМОЕ',RED,80.55],['ВРЕМЯ',RED,80.75]]},
 ];
-const K=(t,x,z,r=0,y)=>({t,x,z,r,y:y??-187/z});
+const K=(t,x,z,r=0,y,xv,zv)=>{const Z=V?(zv??z*.85):z;return{t,x:V?(xv??x):x,z:Z,r,y:V?-187/Z:(y??-187/Z)};};
 const CAM=[
-  K(0,120,1.2,.006),K(3.4,120,1.27,-.004),K(4.0,40,1.38,0),K(8.9,60,1.48,.006),
-  K(9.5,3000,1.35,-.006),K(16.4,3020,1.45,.006),
+  K(0,120,1.2,.006,undefined,40,1.25),K(3.4,120,1.27,-.004,undefined,40,1.3),K(4.0,40,1.38,0,undefined,40,1.3),K(8.9,60,1.48,.006,undefined,40,1.35),
+  K(9.5,3000,1.35,-.006,undefined,3000,1.4),K(16.4,3020,1.45,.006,undefined,3000,1.45),
   K(17.2,5600,1.6,0),K(19.6,5620,1.65,.004),K(20.2,5850,1.6,-.004),K(21.3,5860,1.65,0),K(21.8,6150,1.6,.004),K(23.8,6160,1.65,0),K(24.3,6420,1.55,-.004),K(25.4,6560,1.4,0),K(26.8,6600,1.38,.004),
-  K(27.5,9000,1.25,0,-260),K(31.3,9000,1.3,-.004,-260),K(31.8,9000,1.45,0,-220),K(33.0,9000,1.5,.004,-220),
-  K(33.6,12000,2.1,0),K(35.8,12000,2.3,-.004),K(36.3,12150,1.55,0),K(38.1,12180,1.6,.004),K(38.6,12450,1.75,0),K(41.1,12460,1.85,-.004),
-  K(41.7,15000,1.45,0),K(45.2,15000,1.5,.004),K(45.6,15150,1.35,0,-200),K(47.4,15150,1.4,-.004,-200),
-  K(47.9,18000,2.0,0),K(49.7,18000,2.15,.004),K(50.2,18150,1.6,0),K(55.2,18200,1.7,-.004),
-  K(55.7,20750,2.0,0),K(58.0,20760,2.05,.004),K(58.4,21350,2.0,0),K(60.6,21360,2.05,-.004),K(61.0,21950,1.9,0),K(63.6,21960,2.0,.004),
-  K(64.2,24000,1.7,0),K(65.3,24000,1.75,-.004),K(65.7,24150,1.45,0,-230),K(68.1,24150,1.5,.004,-230),K(68.6,24650,1.8,0),K(70.8,24660,1.95,-.004),
-  K(71.3,27000,1.55,0),K(74.5,27020,1.65,.004),
-  K(75.0,30100,1.15,0),K(78.6,30120,1.22,-.004),K(80.4,30080,1.32,0),K(83.6,30080,1.4,.006),
+  K(27.5,9000,1.25,0,-260,9000,1.05),K(31.3,9000,1.3,-.004,-260,9000,1.08),K(31.8,9000,1.45,0,-220,9000,1.08),K(33.0,9000,1.5,.004,-220,9000,1.1),
+  K(33.6,12000,2.1,0,undefined,12000,1.9),K(35.8,12000,2.3,-.004,undefined,12000,2.0),K(36.3,12150,1.55,0,undefined,12080,1.5),K(38.1,12180,1.6,.004,undefined,12090,1.55),K(38.6,12450,1.75,0,undefined,12090,1.6),K(41.1,12460,1.85,-.004,undefined,12090,1.65),
+  K(41.7,15000,1.45,0,undefined,15000,1.2),K(45.2,15000,1.5,.004,undefined,15000,1.25),K(45.6,15150,1.35,0,-200,15000,1.2),K(47.4,15150,1.4,-.004,-200,15000,1.25),
+  K(47.9,18000,2.0,0,undefined,18000,1.8),K(49.7,18000,2.15,.004,undefined,18000,1.9),K(50.2,18150,1.6,0,undefined,18000,1.5),K(55.2,18200,1.7,-.004,undefined,18000,1.55),
+  K(55.7,20750,2.0,0,undefined,20720,1.6),K(58.0,20760,2.05,.004,undefined,20720,1.65),K(58.4,21350,2.0,0,undefined,21350,1.6),K(60.6,21360,2.05,-.004,undefined,21350,1.65),K(61.0,21950,1.9,0,undefined,21950,1.5),K(63.6,21960,2.0,.004,undefined,21950,1.55),
+  K(64.2,24000,1.7,0,undefined,24000,1.45),K(65.3,24000,1.75,-.004,undefined,24000,1.5),K(65.7,24150,1.45,0,-230,24000,1.3),K(68.1,24150,1.5,.004,-230,24000,1.35),K(68.6,24650,1.8,0,undefined,24640,1.5),K(70.8,24660,1.95,-.004,undefined,24640,1.58),
+  K(71.3,27000,1.55,0,undefined,27000,1.35),K(74.5,27020,1.65,.004,undefined,27000,1.45),
+  K(75.0,30100,1.15,0,undefined,30170,1.25),K(78.6,30120,1.22,-.004,undefined,30170,1.3),K(80.4,30080,1.32,0,undefined,30170,1.38),K(83.6,30080,1.4,.006,undefined,30170,1.45),
 ];
 const SHAKES=[[1.75,10],[5.75,8],[29.0,8],[31.6,10],[36.3,8],[40.0,10],[47.7,14],[62.45,10],[80.55,18]];
 const BLOBS=[];for(let X=0;X<=30000;X+=3000)BLOBS.push([X*.3,-300,620,RED],[X*.3+500,-100,420,'#C81E3A']);
@@ -89,20 +89,20 @@ function timerRing(x,y,r,p,label,k=1){if(k<=0)return;ctx.save();ctx.translate(x,
 
 // ---------- A: титул + 47 раз ----------
 function drawA(t){const X=0;
-  calendar(X+260,-205,520,380,{monCol:ss(t,.3,1.2),monX:r=>prog(t,1.75+r*.22,2.05+r*.22),sticker:r=>t>4.1?back(prog(t,4.3+r*.25,4.6+r*.25)):0},t);
-  const n=Math.round(1+46*eout(prog(t,4.2,6.0)));card(X-300,-330,'ПОПЫТКА №',String(n),popK(t,4.1,9.0),RED,1.3);
-  heroX({x:X-300,y:0,color:RED,mood:t<7.8?'neutral':'sad',look:1,lookY:-.5},t);
-  if(t>7.87)rings(X+260-221,-205,t,7.9,260);
+  calendar(X+fmt(260,40),fmt(-205,-390),520,380,{monCol:ss(t,.3,1.2),monX:r=>prog(t,1.75+r*.22,2.05+r*.22),sticker:r=>t>4.1?back(prog(t,4.3+r*.25,4.6+r*.25)):0},t);
+  const n=Math.round(1+46*eout(prog(t,4.2,6.0)));card(X+fmt(-300,230),fmt(-330,-140),'ПОПЫТКА №',String(n),popK(t,4.1,9.0),RED,1.3);
+  heroX({x:X+fmt(-300,-150),y:0,color:RED,mood:t<7.8?'neutral':'sad',look:1,lookY:-.5},t);
+  if(t>7.87)rings(X+fmt(260,40)-221,fmt(-205,-390),t,7.9,260);
 }
 // ---------- B: список ----------
 function drawB(t){const X=3000;
   const items=[[9.12,'ЗАЛ'],[10.94,'АНГЛИЙСКИЙ'],[12.62,'БЕЗ СЛАДКОГО'],[13.95,'БЕЗ ТЕЛЕФОНА'],[15.15,'БЕЗ ОТГОВОРОК']];
-  const pk=back(prog(t,9.0,9.35));if(pk>0){ctx.save();ctx.translate(X+230,-215);ctx.scale(pk,pk);panel(-230,-185,460,370,24,MUTE);
+  const pk=back(prog(t,9.0,9.35));if(pk>0){ctx.save();ctx.translate(X+fmt(230,20),fmt(-215,-400));ctx.scale(pk,pk);panel(-230,-185,460,370,24,MUTE);
     txt('С ПОНЕДЕЛЬНИКА:',0,-145,26,RED,900);
     items.forEach(([a,s],i)=>{const k=back(prog(t,a,a+.3));if(k<=0)return;ctx.save();ctx.translate(-180,-88+i*58);ctx.scale(k,k);ctx.strokeStyle=SOFT;ctx.lineWidth=3;rr(0,-17,34,34,8);ctx.stroke();
       txt(s,56,1,26,WH,800,'left');ctx.restore();});ctx.restore();}
-  heroX({x:X-200,y:0,color:RED,mood:'happy',look:1,lean:-.03+.03*Math.sin(t*3)},t);
-  if(t>9.2&&t<10.8)dumbbell(X-150,-60,1.2);
+  heroX({x:X+fmt(-200,-90),y:0,color:RED,mood:'happy',look:1,lean:-.03+.03*Math.sin(t*3)},t);
+  if(t>9.2&&t<10.8)dumbbell(X+fmt(-150,-40),-60,1.2);
 }
 // ---------- C: неделя ----------
 const WK=[5540,5850,6160,6450];
@@ -123,16 +123,16 @@ function drawC(t){const TT=[17.48,20.11,21.47,24.04];
   if(d===3){bubble(hx+120,-170,'СКОРЕЕ БЫ ПН…',popK(t,25.4,26.8),BUB.neg,1);}
 }
 // ---------- D: 52 понедельника ----------
-function drawD(t){const X=9000;const cols=13,cs=64;
-  for(let i=0;i<52;i++){const c=i%cols,r=Math.floor(i/cols),x=X-cols*cs/2+c*cs+cs/2,y=-470+r*cs;const k=back(prog(t,27.6+i*.045,27.9+i*.045));if(k<=0)continue;
+function drawD(t){const X=9000;const cols=fmt(13,8),cs=64,GY=fmt(-470,-900);
+  for(let i=0;i<52;i++){const c=i%cols,r=Math.floor(i/cols),x=X-cols*cs/2+c*cs+cs/2,y=GY+r*cs;const k=back(prog(t,27.6+i*.045,27.9+i*.045));if(k<=0)continue;
     ctx.save();ctx.translate(x,y);ctx.scale(k,k);ctx.fillStyle=PANEL;rr(-26,-26,52,52,10);ctx.fill();ctx.strokeStyle='#5A1724';ctx.lineWidth=2;ctx.stroke();txt('ПН',0,1,18,RED,900);ctx.restore();}
-  const n=Math.round(52*eout(prog(t,27.6,30.0)));if(t>27.6)card(X-560,-340,'ПОНЕДЕЛЬНИКОВ',String(n),popK(t,28.9,33.2),RED,1.1);
+  const n=Math.round(52*eout(prog(t,27.6,30.0)));if(t>27.6)card(X+fmt(-560,230),fmt(-340,-120),'ПОНЕДЕЛЬНИКОВ',String(n),popK(t,28.9,33.2),RED,1.1);
   // график результата: плоская линия
-  const gk=prog(t,31.4,32.6);if(gk>0){panel(X-420,-230,840,170,20,MUTE);ctx.save();ctx.beginPath();ctx.rect(X-410,-220,820*gk,150);ctx.clip();
-    ctx.strokeStyle=RED;ctx.lineWidth=6;ctx.shadowColor=RED;ctx.shadowBlur=16;ctx.beginPath();ctx.moveTo(X-400,-130);
-    for(let x=0;x<=800;x+=8){const bl=x<300&&x>240?Math.sin((x-240)/60*Math.PI*2)*30:0;ctx.lineTo(X-400+x,-130-bl);}ctx.stroke();ctx.restore();
-    txt('РЕЗУЛЬТАТ: 0',X+300,-200,22,SOFT,800);}
-  heroX({x:X-520,y:0,color:mix(RED,DULL,.5),mood:t<31.5?'neutral':'sad',look:1,lookY:-1,sy:t>31.5?.9:1},t);
+  const gk=prog(t,31.4,32.6);if(gk>0){const GX=X-fmt(420,300),GW=fmt(840,600),PY=fmt(0,-200);panel(GX,-230+PY,GW,170,20,MUTE);ctx.save();ctx.beginPath();ctx.rect(GX+10,-220+PY,(GW-20)*gk,150);ctx.clip();
+    ctx.strokeStyle=RED;ctx.lineWidth=6;ctx.shadowColor=RED;ctx.shadowBlur=16;ctx.beginPath();ctx.moveTo(GX+20,-130+PY);
+    for(let x=0;x<=GW-40;x+=8){const bl=x<300&&x>240?Math.sin((x-240)/60*Math.PI*2)*30:0;ctx.lineTo(GX+20+x,-130+PY-bl);}ctx.stroke();ctx.restore();
+    txt('РЕЗУЛЬТАТ: 0',GX+GW-120,-200+PY,22,SOFT,800);}
+  heroX({x:X+fmt(-520,-150),y:0,color:mix(RED,DULL,.5),mood:t<31.5?'neutral':'sad',look:1,lookY:-1,sy:t>31.5?.9:1},t);
 }
 // ---------- E: понял ----------
 function drawE(t){const X=12000;
@@ -140,11 +140,11 @@ function drawE(t){const X=12000;
   const sp=ss(t,33.3,33.8)*(1-ss(t,36.0,36.3));if(sp>0){ctx.save();ctx.globalAlpha=sp;const g=ctx.createLinearGradient(0,-700,0,0);g.addColorStop(0,'rgba(255,255,255,.0)');g.addColorStop(1,'rgba(255,230,235,.22)');
     ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(X-30,-700);ctx.lineTo(X+30,-700);ctx.lineTo(X+170,0);ctx.lineTo(X-170,0);ctx.closePath();ctx.fill();ctx.restore();}
   // флаг СТАРТ
-  const fk=back(prog(t,36.14,36.5));if(fk>0&&t<38.3){ctx.save();ctx.translate(X+200,0);ctx.scale(fk,fk);ctx.strokeStyle=WH;ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-330);ctx.stroke();
+  const fk=back(prog(t,36.14,36.5));if(fk>0&&t<38.3){ctx.save();ctx.translate(X+fmt(200,100),0);ctx.scale(fk,fk);ctx.strokeStyle=WH;ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-330);ctx.stroke();
     ctx.fillStyle=PANEL;ctx.strokeStyle=MUTE;ctx.lineWidth=3;rr(0,-330,220,110,10);ctx.fill();ctx.stroke();txt('СТАРТ',110,-300,30,WH,900);txt('ПОНЕДЕЛЬНИК',110,-255,20,SOFT,800);
     xMark(110,-275,120,prog(t,37.1,37.5));ctx.restore();}
   // подарок «понедельник» — внутри пусто
-  const gk=back(prog(t,38.16,38.5));if(gk>0){ctx.save();ctx.translate(X+430,-60);ctx.scale(gk*1.2,gk*1.2);const op=eout(prog(t,39.6,40.0));
+  const gk=back(prog(t,38.16,38.5));if(gk>0){ctx.save();ctx.translate(X+fmt(430,190),fmt(-60,-80));ctx.scale(gk*1.2,gk*1.2);const op=eout(prog(t,39.6,40.0));
     ctx.fillStyle=PANEL;ctx.strokeStyle=MUTE;ctx.lineWidth=3;rr(-80,-60,160,120,12);ctx.fill();ctx.stroke();ctx.fillStyle=RED;ctx.fillRect(-12,-60,24,120);
     ctx.save();ctx.translate(-90*op,-60-120*op);ctx.rotate(-op*.8);ctx.fillStyle='#20232C';rr(-90,-30,180,34,8);ctx.fill();ctx.fillStyle=RED;ctx.fillRect(-12,-30,24,34);
     ctx.beginPath();ctx.ellipse(-22,-38,22,12,-.5,0,6.283);ctx.ellipse(22,-38,22,12,.5,0,6.283);ctx.fill();ctx.restore();
@@ -157,83 +157,86 @@ function drawE(t){const X=12000;
 // ---------- F: идеальный день ----------
 function drawF(t){const X=15000;
   // идеальный день — далеко, светится, не приближается
-  if(t<45.4){ctx.save();ctx.globalAlpha=popK(t,41.5,45.3);ctx.translate(X+520,-320);const p=1+.05*Math.sin(t*3);ctx.scale(p,p);ctx.fillStyle=WH;ctx.shadowColor=WH;ctx.shadowBlur=40;rr(-80,-80,160,160,22);ctx.fill();ctx.shadowColor='transparent';
+  if(t<45.4){ctx.save();ctx.globalAlpha=popK(t,41.5,45.3);ctx.translate(X+fmt(520,200),fmt(-320,-640));const p=1+.05*Math.sin(t*3);ctx.scale(p,p);ctx.fillStyle=WH;ctx.shadowColor=WH;ctx.shadowBlur=40;rr(-80,-80,160,160,22);ctx.fill();ctx.shadowColor='transparent';
     star(0,-10,34,t);ctx.fillStyle=RED;ctx.fill();txt('ИДЕАЛЬНЫЙ',0,50,16,DARK,900);ctx.restore();}
   // обычные дни едут мимо и падают
   const L=['ВТ','СР','ЧТ','ПТ','СБ','ВС','ПН','ВТ','СР'];
-  if(t<45.6)L.forEach((s,i)=>{const st=41.5+i*.45,p=t-st;if(p<0)return;let x=X+600-p*520,y=-120;if(x<X-300){const f=(X-300-x)/520;y+=f*f*900;x=X-300-(X-300-x)*.4;}
+  if(t<45.6)L.forEach((s,i)=>{const st=41.5+i*.45,p=t-st;if(p<0)return;let x=X+fmt(600,520)-p*520,y=fmt(-120,-300);if(x<X-300){const f=(X-300-x)/520;y+=f*f*900;x=X-300-(X-300-x)*.4;}
     if(y>400)return;ctx.save();ctx.globalAlpha=clamp(1-(y+120)/500);dayTile(x,y,s,.7,'dim',t);ctx.restore();});
   // жизнь из обычных дней: стопка красных
-  if(t>45.4){for(let i=0;i<9;i++){const k=back(prog(t,45.5+i*.1,45.8+i*.1));if(k<=0)continue;const c=i%3,r=Math.floor(i/3);dayTile(X+180+c*92,-90-r*92,L[i],k*.68,'lit',t);}
-    txt('= ЖИЗНЬ',X+560,-180,46,RED,900);}
-  heroX({x:X-220,y:0,color:mix(RED,DULL,.35),mood:t<45.4?'neutral':'wow',look:1,lookY:t<43.7?-1:0},t);
+  if(t>45.4){for(let i=0;i<9;i++){const k=back(prog(t,45.5+i*.1,45.8+i*.1));if(k<=0)continue;const c=i%3,r=Math.floor(i/3);dayTile(X+fmt(180,-60)+c*92,fmt(-90,-400)-r*92,L[i],k*.68,'lit',t);}
+    txt('= ЖИЗНЬ',X+fmt(560,32),fmt(-180,-290),46,RED,900);}
+  heroX({x:X+fmt(-220,-150),y:0,color:mix(RED,DULL,.35),mood:t<45.4?'neutral':'wow',look:1,lookY:t<43.7?-1:0},t);
 }
 // ---------- G: по-другому ----------
-function drawG(t){const X=18000;
+function drawG(t){const X=18000,BX=X+fmt(330,0),BY=fmt(-260,-480);
   const glow=ss(t,47.7,48.3);
   heroX({x:X,y:0,color:RED,mood:'firm',look:t>50?1:0,s:1+.1*bump(t,47.7,.5)},t);
   rings(X,-100,t,47.7,380);
   // НОВАЯ ЖИЗНЬ зачёркнута
-  const nk=popK(t,50.0,51.2);if(nk>0){ctx.save();ctx.translate(X+330,-260);ctx.scale(nk,nk);panel(-170,-50,340,100,18,MUTE);txt('НОВАЯ ЖИЗНЬ',0,2,32,SOFT,900);ctx.restore();xMark(X+330,-260,150,prog(t,50.35,50.75));}
+  const nk=popK(t,50.0,51.2);if(nk>0){ctx.save();ctx.translate(BX,BY);ctx.scale(nk,nk);panel(-170,-50,340,100,18,MUTE);txt('НОВАЯ ЖИЗНЬ',0,2,32,SOFT,900);ctx.restore();xMark(BX,BY,150,prog(t,50.35,50.75));}
   // одно действие — красная кнопка
-  const ak=back(prog(t,51.3,51.6));if(ak>0){ctx.save();ctx.translate(X+330,-260);ctx.scale(ak,ak);ctx.fillStyle=RED;ctx.shadowColor=RED;ctx.shadowBlur=40+20*Math.sin(t*6);ctx.beginPath();ctx.arc(0,0,78,0,6.283);ctx.fill();ctx.shadowColor='transparent';txt('1',0,4,72,WH,900);ctx.restore();
-    txt('ДЕЙСТВИЕ',X+330,-150,24,WH,800);}
-  if(t>52.69)txt('ПРЯМО СЕЙЧАС',X+330,-105,26,RED,900);
-  timerRing(X-220,-300,80,prog(t,53.94,54.9)*.18,'2:00',back(prog(t,53.94,54.25)));
+  const ak=back(prog(t,51.3,51.6));if(ak>0){ctx.save();ctx.translate(BX,BY);ctx.scale(ak,ak);ctx.fillStyle=RED;ctx.shadowColor=RED;ctx.shadowBlur=40+20*Math.sin(t*6);ctx.beginPath();ctx.arc(0,0,78,0,6.283);ctx.fill();ctx.shadowColor='transparent';txt('1',0,4,72,WH,900);ctx.restore();
+    txt('ДЕЙСТВИЕ',BX,BY+110,24,WH,800);}
+  if(t>52.69)txt('ПРЯМО СЕЙЧАС',BX,BY+155,26,RED,900);
+  timerRing(X+fmt(-220,240),fmt(-300,-170),80,prog(t,53.94,54.9)*.18,'2:00',back(prog(t,53.94,54.25)));
 }
 // ---------- H: три маленьких действия ----------
 function drawH(t){
   // отжимания
   let X=20750;const pu=t>55.6&&t<58.3;const ph=Math.abs(Math.sin((t-56.56)*Math.PI*2.4));
-  if(pu){ctx.save();ctx.translate(X-60,-14-(t>56.56?ph*22:0));ctx.rotate(-Math.PI/2+.1);heroX({x:0,y:0,color:RED,mood:'firm',look:0},t);ctx.restore();
-    ctx.save();ctx.strokeStyle=RED;ctx.lineWidth=16;ctx.lineCap='round';const hy=-14-(t>56.56?ph*22:0);ctx.beginPath();ctx.moveTo(X-150,hy-40);ctx.lineTo(X-150,0);ctx.stroke();ctx.restore();}
-  const cnt=t<56.56?0:Math.min(10,Math.floor((t-56.56)*2.4)+1);timerRing(X+260,-300,70,prog(t,55.5,58)*.25+.18,String(cnt),back(prog(t,55.5,55.8)));txt('ОТЖИМАНИЙ',X+260,-195,20,SOFT,800);
+  if(pu){ctx.save();ctx.translate(X+fmt(-60,60),-14-(t>56.56?ph*22:0));ctx.rotate(-Math.PI/2+.1);heroX({x:0,y:0,color:RED,mood:'firm',look:0},t);ctx.restore();
+    ctx.save();ctx.strokeStyle=RED;ctx.lineWidth=16;ctx.lineCap='round';const hy=-14-(t>56.56?ph*22:0);ctx.beginPath();ctx.moveTo(X+fmt(-150,-30),hy-40);ctx.lineTo(X+fmt(-150,-30),0);ctx.stroke();ctx.restore();}
+  const cnt=t<56.56?0:Math.min(10,Math.floor((t-56.56)*2.4)+1);timerRing(X+fmt(260,-60),fmt(-300,-440),70,prog(t,55.5,58)*.25+.18,String(cnt),back(prog(t,55.5,55.8)));txt('ОТЖИМАНИЙ',X+fmt(260,-60),fmt(-195,-335),20,SOFT,800);
   // одно слово
-  X=21350;const wk=back(prog(t,58.2,58.5));if(wk>0){ctx.save();ctx.translate(X+230,-260);const fl=prog(t,59.3,59.6);ctx.scale(wk*Math.abs(Math.cos(fl*Math.PI)),wk);panel(-170,-75,340,150,20,fl<.5?MUTE:RED,fl<.5?null:RED+'66');
+  X=21350;const wk=back(prog(t,58.2,58.5));if(wk>0){ctx.save();ctx.translate(X+fmt(230,0),fmt(-260,-430));const fl=prog(t,59.3,59.6);ctx.scale(wk*Math.abs(Math.cos(fl*Math.PI)),wk);panel(-170,-75,340,150,20,fl<.5?MUTE:RED,fl<.5?null:RED+'66');
     txt(fl<.5?'HELLO':'ПРИВЕТ',0,-10,46,fl<.5?WH:RED,900);txt(fl<.5?'АНГЛИЙСКИЙ':'+1 СЛОВО',0,42,18,SOFT,800);ctx.restore();}
-  heroX({x:X-150,y:0,color:RED,mood:t<59.3?'neutral':'happy',look:1},t);
+  heroX({x:X+fmt(-150,0),y:0,color:RED,mood:t<59.3?'neutral':'happy',look:fmt(1,0),lookY:fmt(0,-1)},t);
   // завтра начну -> уже начал
-  X=21950;const ck=back(prog(t,60.8,61.1));if(ck>0){ctx.save();ctx.translate(X+240,-230);ctx.scale(ck,ck);
+  X=21950;const ck=back(prog(t,60.8,61.1));if(ck>0){ctx.save();ctx.translate(X+fmt(240,130),fmt(-230,-480));ctx.scale(ck,ck);
     ctx.strokeStyle=SOFT;ctx.lineWidth=4;rr(-180,-45,40,40,8);ctx.stroke();txt('ЗАВТРА НАЧНУ',-125,-25,28,SOFT,900,'left');
-    ctx.restore();xMark(X+80,-255,44,prog(t,61.6,61.9));
-    const k2=back(prog(t,62.45,62.75));if(k2>0){ctx.save();ctx.translate(X+240,-140);ctx.scale(k2,k2);ctx.strokeStyle=RED;ctx.lineWidth=4;rr(-180,-20,40,40,8);ctx.stroke();txt('УЖЕ НАЧАЛ',-125,0,34,RED,900,'left');ctx.restore();check(X+80,-140,40,prog(t,62.6,62.95));}}
-  heroX({x:X-150,y:0,color:RED,mood:t<62.45?'neutral':'happy',look:1,s:1+.08*bump(t,62.5,.4)},t);
+    ctx.restore();xMark(X+fmt(80,-30),fmt(-255,-505),44,prog(t,61.6,61.9));
+    const k2=back(prog(t,62.45,62.75));if(k2>0){ctx.save();ctx.translate(X+fmt(240,130),fmt(-140,-390));ctx.scale(k2,k2);ctx.strokeStyle=RED;ctx.lineWidth=4;rr(-180,-20,40,40,8);ctx.stroke();txt('УЖЕ НАЧАЛ',-125,0,34,RED,900,'left');ctx.restore();check(X+fmt(80,-30),fmt(-140,-390),40,prog(t,62.6,62.95));}}
+  heroX({x:X+fmt(-150,0),y:0,color:RED,mood:t<62.45?'neutral':'happy',look:fmt(1,0),s:1+.08*bump(t,62.5,.4)},t);
 }
 // ---------- I: месяц, полгода ----------
 function drawI(t){const X=24000;
   // трекер привычки 30 дней
-  const tk=prog(t,65.4,65.7);if(tk>0){const cs=58;for(let i=0;i<30;i++){const c=i%10,r=Math.floor(i/10),x=X+150+c*cs-cs*4.5,y=-420+r*cs;const on=t>65.6+i*.035;
+  const tk=prog(t,65.4,65.7);if(tk>0){const cs=58,NC=fmt(10,6),TX=X+fmt(150,0),TY=fmt(-420,-640);for(let i=0;i<30;i++){const c=i%NC,r=Math.floor(i/NC),x=TX+c*cs-cs*(NC-1)/2,y=TY+r*cs;const on=t>65.6+i*.035;
     ctx.save();ctx.globalAlpha=tk;ctx.fillStyle=on?RED:PANEL;if(on){ctx.shadowColor=RED;ctx.shadowBlur=14;}rr(x-24,y-24,48,48,10);ctx.fill();ctx.restore();if(on)check(x,y,26,1,WH);}
-    txt('ДЕНЬ '+Math.min(30,Math.max(1,Math.floor((t-65.6)/.035)+1)),X+150,-210,28,WH,900);}
-  heroX({x:X-300,y:0,color:RED,mood:t<65.4?'neutral':'happy',look:1},t);
+    txt('ДЕНЬ '+Math.min(30,Math.max(1,Math.floor((t-65.6)/.035)+1)),TX,TY+fmt(210,330),28,WH,900);}
+  heroX({x:X+fmt(-300,0),y:0,color:RED,mood:t<65.4?'neutral':'happy',look:fmt(1,0),lookY:fmt(0,-1)},t);
   // зеркало
-  const MX=24650;const mk=back(prog(t,68.38,68.7));if(mk>0){ctx.save();ctx.translate(MX+170,-180);ctx.scale(mk,mk);ctx.fillStyle='#1A1E27';ctx.strokeStyle='#5A606B';ctx.lineWidth=8;ctx.beginPath();ctx.ellipse(0,0,120,175,0,0,6.283);ctx.fill();ctx.stroke();
+  const MX=24650;const mk=back(prog(t,68.38,68.7));if(mk>0){ctx.save();ctx.translate(MX+fmt(170,110),-180);ctx.scale(mk,mk);ctx.fillStyle='#1A1E27';ctx.strokeStyle='#5A606B';ctx.lineWidth=8;ctx.beginPath();ctx.ellipse(0,0,120,175,0,0,6.283);ctx.fill();ctx.stroke();
     ctx.save();ctx.beginPath();ctx.ellipse(0,0,112,167,0,0,6.283);ctx.clip();heroX({x:0,y:170,color:RED,sx:1.2,sy:1.04,mood:'firm',look:-1,s:1.05},t);
     ctx.strokeStyle='rgba(255,255,255,.12)';ctx.lineWidth=12;ctx.beginPath();ctx.moveTo(-80,-120);ctx.lineTo(10,-170);ctx.stroke();ctx.restore();ctx.restore();}
-  if(t>68.2)heroX({x:MX-60,y:0,color:RED,mood:t<69.3?'wow':'happy',look:1},t);
+  if(t>68.2)heroX({x:MX+fmt(-60,-140),y:0,color:RED,mood:t<69.3?'wow':'happy',look:1},t);
 }
 // ---------- J: мотивация после ----------
 function drawJ(t){const X=27000;
   const sw=eio(prog(t,72.95,73.5));
-  const A=['МОТИВАЦИЯ','ДЕЙСТВИЕ'];const pos=[X-260,X+260];
+  const A=['МОТИВАЦИЯ','ДЕЙСТВИЕ'];const pos=V?[-560,-360]:[X-260,X+260];
   const k=back(prog(t,71.0,71.35));if(k>0){
-    const mx=lerp(pos[0],pos[1],sw),dx=lerp(pos[1],pos[0],sw);
-    ctx.save();ctx.globalAlpha=k;panel(dx-190,-330,380,110,20,MUTE);txt('ДЕЙСТВИЕ',dx,-275,38,WH,900);
-    panel(mx-190,-330,380,110,20,sw>.9?RED:MUTE,sw>.9?RED+'66':null);txt('МОТИВАЦИЯ',mx,-275,38,sw>.9?RED:SOFT,900);
-    ctx.strokeStyle=sw>.9?RED:SOFT;ctx.lineWidth=8;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(X-50,-275);ctx.lineTo(X+50,-275);ctx.moveTo(X+28,-297);ctx.lineTo(X+50,-275);ctx.lineTo(X+28,-253);ctx.stroke();ctx.restore();
-    if(t<72.95)xMark(X,-275,70,prog(t,72.0,72.4),SOFT);}
+    const m=lerp(pos[0],pos[1],sw),d=lerp(pos[1],pos[0],sw);
+    const P=v=>V?[X,v]:[v,-275];const[mx,my]=P(m),[dx,dy]=P(d);
+    ctx.save();ctx.globalAlpha=k;panel(dx-190,dy-55,380,110,20,MUTE);txt('ДЕЙСТВИЕ',dx,dy,38,WH,900);
+    panel(mx-190,my-55,380,110,20,sw>.9?RED:MUTE,sw>.9?RED+'66':null);txt('МОТИВАЦИЯ',mx,my,38,sw>.9?RED:SOFT,900);
+    ctx.strokeStyle=sw>.9?RED:SOFT;ctx.lineWidth=8;ctx.lineCap='round';ctx.beginPath();
+    if(V){ctx.moveTo(X,-490);ctx.lineTo(X,-430);ctx.moveTo(X-20,-452);ctx.lineTo(X,-430);ctx.lineTo(X+20,-452);}
+    else{ctx.moveTo(X-50,-275);ctx.lineTo(X+50,-275);ctx.moveTo(X+28,-297);ctx.lineTo(X+50,-275);ctx.lineTo(X+28,-253);}ctx.stroke();ctx.restore();
+    if(t<72.95)xMark(V?X+230:X,V?-460:-275,70,prog(t,72.0,72.4),SOFT);}
   // батарейка героя заряжается после
   const bat=ss(t,73.3,74.3);ctx.save();ctx.translate(X-30,-230);ctx.strokeStyle=bat>0?RED:SOFT;ctx.lineWidth=0;ctx.restore();
   heroX({x:X,y:0,color:RED,mood:t<73.3?'neutral':'happy',look:0,s:1+.1*bump(t,73.3,.5)},t);
   if(t>73.2)rings(X,-100,t,73.3,300);
 }
 // ---------- K: финал ----------
-function drawK(t){const X=30200;
+function drawK(t){const X=30200,CX=X+fmt(0,40),CY=fmt(-215,-420);
   const today=10;
-  calendar(X,-215,560,400,{monCol:1-ss(t,74.8,75.6),monFade:ss(t,74.8,75.6),today,todayK:ss(t,76.9,77.4)+.5*bump(t,80.55,.5)},t);
-  const tk=back(prog(t,77.0,77.35))*(1-eio(prog(t,80.2,80.45)));if(tk>0)bubble(X-80,-425,'СЕГОДНЯ',tk,BUB.warn,1.3);
-  heroX({x:X-420,y:0,color:RED,mood:t<78.8?'neutral':'happy',look:1,s:1+.12*bump(t,80.55,.5)},t);
-  if(t>80.5){rings(X-80,-215,t,80.55,700);confetti(X-80,-260,t,80.6,150,12);}
+  calendar(CX,CY,560,400,{monCol:1-ss(t,74.8,75.6),monFade:ss(t,74.8,75.6),today,todayK:ss(t,76.9,77.4)+.5*bump(t,80.55,.5)},t);
+  const tk=back(prog(t,77.0,77.35))*(1-eio(prog(t,80.2,80.45)));if(tk>0)bubble(CX-80,CY-210,'СЕГОДНЯ',tk,BUB.warn,1.3);
+  heroX({x:X+fmt(-420,-150),y:0,color:RED,mood:t<78.8?'neutral':'happy',look:1,s:1+.12*bump(t,80.55,.5)},t);
+  if(t>80.5){rings(CX-80,CY,t,80.55,700);confetti(CX-80,CY-45,t,80.6,150,12);}
 }
 
 function scene(t){
