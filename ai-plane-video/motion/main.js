@@ -256,7 +256,7 @@ function cockpitAt(t) {
 }
 
 // ---------------- dispatcher ----------------
-function rewindT(t) { return lerp(T.rew, 4.3, E.ioSine(inv(T.rew, T.grok, t))); }
+function rewindT(t) { return Math.min(T.rew - .02, lerp(T.rew - .02, 4.3, E.ioSine(inv(T.rew, T.grok, t)))); }
 function scene(c, t) {
   if (t < T.cabIn) return extIntro(c, t);
   if (t < T.gpt) return drawCabin(c, t, sNarr(t));
@@ -267,7 +267,7 @@ function scene(c, t) {
   if (t < T.dsOut) return drawCabin(c, t, sDs(t));
   if (t < T.cl) return extDs(c, t);
   if (t < T.rew) return drawCabin(c, t, sCl(t));
-  if (t < T.grok) return scene(c, rewindT(t));
+  if (t < T.grok) { const r = rewindT(t); return r < T.rew ? scene(c, r) : null; }
   if (t < T.pushOut) return drawCabin(c, t, sGrok(t));
   if (t < T.cockpit) return extPush(c, t);
   if (t < T.pullOut) return drawCockpit(c, t, cockpitAt(t));
