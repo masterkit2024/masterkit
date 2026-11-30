@@ -247,7 +247,7 @@ function extWings(c, t) { // the plane rocks its wings in front of the sun
 function cockpitAt(t) {
   const pull = ease(SHTURVAL, SHTURVAL + .4, t, 'out') * .35 + ease(TYANUT - .1, T.pullOut, t, 'io') * .6;
   return {
-    cam: camAt(t, [[T.cockpit, 60, -190, 1.05, -.02], [SHTURVAL, 110, -160, 1.15, -.01], [T.pullOut, 70, -170, 1.0, .02]]),
+    cam: camAt(t, [[T.cockpit, -70, -200, 1.25, -.02], [SHTURVAL, -40, -170, 1.38, -.01], [T.pullOut, -70, -180, 1.2, .02]]),
     shake: shakeAt(t, [[T.cockpit, 22, 4], [SHTURVAL, 14, 4], [TYANUT, 10, 2]]),
     out: palMixS(STORM, DAWN, sstep(TYANUT, T.pullOut, t) * .45), sun: [W * .75, H * .45], sunK: sstep(TYANUT, T.pullOut, t) * .6,
     pitch: lerp(-.24, .03, ease(SHTURVAL, T.pullOut, t, 'in')), roll: Math.sin(t * 2.3) * .05, speed: 1,
@@ -360,7 +360,7 @@ function drawSubs(c, t) {
   const s = lerp(w.style === 'drop' ? 1.7 : 1.22, 1, E.outExpo(clamp(d / .16)));
   c.save(); c.translate(636, 1250); c.scale(s, s);
   c.font = `900 ${st.size}px Montserrat`; c.letterSpacing = '2px'; c.textAlign = 'center'; c.textBaseline = 'middle';
-  const mw = c.measureText(w.text).width; if (mw > 760) c.scale(760 / mw, 760 / mw);
+  const mw = c.measureText(w.text).width, lim = 800 / s; if (mw > lim) c.scale(lim / mw, lim / mw);
   c.globalAlpha = a; c.shadowColor = 'rgba(0,0,0,.75)'; c.shadowBlur = 30; c.shadowOffsetY = 6; c.fillStyle = 'rgba(0,0,0,.35)'; c.fillText(w.text, 0, 4);
   c.shadowOffsetY = 0; c.shadowColor = st.glow; c.shadowBlur = 34; c.fillStyle = st.col; c.fillText(w.text, 0, 0);
   c.restore(); c.letterSpacing = '0px';

@@ -286,6 +286,10 @@ function drawCockpit(c, t, S) {
   c.strokeStyle = '#191b22'; c.lineWidth = 34; c.lineCap = 'round'; c.beginPath(); c.moveTo(640, 120); c.lineTo(yx + 40, yy + 30); c.stroke();
   c.strokeStyle = '#22252e'; c.lineWidth = 26; c.beginPath(); c.moveTo(yx, yy - 90); c.lineTo(yx, yy + 70); c.stroke();
   c.strokeStyle = rgba(S.rim, .7); c.lineWidth = 4; c.beginPath(); c.moveTo(yx - 13, yy - 90); c.lineTo(yx - 13, yy + 70); c.stroke();
+  // red alarm glow behind the pilot so the silhouette reads
+  { const on = .55 + .45 * Math.sin(t * TAU * 1.25); const g = c.createRadialGradient(-260, -260, 0, -260, -260, 700);
+    g.addColorStop(0, rgba('#8a1c1c', .9 * on)); g.addColorStop(.5, rgba('#3a0c10', .7)); g.addColorStop(1, rgba('#07080c', 0));
+    c.fillStyle = g; c.fillRect(-1000, -1000, 1080, 1400); }
   // seat
   c.fillStyle = '#0b0c11'; c.beginPath(); rrect(c, -330, -330, 150, 420, 40); c.fill(); c.beginPath(); rrect(c, -330, 20, 330, 90, 30); c.fill();
   // pilot
