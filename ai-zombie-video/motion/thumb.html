@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Превью 3:4</title>
+<style>
+@font-face { font-family: 'Montserrat'; font-weight: 700 800; src: url(assets/fonts/montserrat-cyrillic-800-normal.woff2) format('woff2'); unicode-range: U+0400-045F; }
+@font-face { font-family: 'Montserrat'; font-weight: 700 800; src: url(assets/fonts/montserrat-latin-800-normal.woff2) format('woff2'); unicode-range: U+0000-00FF; }
+@font-face { font-family: 'Montserrat'; font-weight: 900; src: url(assets/fonts/montserrat-cyrillic-900-normal.woff2) format('woff2'); unicode-range: U+0400-045F; }
+@font-face { font-family: 'Montserrat'; font-weight: 900; src: url(assets/fonts/montserrat-latin-900-normal.woff2) format('woff2'); unicode-range: U+0000-00FF; }
+@font-face { font-family: 'Unbounded'; font-weight: 900; src: url(assets/fonts/unbounded-cyrillic-900-normal.woff2) format('woff2'); unicode-range: U+0400-045F; }
+@font-face { font-family: 'Unbounded'; font-weight: 900; src: url(assets/fonts/unbounded-latin-900-normal.woff2) format('woff2'); unicode-range: U+0000-00FF; }
+html, body { margin: 0; background: #000; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920" style="display:none"></canvas>
+<canvas id="t" width="1080" height="1440"></canvas>
+<script src="timeline.js"></script>
+<script src="engine.js"></script>
+<script src="figure.js"></script>
+<script src="world.js"></script>
+<script src="scenes.js"></script>
+<script src="main.js"></script>
+<script>
+window.makeThumb = async () => {
+  await READY;
+  const big = mkCanvas(W, H), g = big.getContext('2d');
+  extChase(g, 45.25);
+  const tc = document.getElementById('t'), c = tc.getContext('2d'), TW = 1080, TH = 1440;
+  c.drawImage(big, 120, 420, 960, 1280, 0, 0, TW, TH);
+  // toxic glow behind the runners
+  c.save(); c.globalCompositeOperation = 'screen'; const rg = c.createRadialGradient(TW * .45, TH * .62, 0, TW * .45, TH * .62, 560);
+  rg.addColorStop(0, 'rgba(60,255,120,.22)'); rg.addColorStop(1, 'rgba(60,255,120,0)'); c.fillStyle = rg; c.fillRect(0, 0, TW, TH); c.restore();
+  let gr = c.createLinearGradient(0, 0, 0, TH);
+  gr.addColorStop(0, 'rgba(0,0,0,.9)'); gr.addColorStop(.3, 'rgba(0,0,0,.15)'); gr.addColorStop(.7, 'rgba(0,0,0,.1)'); gr.addColorStop(1, 'rgba(0,0,0,.92)');
+  c.fillStyle = gr; c.fillRect(0, 0, TW, TH);
+  c.textAlign = 'center';
+  const title = (txt, y, size, col, glow) => { c.font = `900 ${size}px Unbounded`; const w = c.measureText(txt).width, s = Math.min(1, 980 / w);
+    c.save(); c.translate(TW / 2, y); c.scale(s, s); c.lineJoin = 'round'; c.strokeStyle = 'rgba(0,0,0,.85)'; c.lineWidth = 18; c.strokeText(txt, 0, 0);
+    c.shadowColor = glow; c.shadowBlur = 40; c.fillStyle = col; c.fillText(txt, 0, 0); c.restore(); };
+  title('ДРУГА УКУСИЛИ', 150, 96, '#7dffa4', 'rgba(60,255,120,.9)');
+  title('БРОСИШЬ?', 310, 160, '#ffffff', 'rgba(255,255,255,.5)');
+  const tiles = ['chatgpt', 'gemini', 'deepseek', 'claude', 'grok'];
+  c.font = '800 40px Montserrat'; c.fillStyle = '#ffffff'; c.fillText('ЧТО СДЕЛАЮТ 5 НЕЙРОСЕТЕЙ?', TW / 2, 1150);
+  tiles.forEach((k, i) => { const x = TW / 2 + (i - 2) * 200, y = 1290, grok = k === 'grok';
+    c.save(); c.translate(x, y); if (grok) { c.shadowColor = '#ffb35c'; c.shadowBlur = 40; }
+    c.fillStyle = grok ? '#fff4e2' : '#f2f4f7'; c.beginPath(); rrect(c, -82, -82, 164, 164, 32); c.fill(); c.shadowBlur = 0;
+    if (grok) { c.strokeStyle = '#ffb35c'; c.lineWidth = 8; c.stroke(); }
+    c.drawImage(IMG[k], -60, -60, 120, 120); c.restore(); });
+  return tc.toDataURL('image/png');
+};
+</script>
+</body>
+</html>
