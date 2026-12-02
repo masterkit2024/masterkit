@@ -192,7 +192,7 @@ function shuttleSeq(c, t) {
   // Grok runs and leaps into the hatch
   const run = ease(DROP - .05, DROP + .45, t), leap = ease(DROP + .3, DROP + .6, t);
   if (t < DROP + .62) {
-    const gx = lerp(-700, -40, run), gy = -132 - Math.sin(leap * Math.PI) * 140 - leap * 30;
+    const gx = lerp(-330, -40, run), gy = -132 - Math.sin(leap * Math.PI) * 140 - leap * 30;
     const ph = (t * 3.4) % 1;
     fig(c, { x: gx, y: gy, dir: 1, pose: leap > 0 ? POSE.leap : lerpPose(POSE.runA, POSE.runB, Math.sin(ph * TAU) * .5 + .5) }, heroStyle('grok', 1, '#ffb070'), t);
   }
