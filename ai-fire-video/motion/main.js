@@ -117,12 +117,12 @@ function extIntro(c, t) {
 }
 function extFinale(c, t) {
   const u = inv(T.out, T.end, t);
-  const cam = { x: 0, y: lerp(-300, -360, u), z: lerp(1.5, 1.3, u), r: 0 };
+  const cam = { x: -30, y: lerp(-330, -380, u), z: lerp(1.2, 1.12, u), r: 0 };
   streetScene(c, t, cam, 1, cc => {
     // the roof sinks
     const sink = E.in(clamp((t - T.out - .6) / 1.8)) * 600;
     if (sink > 0) { cc.save(); cc.globalCompositeOperation = 'lighter'; cc.globalAlpha = .7; cc.drawImage(TEX.dot, -700, -2400 + sink, 1400, 1100); cc.restore(); }
-    const lineup = [['gpt', -420, POSE.brace], ['gemini', -230, POSE.brace], ['grok', 0, POSE.slump], ['deepseek', 230, POSE.brace], ['claude', 420, POSE.brace]];
+    const lineup = [['gpt', -280, POSE.brace], ['gemini', -130, POSE.brace], ['grok', 40, POSE.slump], ['deepseek', 210, POSE.brace], ['claude', 360, POSE.brace]];
     for (const [k, x, p] of lineup) { const R = fig(cc, { x, y: k === 'grok' ? -70 : -132, dir: x < 0 ? 1 : -1, pose: { ...p, head: k === 'grok' ? .55 : .15 } }, aiStyle(k), t);
       if (k === 'grok') { cc.save(); cc.globalAlpha = .45; cc.fillStyle = '#000'; cc.beginPath(); cc.ellipse(R.head[0], R.head[1], 34, 36, 0, 0, TAU); cc.fill(); cc.restore(); } }
   });
