@@ -17,7 +17,7 @@ await Promise.all([...Array(N).keys()].map(async w => {
   const a = w * per, b = Math.min(total, a + per);
   const page = await browser.newPage({ viewport: { width: 540, height: 960 } });
   page.on('pageerror', e => console.log('pageerror', w, e.message));
-  await page.goto(`http://localhost:${port}/index.html?t=0`); await page.evaluate(() => READY);
+  await page.goto(`http://localhost:${port}/index.html?t=0${process.env.NOAD ? '&noad' : ''}`); await page.evaluate(() => READY);
   const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-',
     '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-pix_fmt', 'yuv420p', '-r', String(FPS), path.join(outDir, `seg${w}.mp4`)], { stdio: ['pipe', 'inherit', 'inherit'] });
   for (let i = a; i < b; i++) {

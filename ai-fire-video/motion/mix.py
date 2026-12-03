@@ -121,7 +121,8 @@ put(whoosh(1.0, 3000, 300, 'fall'), OUT - .3, .4); put(boom(2.4, 70, 25, 1.6), O
 put(whoosh(.5, 300, 5000, 'rise'), END - .5, .35); put(boom(2.2, 120, 28, 2), END, 1.0); put(boom(1.2, 140, 40, 3.5), END + BEAT, .55)
 # --- the ad's own sound
 try:
-    ad, _ = librosa.load(os.path.join(M, 'ad.wav'), sr=SR, mono=True); put(ad, AD_AT, .9)
+    if not os.environ.get('NOAD'):
+        ad, _ = librosa.load(os.path.join(M, 'ad.wav'), sr=SR, mono=True); put(ad, AD_AT, .9)
 except Exception as e: print('ad audio skipped', e)
 sf.write(os.path.join(ST, 'sfx.wav'), (np.clip(sfx, -4, 4).T * .5).astype(np.float32), SR)
 
@@ -139,6 +140,6 @@ fc = (f"[0:a]{vox_chain},volume=1.1[v0];"
       "[7:a]volume=1.0[fx];"
       "[vox][mus][fx]amix=inputs=3:normalize=0,alimiter=limit=0.89:attack=3:release=60,loudnorm=I=-14:TP=-1.0:LRA=11,aresample=48000[out]")
 cmd = ['ffmpeg', '-v', 'error', '-y'] + sum([['-i', S(n)] for n in ('narr', 'gpt', 'gemini', 'deepseek', 'claude', 'grok', 'music', 'sfx')], []) + \
-      ['-filter_complex', fc, '-map', '[out]', '-ar', '48000', '-ac', '2', os.path.join(O, 'mix.wav')]
+      ['-filter_complex', fc, '-map', '[out]', '-ar', '48000', '-ac', '2', os.path.join(O, 'mix_noad.wav' if os.environ.get('NOAD') else 'mix.wav')]
 subprocess.run(cmd, check=True)
-y, _ = sf.read(os.path.join(O, 'mix.wav')); print('mix', y.shape, len(y) / SR, 'peak', np.abs(y).max())
+y, _ = sf.read(os.path.join(O, 'mix_noad.wav' if os.environ.get('NOAD') else 'mix.wav')); print('mix', y.shape, len(y) / SR, 'peak', np.abs(y).max())

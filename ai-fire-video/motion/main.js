@@ -10,7 +10,8 @@ const T = {
   rew: 31.6, grok: SPK.grok[0] - .04, freeze: TL.grokAEnd + .1, out: TL.punch - .05, end: TL.endCard,
 };
 const AD = { at: 12.9, dur: 10.5 };            // ad overlay window (composited in finish.sh)
-const adK = t => sstep(AD.at - .2, AD.at + .3, t) * (1 - sstep(AD.at + AD.dur - .5, AD.at + AD.dur, t));
+const NOAD = new URLSearchParams(location.search).has('noad');   // version without the ad
+const adK = t => NOAD ? 0 : sstep(AD.at - .2, AD.at + .3, t) * (1 - sstep(AD.at + AD.dur - .5, AD.at + AD.dur, t));
 const GOREIT = wt('narr', 'ГОРИТ'), POVS = wt('narr', 'ПОВСЮДУ'), RUHNUT = wt('grok', 'РУХНУТ'), DAZHE = wt('grok', 'ДАЖЕ');
 const POS = { gpt: -560, gemini: -280, deepseek: 0, claude: 280, grok: 560 };
 const EXITX = -1060;
