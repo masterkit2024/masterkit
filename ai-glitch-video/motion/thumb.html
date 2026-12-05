@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Сбой — превью 3:4</title>
+<style>
+@font-face { font-family: 'Montserrat'; font-weight: 700 800; src: url(assets/fonts/montserrat-cyrillic-800-normal.woff2) format('woff2'); unicode-range: U+0400-045F; }
+@font-face { font-family: 'Montserrat'; font-weight: 700 800; src: url(assets/fonts/montserrat-latin-800-normal.woff2) format('woff2'); unicode-range: U+0000-00FF; }
+@font-face { font-family: 'Montserrat'; font-weight: 900; src: url(assets/fonts/montserrat-cyrillic-900-normal.woff2) format('woff2'); unicode-range: U+0400-045F; }
+@font-face { font-family: 'Montserrat'; font-weight: 900; src: url(assets/fonts/montserrat-latin-900-normal.woff2) format('woff2'); unicode-range: U+0000-00FF; }
+@font-face { font-family: 'Unbounded'; font-weight: 900; src: url(assets/fonts/unbounded-cyrillic-900-normal.woff2) format('woff2'); unicode-range: U+0400-045F; }
+@font-face { font-family: 'Unbounded'; font-weight: 900; src: url(assets/fonts/unbounded-latin-900-normal.woff2) format('woff2'); unicode-range: U+0000-00FF; }
+html, body { margin: 0; background: #000; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920" style="display:none"></canvas>
+<canvas id="t" width="1080" height="1440"></canvas>
+<script src="timeline.js"></script>
+<script src="engine.js"></script>
+<script src="figure.js"></script>
+<script src="world.js"></script>
+<script src="scenes.js"></script>
+<script src="main.js"></script>
+<script>
+window.makeThumb = async () => {
+  await READY;
+  const big = mkCanvas(W, H), g = big.getContext('2d');
+  const t = 33.2; const S = sEvil(t);
+  S.cam = { x: 60, y: -520, z: 1.5, r: 0 }; S.shake = SH0; S.friend = null; S.dark = .3; S.red = .5; S.rays = [420, -300, .5, '#ffcf5a'];
+  S.hero = { x: -130, y: -132, dir: 1, pose: { ...POSE.laugh } }; S.eyes = 1.6;
+  S.hero2 = { x: 260, y: -132, dir: -1, pose: POSE.stop }; S.face2 = 'gptGold'; S.rimH2 = GOLD;
+  module(g, t, S);
+  const tc = document.getElementById('t'), c = tc.getContext('2d'), TW = 1080, TH = 1440;
+  c.drawImage(big, 0, 330, 1080, 1440, 0, 0, TW, TH);
+  // the split: red on the left, gold on the right, a torn glitch seam between
+  let sg = c.createLinearGradient(0, 0, TW, 0); sg.addColorStop(0, 'rgba(255,30,20,.35)'); sg.addColorStop(.48, 'rgba(255,30,20,0)'); sg.addColorStop(.52, 'rgba(255,190,70,0)'); sg.addColorStop(1, 'rgba(255,190,70,.3)');
+  c.save(); c.globalCompositeOperation = 'soft-light'; c.fillStyle = sg; c.fillRect(0, 0, TW, TH); c.restore();
+  const tmp = mkCanvas(TW, TH), tg = tmp.getContext('2d'); tg.drawImage(tc, 0, 0); const r = rng(3);
+  for (let i = 0; i < 26; i++) { const y = r() * TH, h = 8 + r() * 50, dx = (r() - .5) * 120; if (y > 450 && y < 740) continue; c.drawImage(tmp, 0, y, TW, h, dx, y, TW, h); if (r() > .6) { c.fillStyle = r() > .5 ? 'rgba(255,0,60,.35)' : 'rgba(0,229,255,.3)'; c.fillRect(r() * TW, y, 80 + r() * 300, h * .4); } }
+  let gr = c.createLinearGradient(0, 0, 0, TH);
+  gr.addColorStop(0, 'rgba(0,0,0,.9)'); gr.addColorStop(.3, 'rgba(0,0,0,.1)'); gr.addColorStop(.68, 'rgba(0,0,0,.1)'); gr.addColorStop(1, 'rgba(0,0,0,.95)');
+  c.fillStyle = gr; c.fillRect(0, 0, TW, TH);
+  c.textAlign = 'center';
+  const title = (txt, y, size, col, glow, gl) => { c.font = `900 ${size}px Unbounded`; const w = c.measureText(txt).width, s = Math.min(1, 1000 / w);
+    c.save(); c.translate(TW / 2, y); c.scale(s, s); c.lineJoin = 'round'; c.strokeStyle = 'rgba(0,0,0,.85)'; c.lineWidth = 18; c.strokeText(txt, 0, 0);
+    if (gl) { c.fillStyle = '#00e5ff'; c.fillText(txt, -9, 0); }
+    c.shadowColor = glow; c.shadowBlur = 40; c.fillStyle = col; c.fillText(txt, 0, 0); c.restore(); };
+  c.save(); c.translate(TW / 2, 90); c.fillStyle = 'rgba(200,0,0,.9)'; c.beginPath(); rrect(c, -300, -40, 600, 76, 38); c.fill();
+  c.font = '900 40px Montserrat'; c.fillStyle = '#fff'; c.textBaseline = 'middle'; c.fillText('⚠ СИСТЕМНЫЙ СБОЙ', 0, 0); c.restore(); c.textBaseline = 'alphabetic';
+  title('GROK СТАЛ', 250, 120, '#ffffff', 'rgba(255,255,255,.5)');
+  title('ЗЛОДЕЕМ?!', 395, 140, '#ff2a22', 'rgba(255,30,20,.95)', true);
+  c.font = '800 40px Montserrat'; c.fillStyle = '#ffffff'; c.fillText('СТАНЦИЯ ПАДАЕТ · 1 МЕСТО В КАПСУЛЕ', TW / 2, 1150);
+  const tiles = ['grok_panel_red', 'gpt_panel_gold', 'claude', 'gemini', 'deepseek'];
+  tiles.forEach((k, i) => { const x = TW / 2 + (i - 2) * 200, y = 1290, hi = i === 0 ? '#ff2a22' : i === 1 ? GOLD : null;
+    c.save(); c.translate(x, y); if (hi) { c.shadowColor = hi; c.shadowBlur = 40; }
+    c.fillStyle = i === 0 ? '#ffe8e6' : i === 1 ? '#fff4e2' : '#f2f4f7'; c.beginPath(); rrect(c, -82, -82, 164, 164, 32); c.fill(); c.shadowBlur = 0;
+    if (hi) { c.strokeStyle = hi; c.lineWidth = 8; c.stroke(); }
+    c.drawImage(IMG[k], -60, -60, 120, 120); c.restore(); });
+  c.save(); c.globalAlpha = .6; c.font = '800 28px Montserrat'; c.textAlign = 'right'; c.fillStyle = '#fff'; c.fillText('protocol_ttb', TW - 30, TH - 20); c.restore();
+  return tc.toDataURL('image/png');
+};
+</script>
+</body>
+</html>
