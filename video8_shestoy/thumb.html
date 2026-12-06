@@ -1,0 +1,31 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face { font-family: 'Montserrat'; font-weight: 900; src: url(assets/fonts/montserrat-cyrillic-900-normal.woff2); unicode-range: U+0400-045F; }
+@font-face { font-family: 'Montserrat'; font-weight: 900; src: url(assets/fonts/montserrat-latin-900-normal.woff2); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: 'Montserrat'; font-weight: 800; src: url(assets/fonts/montserrat-cyrillic-800-normal.woff2); unicode-range: U+0400-045F; }
+@font-face { font-family: 'Montserrat'; font-weight: 800; src: url(assets/fonts/montserrat-latin-800-normal.woff2); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: 'Unbounded'; font-weight: 900; src: url(assets/fonts/unbounded-cyrillic-900-normal.woff2); unicode-range: U+0400-045F; }
+@font-face { font-family: 'Unbounded'; font-weight: 900; src: url(assets/fonts/unbounded-latin-900-normal.woff2); unicode-range: U+0000-00FF, U+2000-206F; }
+body { margin: 0; background: #000; }</style></head><body><canvas id="c" width="1080" height="1440"></canvas><script>
+const W = 1080, H = 1440, c = document.getElementById('c').getContext('2d');
+const L = s => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = s; });
+window.DONE = (async () => {
+  await Promise.all([['Montserrat',900],['Montserrat',800],['Unbounded',900]].map(([f,w]) => document.fonts.load(`${w} 60px ${f}`, 'АБВабвABC?')));
+  const bg = await L(new URLSearchParams(location.search).get('bg'));
+  const logos = await Promise.all(['chatgpt','gemini','deepseek','claude','grok','darkvision'].map(n => L('assets/logos/' + n + '.png')));
+  c.drawImage(bg, 0, 140, 1080, 1440, 0, 0, W, H);
+  let g = c.createLinearGradient(0, 0, 0, 420); g.addColorStop(0, 'rgba(0,0,0,.85)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, W, 420);
+  g = c.createLinearGradient(0, H - 470, 0, H); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.92)'); c.fillStyle = g; c.fillRect(0, H - 470, W, 470);
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.font = '900 92px Unbounded'; c.shadowColor = 'rgba(0,0,0,.8)'; c.shadowBlur = 24; c.fillStyle = '#fff'; c.fillText('ГОРОД', 300, 120);
+  c.fillStyle = '#ffd98a'; c.shadowColor = 'rgba(255,180,60,.8)'; c.fillText('ИЛИ ДРУГ?', 540, 230);
+  c.shadowBlur = 0; c.font = '900 40px Montserrat'; c.fillStyle = '#e6d3ff'; c.shadowColor = '#b36bff'; c.shadowBlur = 30; c.fillText('ПОЯВИЛАСЬ ШЕСТАЯ НЕЙРОСЕТЬ', 540, 330); c.shadowBlur = 0;
+  logos.forEach((im, i) => { const x = 95 + i * 178, y = H - 150, dv = i === 5;
+    c.save(); c.translate(x, y); if (dv) { c.shadowColor = '#b36bff'; c.shadowBlur = 50; }
+    c.fillStyle = dv ? '#160b24' : '#f2f4f7'; c.beginPath(); c.roundRect(-76, -76, 152, 152, 28); c.fill(); c.shadowBlur = 0;
+    if (dv) { c.strokeStyle = '#b36bff'; c.lineWidth = 6; c.stroke(); }
+    c.drawImage(im, dv ? -70 : -56, dv ? -70 : -56, dv ? 140 : 112, dv ? 140 : 112); c.restore(); });
+  c.font = '900 30px Montserrat'; c.fillStyle = '#d9b8ff'; c.fillText('КТО ОНА?', 95 + 5 * 178, H - 262);
+  c.globalAlpha = .6; c.font = '800 30px Montserrat'; c.textAlign = 'left'; c.fillStyle = '#fff'; c.fillText('protocol_ttb', 30, 400); c.globalAlpha = 1;
+  return true;
+})();
+</script></body></html>
