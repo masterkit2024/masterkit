@@ -23,6 +23,9 @@ const S_STOP = wl('S1', 'СТОП'), S_AUTO = wl('S1', 'АВТОМАТИКИ?'),
 const DV_NAME = wl('S3', 'DARK'), DV_PROSTO = wl('S3', 'ПРОСТО'), DV_KOD = wl('S3', 'КОД'), DV_VIDEO = wl('S3', 'ВИДЕО'), DV_ANIM = wl('S3', 'АНИМАЦИЮ'), DV_LUCHSHE = wl('S3', 'ЛУЧШЕ'), DV_LUCH = wl('S3', 'ЛУЧШАЯ');
 const S4_YA = wl('S4', 'Я');
 const AD = { at: wl('S3', 'VISION') + .75, dur: 2.6 };
+// sponsor overlay (robot hand, keyed video composited in finish.sh, bottom-left): subtitles move up while it is on screen
+const ADV = { at: 15.3, dur: 10.5 }, NOAD = new URLSearchParams(location.search).has('noad');
+const adK = t => NOAD ? 0 : sstep(ADV.at - .2, ADV.at + .3, t) * (1 - sstep(ADV.at + ADV.dur - .5, ADV.at + ADV.dur, t));
 const CLEAN = new URLSearchParams(location.search).has('clean');
 const HIP_CREST = DAM.crest - FOOT, HIP_FLOOR = DAM.chB - FOOT;
 // ---------- world time (slows to a near-stop on Grok's quiet line, frozen on the stop-frame) ----------
@@ -254,7 +257,7 @@ function drawSubs(c, t) {
   if (!cur || t > cur.end + .07 || cur.style === 'dvname') return;
   const w = cur, st = SUB_STYLE[w.style] || SUB_STYLE[''], d = t - w.t, a = clamp(d / .05);
   const s = lerp(w.style === 'drop' ? 1.7 : w.style === 'dvbig' ? 1.45 : 1.22, 1, E.outExpo(clamp(d / .16)));
-  c.save(); c.translate(636, 1250); c.scale(s, s);
+  c.save(); c.translate(636, lerp(1250, 1085, adK(t))); c.scale(s, s);
   c.font = `900 ${st.size}px Montserrat`; c.letterSpacing = '2px'; c.textAlign = 'center'; c.textBaseline = 'middle';
   const mw = c.measureText(w.text).width, lim = 800 / s; if (mw > lim) c.scale(lim / mw, lim / mw);
   if (w.spk === 'dv') { const j = (h2(Math.floor(t * 20), 3) - .5) * 6; c.globalAlpha = a * .45; c.fillStyle = '#ffcf5a'; c.fillText(w.text, -3 + j, 0); }
