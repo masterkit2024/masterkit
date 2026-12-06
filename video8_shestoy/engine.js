@@ -160,7 +160,9 @@ function buildTextures() {
 
 // ===== world camera =====
 // layer transform with parallax factor p (1 = subject plane, <1 far, >1 near)
+const _ZQ = new URLSearchParams(location.search); const ZOOM = _ZQ.has('zk') ? [+_ZQ.get('zk'), +_ZQ.get('zx'), +_ZQ.get('zy')] : null;
 function camApply(c, cam, p = 1, shake = { x: 0, y: 0, r: 0 }) {
+  if (ZOOM) { c.translate(W / 2, H / 2); c.scale(ZOOM[0], ZOOM[0]); c.translate(-ZOOM[1], -ZOOM[2]); }
   const z = Math.pow(cam.z, p);
   c.translate(W / 2 + shake.x * p, H / 2 + shake.y * p);
   c.rotate(cam.r + shake.r);

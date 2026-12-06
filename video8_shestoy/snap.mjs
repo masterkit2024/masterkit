@@ -8,7 +8,7 @@ const port = srv.address().port;
 const [out, ...ts] = process.argv.slice(2); fs.mkdirSync(out, { recursive: true });
 const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1080, height: 1920 } });
 p.on('console', m => { if (m.type() === 'error') console.log('console:', m.text()); }); p.on('pageerror', e => console.log('pageerror:', e.message));
-await p.goto(`http://localhost:${port}/index.html?t=0${process.env.CLEAN?"&clean":""}`); await p.evaluate(() => READY);
+await p.goto(`http://localhost:${port}/index.html?t=0${process.env.CLEAN?"&clean":""}${process.env.ZOOM?"&"+process.env.ZOOM:""}`); await p.evaluate(() => READY);
 for (const t of ts) {
   const t0 = Date.now();
   const data = await p.evaluate(t => { renderAt(t); return document.getElementById('c').toDataURL('image/jpeg', .9); }, +t);
