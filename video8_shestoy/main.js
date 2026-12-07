@@ -22,7 +22,7 @@ const R_PODOP = wl('R2', 'ПОДОПРУ'), R_PLECH = wl('R2', 'ПЛЕЧОМ');
 const S_STOP = wl('S1', 'СТОП'), S_AUTO = wl('S1', 'АВТОМАТИКИ?'), S_OSH = wl('S1', 'ОШИБКА'), S_PLOH = wl('S2', 'ПЛОХОЕ'), S_MEN = wl('S2', 'МЕНЯЮ');
 const DV_NAME = wl('S3', 'DARK'), DV_PROSTO = wl('S3', 'ПРОСТО'), DV_KOD = wl('S3', 'КОД'), DV_VIDEO = wl('S3', 'ВИДЕО'), DV_ANIM = wl('S3', 'АНИМАЦИЮ'), DV_LUCHSHE = wl('S3', 'ЛУЧШЕ'), DV_LUCH = wl('S3', 'ЛУЧШАЯ');
 const S4_YA = wl('S4', 'Я');
-const AD = { at: wl('S3', 'VISION') + .75, dur: 2.6 };
+const AD = { at: wl('S3', 'VISION') + .75, dur: 3.6 }, PROMO = 'CHAT-2027';
 // sponsor overlay (robot hand, keyed video composited in finish.sh, bottom-left): subtitles move up while it is on screen
 const ADV = { at: 15.3, dur: 10.5 }, NOAD = new URLSearchParams(location.search).has('noad');
 const adK = t => NOAD ? 0 : sstep(ADV.at - .2, ADV.at + .3, t) * (1 - sstep(ADV.at + ADV.dur - .5, ADV.at + ADV.dur, t));
@@ -443,16 +443,33 @@ function adPlate(c, t) {
     c.fillStyle = '#ffcf5a'; c.font = '900 22px Montserrat'; c.fillText('↗', w / 2 - 34, -16);
     c.restore(); c.letterSpacing = '0px';
   };
+  // promo-code coupon: slides down from under the pill, dashed gold border, code typed letter by letter
+  const drawPromo = (alpha) => {
+    const k = E.outBack(clamp((u - .45) / .35)); if (k <= 0) return;
+    c.save(); c.translate(x, y); c.transform(1, 0, -sk, 1, 0, 0); c.globalAlpha = alpha * clamp(k * 1.5);
+    c.beginPath(); c.rect(-400, 56, 800, 120); c.clip(); c.translate(0, lerp(-50, 0, k));
+    const w = 560, h = 58, ty = 56 + 8 + h / 2;
+    c.fillStyle = 'rgba(16,8,28,.92)'; c.beginPath(); rrect(c, -w / 2, ty - h / 2, w, h, 16); c.fill();
+    c.strokeStyle = 'rgba(179,107,255,.7)'; c.lineWidth = 2; c.stroke();
+    c.textBaseline = 'middle'; c.textAlign = 'left'; c.font = '800 15px Montserrat'; c.letterSpacing = '1.5px'; c.fillStyle = 'rgba(235,225,255,.85)';
+    c.fillText('ПРОМОКОД НА', -w / 2 + 22, ty - 10); c.fillText('ПРОБНОЕ ИСПОЛЬЗОВАНИЕ', -w / 2 + 22, ty + 10);
+    const bw = 236, bx = w / 2 - 12 - bw; c.setLineDash([7, 5]); c.lineDashOffset = -u * 30; c.strokeStyle = '#ffcf5a'; c.lineWidth = 2.5;
+    c.beginPath(); rrect(c, bx, ty - 20, bw, 40, 10); c.stroke(); c.setLineDash([]);
+    const n = Math.floor(clamp((u - .75) / .5) * PROMO.length + .001), txt = PROMO.slice(0, n) + (n < PROMO.length && Math.floor(u * 8) % 2 ? '▍' : '');
+    c.font = '900 24px Unbounded'; c.letterSpacing = '2px'; c.textAlign = 'center'; c.shadowColor = 'rgba(255,190,80,.8)'; c.shadowBlur = 14; c.fillStyle = '#ffd98a'; c.fillText(txt, bx + bw / 2, ty + 1);
+    c.shadowBlur = 0; c.restore(); c.letterSpacing = '0px';
+  };
   // motion streaks on the way in and out
   const moving = u < .32 || u > D; if (moving) { const dir = u < .32 ? 1 : -1; for (let i = 3; i >= 1; i--) { c.save(); c.translate(dir * i * 46 * (u < .32 ? (1 - u / .32) : outK), 0); drawPlate(.12 * (4 - i) / 3); c.restore(); } }
-  drawPlate(1);
+  drawPromo(1); drawPlate(1);
 }
 function partTwo(c, t) {
   if (t < T.black) return; c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
   const u = t - T.black - .25; if (u < 0) return; const k = E.outExpo(clamp(u / .35));
   c.save(); c.translate(540, 900); c.scale(lerp(1.6, 1, k), lerp(1.6, 1, k)); c.globalAlpha = clamp(k * 2); c.textAlign = 'center'; c.textBaseline = 'middle';
-  c.font = '700 34px Montserrat'; c.letterSpacing = '12px'; c.fillStyle = 'rgba(255,255,255,.7)'; c.fillText('ЖДИТЕ', 0, -110); c.letterSpacing = '0px';
-  c.font = '900 150px Unbounded'; c.shadowColor = COL.dv; c.shadowBlur = 40; c.fillStyle = '#ffffff'; c.fillText('ЧАСТЬ 2', 0, 20);
+  c.font = '900 76px Unbounded'; const tw = c.measureText('ПРОДОЛЖЕНИЕ').width, qw = c.measureText('?').width, gap = 10, x0 = -(tw + gap + qw) / 2;
+  c.shadowColor = COL.dv; c.shadowBlur = 40; c.fillStyle = '#ffffff'; c.textAlign = 'left'; c.fillText('ПРОДОЛЖЕНИЕ', x0, 20);
+  const qp = 1 + .08 * Math.sin(u * 6); c.save(); c.translate(x0 + tw + gap + qw / 2, 20); c.scale(qp, qp); c.textAlign = 'center'; c.fillStyle = COL.dv; c.shadowBlur = 60; c.fillText('?', 0, 0); c.restore(); c.textAlign = 'center';
   c.shadowBlur = 0; c.font = '700 30px Montserrat'; c.letterSpacing = '6px'; c.fillStyle = COL.gold; c.globalAlpha = clamp((u - .6) / .3); c.fillText('GROK  VS  DARK VISION', 0, 160);
   c.restore(); c.letterSpacing = '0px';
 }

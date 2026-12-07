@@ -28,7 +28,7 @@ R_PODOP, R_PLECH = wl('R2', 'ПОДОПРУ'), wl('R2', 'ПЛЕЧОМ')
 S_STOP, S_AUTO, S_OSH, S_PLOH, S_MEN = wl('S1', 'СТОП'), wl('S1', 'АВТОМАТИКИ?'), wl('S1', 'ОШИБКА'), wl('S2', 'ПЛОХОЕ'), wl('S2', 'МЕНЯЮ')
 V2 = SP['V2'][0]; R3 = SP['R3'][0]; G2 = SP['G2'][0] - .1
 DV_NAME, DV_KOD, DV_VIDEO, DV_ANIM = wl('S3', 'DARK'), wl('S3', 'КОД'), wl('S3', 'ВИДЕО'), wl('S3', 'АНИМАЦИЮ')
-S4_YA = wl('S4', 'Я'); AD_AT = wl('S3', 'VISION') + .75; AD_DUR = 2.6
+S4_YA = wl('S4', 'Я'); AD_AT = wl('S3', 'VISION') + .75; AD_DUR = 3.6
 CUTS = [SP[k][0] for k in ('C3', 'D2', 'G3', 'K2', 'R4')]
 
 def fade(x, a=.006, b=.02):
