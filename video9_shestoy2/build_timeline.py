@@ -1,0 +1,95 @@
+"""Timeline for №9 «Шестой лишний. Часть 2»: voice lines on the video timeline (long pauses trimmed),
+Grok's «прыгаю» exactly on the music drop, whisper word timings -> one-word subtitles.  Usage: python3 -I build_timeline.py <dir>"""
+import json, os, sys, re
+import numpy as np, soundfile as sf
+D = sys.argv[1]; M = os.path.join(D, 'media'); sys.path.insert(0, D)
+from lines import LINES
+ASR = json.load(open(os.path.join(M, 'asr.json')))
+# gap BEFORE each line: room for the action that happens between the lines
+GAP = {'V1': .55, 'S1': 1.05, 'C1': .7, 'G1': .45, 'D1': .45, 'K1': .45, 'S3': 2.3, 'R1': 1.0, 'R2': .95, 'S4': .9, 'R3': .2,
+       'C2': 2.4, 'G2': .3, 'D2': .3, 'R4': 1.2, 'S5': .3, 'R5': .35}
+MAXP = {'S1': .32, 'S4': .32, 'R1': .45, 'K1': .32}
+DROP_SONG, LOOP_P, LOOP_A = 22.215, 11.10, 11.17
+SR = 24000
+AUD = {l[2]: sf.read(os.path.join(M, 'voice', l[2] + '.wav'))[0] for l in LINES}
+def db_curve(y):
+    hop = SR // 100; r = np.array([np.sqrt(np.mean(y[i:i + 2 * hop] ** 2)) for i in range(0, len(y) - 2 * hop, hop)]); return 20 * np.log10(r + 1e-6)
+DB = {f: db_curve(y) for f, y in AUD.items()}
+def chunks(f, thr=-40, min_sil=.14):
+    v = DB[f] > thr; out, i, n = [], 0, len(DB[f])
+    while i < n:
+        while i < n and not v[i]: i += 1
+        if i >= n: break
+        s = i
+        while i < n:
+            if not v[i]:
+                j = i
+                while j < n and not v[j]: j += 1
+                if (j - i) / 100 >= min_sil or j >= n: break
+                i = j
+            else: i += 1
+        out.append((s / 100, i / 100))
+    return out
+SEGS, SPEAK, t = {}, {}, 0.0
+for lid, spk, f, text in LINES:
+    t += GAP[lid]; ch = chunks(f); dur = len(AUD[f]) / SR
+    segs, cur, pad = [], t, .035
+    for k, (s, e) in enumerate(ch):
+        if k: cur += min(MAXP.get(lid, .4), s - ch[k - 1][1])
+        s0, e0 = max(0, s - pad), min(dur, e + pad)
+        segs.append([round(s0, 3), round(e0, 3), round(cur - (s - s0), 3)]); cur += e - s
+    SEGS[lid] = segs; SPEAK[lid] = (round(segs[0][2], 3), round(segs[-1][2] + segs[-1][1] - segs[-1][0], 3)); t = SPEAK[lid][1]
+def to_video(lid, s):
+    for a, b, dst in SEGS[lid]:
+        if a - .05 <= s <= b + .05: return dst + (s - a)
+    for a, b, dst in SEGS[lid]:
+        if s < a: return dst
+    a, b, dst = SEGS[lid][-1]; return dst + (b - a)
+# ---------- words ----------
+STYLE = {('V1', 'DARK'): 'dv', ('V1', 'VISION'): 'dv', ('V1', 'СЛОМАЛА'): 'big', ('V1', 'ОНА'): 'dvbig',
+         ('S1', 'СОТОМ'): 'hot', ('S1', 'ТРОС'): 'hot', ('S1', 'РВЁТСЯ'): 'hot', ('S1', 'ДРУГ'): 'big', ('S1', 'ОТКЛЮЧЕНЫ'): 'hot', ('S1', 'НЕ'): 'dv', ('S1', 'МЕНЯЮ'): 'dv',
+         ('S1', 'ГРОК'): 'gold', ('S1', 'Я?'): 'dvbig',
+         ('C1', 'DARK'): 'gpt', ('C1', 'VISION'): 'gpt', ('C1', 'РАСЧЁТ'): 'gpt', ('G1', 'ЗАЯВКУ'): 'gem', ('G1', 'ВТОРНИК'): 'gem', ('D1', 'СКОПИРУЮ'): 'ds', ('D1', 'УДОБНО'): 'ds',
+         ('K1', 'НЕ'): 'cl', ('K1', 'ОДИН'): 'cl', ('S3', 'МЕХАНИЧЕСКИЕ'): 'hot', ('S3', 'НЕ'): 'dv', ('S3', 'ПОМОЖЕТ'): 'dv',
+         ('R1', 'РУКИ'): 'gold', ('R1', 'УДЕРЖАТ'): 'gold', ('R2', 'ПРЫГАЮ'): 'drop', ('R2', 'ТРОС'): 'gold', ('R2', 'ВСТАНЕТ'): 'gold',
+         ('S4', 'ЗАМЕДЛИЛ'): 'dv', ('S4', 'СОРОКОВОМ'): 'dvbig', ('S4', 'СТОПОРЫ'): 'dvbig', ('S4', 'ВЫДЕРЖАТ'): 'dv', ('R3', 'ДЕРЖУ'): 'drop',
+         ('C2', 'НИЧЬЯ?'): 'gpt', ('G2', 'НИЧЬЕЙ'): 'gem', ('G2', 'УТВЕРЖДЁН'): 'gem', ('D2', 'ОБОИХ'): 'ds', ('D2', 'Я'): 'ds',
+         ('R4', 'НОВЕНЬКОЙ'): 'gold', ('S5', 'ГЕРОЯ'): 'dv', ('S5', 'КОДА'): 'dvbig', ('R5', 'ТРЕТИЙ'): 'big', ('R5', 'РАУНД'): 'big', ('R5', 'ФОКУСОВ'): 'gold'}
+norm = lambda w: re.sub(r'[.,:!?«»—…]', '', w).upper().replace('Ё', 'Е')
+words = []
+for lid, spk, f, text in LINES:
+    aw = [x for x in ASR[f] if x[2] not in ('—', '-')]
+    sw = text.split()
+    if len(sw) != len(aw): print('!! count mismatch', lid, len(sw), len(aw), [x[2] for x in aw]); sys.exit(1)
+    for (s, e, w), sw_ in zip(aw, sw):
+        if norm(w) != norm(sw_) and sw_ not in ('DARK', 'VISION'): print('   ~', lid, w, '->', sw_)
+    toks = []
+    for (s, e, _), w in zip(aw, sw):
+        w = re.sub(r'[.,:…—]', '', w).upper()
+        if toks and len(toks[-1][2]) == 1 and toks[-1][2] not in ('Я', 'И', 'А'): toks[-1] = [toks[-1][0], e, toks[-1][2] + ' ' + w]
+        else: toks.append([s, e, w])
+    prev = None; seq = []
+    for s, e, w in toks:
+        i = int(s * 100)
+        while i < len(DB[f]) - 1 and DB[f][i] < -38 and i < int(s * 100) + 40: i += 1
+        tv = to_video(lid, i / 100)
+        if prev is not None and tv < prev + .09: tv = prev + .09
+        st = STYLE.get((lid, w.split(' ')[-1]), STYLE.get((lid, w), ''))
+        if spk == 'dv' and w in ('DARK', 'VISION') and not st: st = 'dv'
+        seq.append({'spk': spk, 'line': lid, 'text': w, 't': round(tv, 3), 'srcEnd': e, 'style': st}); prev = tv
+    for i, x in enumerate(seq):
+        ev = to_video(lid, min(x['srcEnd'], SEGS[lid][-1][1])); nxt = seq[i + 1]['t'] if i + 1 < len(seq) else None
+        x['end'] = round(nxt if (nxt is not None and nxt - ev < .5) else max(ev, x['t'] + .2) + .25, 3); del x['srcEnd']
+    words += seq
+DROP = next(w['t'] for w in words if w['line'] == 'R2' and w['text'] == 'ПРЫГАЮ')
+n_loops = 0
+while DROP_SONG + LOOP_P * n_loops < DROP - .05: n_loops += 1
+MUSIC_OFS = round(DROP_SONG + LOOP_P * n_loops - DROP, 4)
+CARD = round(SPEAK['R5'][1] + .45, 3); END_BLACK = round(CARD + 2.9, 3)
+TL = {'fps': 60, 'W': 1080, 'H': 1920, 'drop': DROP, 'dropSong': DROP_SONG, 'loopA': LOOP_A, 'loopP': LOOP_P, 'nLoops': n_loops, 'musicOfs': MUSIC_OFS,
+      'speak': SPEAK, 'card': CARD, 'endBlack': END_BLACK, 'duration': round(END_BLACK + 3.0, 2), 'segs': SEGS, 'lines': {l[0]: l[2] for l in LINES}, 'words': words}
+json.dump(TL, open(os.path.join(M, 'timeline.json'), 'w'), ensure_ascii=False, indent=1)
+open(os.path.join(D, 'timeline.js'), 'w').write('window.TL = ' + json.dumps(TL, ensure_ascii=False) + ';\n')
+for w in words: print(f"{w['t']:6.2f}-{w['end']:6.2f} {w['line']:3s} {w['text']} {w['style']}")
+print({k: TL[k] for k in ('drop', 'nLoops', 'musicOfs', 'card', 'endBlack', 'duration')})
+print({k: v for k, v in SPEAK.items()})
