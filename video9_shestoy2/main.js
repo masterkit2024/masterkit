@@ -488,7 +488,7 @@ function renderAt(t) {
     noEditIcon(ctx, t, cam); codeLines(ctx, t, cam, S);
   }
   vsFlash(ctx, t); betBoard(ctx, t); gemPhone(ctx, t); copyBar(ctx, t, D_SKOP - .3, T.cl - .05, 'КОПИРУЮ ПОБЕДИТЕЛЯ…', false); errorPanel(ctx, t);
-  gptGlitch(ctx, t); gemStamp(ctx, t); copyBar(ctx, t, T.d2 + .1, T.face + .1, 'КОПИРУЮ ОБОИХ…', true); speedHUD(ctx, t, S);
+  gptGlitch(ctx, t); gemStamp(ctx, t); copyBar(ctx, t, T.d2 + .1, T.face + .1, 'КОПИРУЮ ОБОИХ…', true); if (!CLEAN) speedHUD(ctx, t, S);
   for (const [a] of TAGS) if (t >= a && t < a + .18) glitch(ctx, t, 1 - inv(a, a + .18, t), 3);
   // code fails: red glitch
   if (t >= T.err && t < T.err + .45) { const k = 1.3 * (1 - inv(T.err, T.err + .45, t)); glitch(ctx, t, k, 11); rgbSplit(ctx, k, '#ff3030'); }
