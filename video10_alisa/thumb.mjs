@@ -1,4 +1,4 @@
-// 3:4 preview: node thumb.mjs "grok=out/th2/t058.30.jpg&dv=out/th2/t055.50.jpg" <out.png>   (run with NODE_PATH=$(npm root -g))
+// 3:4 preview: node thumb.mjs "bg=out/th/t056.50.jpg&al=out/th/t073.80.jpg" out/thumb.png   (run with NODE_PATH=$(npm root -g))
 import { createRequire } from 'module'; const { chromium } = createRequire(import.meta.url)('playwright');
 import http from 'http'; import fs from 'fs'; import path from 'path';
 const root = path.dirname(new URL(import.meta.url).pathname);

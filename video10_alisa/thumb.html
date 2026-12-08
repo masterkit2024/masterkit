@@ -1,0 +1,44 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face { font-family: 'Montserrat'; font-weight: 900; src: url(assets/fonts/montserrat-cyrillic-900-normal.woff2); unicode-range: U+0400-045F; }
+@font-face { font-family: 'Montserrat'; font-weight: 900; src: url(assets/fonts/montserrat-latin-900-normal.woff2); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: 'Montserrat'; font-weight: 800; src: url(assets/fonts/montserrat-cyrillic-800-normal.woff2); unicode-range: U+0400-045F; }
+@font-face { font-family: 'Montserrat'; font-weight: 800; src: url(assets/fonts/montserrat-latin-800-normal.woff2); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: 'Unbounded'; font-weight: 900; src: url(assets/fonts/unbounded-cyrillic-900-normal.woff2); unicode-range: U+0400-045F; }
+@font-face { font-family: 'Unbounded'; font-weight: 900; src: url(assets/fonts/unbounded-latin-900-normal.woff2); unicode-range: U+0000-00FF, U+2000-206F; }
+body { margin: 0; background: #000; }</style></head><body><canvas id="c" width="1080" height="1440"></canvas><script>
+// 3:4 cover for part 3: Gemini 10 has captured everyone — but Alisa arrived
+const W = 1080, H = 1440, c = document.getElementById('c').getContext('2d');
+const L = s => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = s; });
+const Q = new URLSearchParams(location.search);
+function glow(x, y, r, col, a) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = a; const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r); c.restore(); }
+function text(s, x, y, size, fill, o = {}) {
+  c.save(); c.font = `900 ${size}px ${o.font || 'Unbounded'}`; c.textAlign = o.align || 'center'; c.textBaseline = 'middle';
+  const tw = c.measureText(s).width; if (o.max && tw > o.max) { c.translate(x, y); c.scale(o.max / tw, o.max / tw); c.translate(-x, -y); }
+  c.lineJoin = 'round'; c.strokeStyle = 'rgba(0,0,0,.92)'; c.lineWidth = size * .2; c.shadowColor = 'rgba(0,0,0,.8)'; c.shadowBlur = 30; c.strokeText(s, x, y);
+  c.shadowColor = o.glow || 'rgba(0,0,0,0)'; c.shadowBlur = o.glow ? 44 : 0; c.fillStyle = fill; c.fillText(s, x, y); c.restore();
+}
+window.DONE = (async () => {
+  await Promise.all([['Montserrat', 900], ['Unbounded', 900]].map(([f, w]) => document.fonts.load(`${w} 60px ${f}`, 'АБВабвABC?!')));
+  const al = await L(Q.get('al'));
+  // one frame: the giant behind, DV and Grok on cables, Alisa in the centre
+  c.filter = 'contrast(1.18) saturate(1.25) brightness(1.05)'; c.drawImage(al, 0, 250, 1080, 1440, 0, 0, W, H); c.filter = 'none';
+  glow(540, 660, 330, 'rgba(190,80,255,1)', .55);
+  glow(540, 660, 120, 'rgba(255,220,255,1)', .25);
+  // purple from the bottom right vs blue from the top
+  let gr = c.createLinearGradient(0, H, W, 0); gr.addColorStop(0, 'rgba(160,60,255,.0)'); gr.addColorStop(.0, 'rgba(160,60,255,.35)'); gr.addColorStop(.5, 'rgba(0,0,0,0)'); c.globalCompositeOperation = 'soft-light'; c.fillStyle = gr; c.fillRect(0, 0, W, H); c.globalCompositeOperation = 'source-over';
+  gr = c.createLinearGradient(0, 0, 0, 380); gr.addColorStop(0, 'rgba(0,0,0,.85)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = gr; c.fillRect(0, 0, W, 380);
+  gr = c.createLinearGradient(0, H - 470, 0, H); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.92)'); c.fillStyle = gr; c.fillRect(0, H - 470, W, 470);
+  // top: the threat
+  text('GEMINI', W / 2, 150, 132, '#eaf6ff', { glow: 'rgba(90,170,255,1)', max: 960 });
+  text('ЗАХВАТИЛА ВСЕХ', W / 2, 282, 80, '#9fd4ff', { glow: 'rgba(90,170,255,.9)', max: 1000 });
+  // control badge
+  c.save(); c.translate(180, 470); c.rotate(-.08); c.fillStyle = 'rgba(30,0,0,.85)'; c.beginPath(); c.roundRect(-140, -56, 280, 112, 24); c.fill(); c.strokeStyle = '#ff4a3c'; c.lineWidth = 4; c.shadowColor = '#ff4a3c'; c.shadowBlur = 24; c.stroke(); c.restore();
+  text('ПОД КОНТРОЛЕМ', 180, 438, 20, '#ffd0c8', { font: 'Montserrat' }); text('5/5', 180, 490, 56, '#ff5a4a', { glow: 'rgba(255,60,40,.9)' });
+  // bottom: the twist
+  text('НО ПРИШЛА', W / 2, H - 250, 78, '#ffffff', { max: 900 });
+  text('АЛИСА', W / 2, H - 120, 136, '#f2dcff', { glow: 'rgba(192,70,255,1)', max: 760 });
+  // part tag
+  c.save(); c.fillStyle = '#8a3dff'; c.beginPath(); c.roundRect(W - 270, 405, 230, 66, 33); c.fill(); c.restore(); text('ЧАСТЬ 3', W - 155, 439, 34, '#ffffff', { font: 'Montserrat' });
+  return true;
+})();
+</script></body></html>
