@@ -1,0 +1,40 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face { font-family: 'Montserrat'; font-weight: 900; src: url(assets/fonts/montserrat-cyrillic-900-normal.woff2); unicode-range: U+0400-045F; }
+@font-face { font-family: 'Montserrat'; font-weight: 900; src: url(assets/fonts/montserrat-latin-900-normal.woff2); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: 'Montserrat'; font-weight: 800; src: url(assets/fonts/montserrat-cyrillic-800-normal.woff2); unicode-range: U+0400-045F; }
+@font-face { font-family: 'Montserrat'; font-weight: 800; src: url(assets/fonts/montserrat-latin-800-normal.woff2); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: 'Unbounded'; font-weight: 900; src: url(assets/fonts/unbounded-cyrillic-900-normal.woff2); unicode-range: U+0400-045F; }
+@font-face { font-family: 'Unbounded'; font-weight: 900; src: url(assets/fonts/unbounded-latin-900-normal.woff2); unicode-range: U+0000-00FF, U+2000-206F; }
+body { margin: 0; background: #000; }</style></head><body><canvas id="c" width="1080" height="1440"></canvas><script>
+// 3:4 cover for part 3: Gemini 10 has captured everyone — but Alisa arrived
+const W = 1080, H = 1440, c = document.getElementById('c').getContext('2d');
+const L = s => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = s; });
+const Q = new URLSearchParams(location.search);
+function glow(x, y, r, col, a) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = a; const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r); c.restore(); }
+function text(s, x, y, size, fill, o = {}) {
+  c.save(); c.font = `900 ${size}px ${o.font || 'Unbounded'}`; c.textAlign = o.align || 'center'; c.textBaseline = 'middle';
+  const tw = c.measureText(s).width; if (o.max && tw > o.max) { c.translate(x, y); c.scale(o.max / tw, o.max / tw); c.translate(-x, -y); }
+  c.lineJoin = 'round'; c.strokeStyle = 'rgba(0,0,0,.92)'; c.lineWidth = size * .2; c.shadowColor = 'rgba(0,0,0,.8)'; c.shadowBlur = 30; c.strokeText(s, x, y);
+  c.shadowColor = o.glow || 'rgba(0,0,0,0)'; c.shadowBlur = o.glow ? 44 : 0; c.fillStyle = fill; c.fillText(s, x, y); c.restore();
+}
+window.DONE = (async () => {
+  await Promise.all([['Montserrat', 900], ['Unbounded', 900]].map(([f, w]) => document.fonts.load(`${w} 60px ${f}`, 'АБВабвABC?!%0')));
+  const bg = await L(Q.get('bg'));
+  c.filter = 'contrast(1.12) saturate(1.2)'; c.drawImage(bg, 0, 20, 1080, 1440, 0, 0, W, H); c.filter = 'none';
+  glow(540, 1000, 380, 'rgba(255,190,80,1)', .45); glow(545, 960, 130, 'rgba(255,245,210,1)', .4);
+  let gr = c.createLinearGradient(0, 430, 0, 860); gr.addColorStop(0, 'rgba(60,0,0,0)'); gr.addColorStop(.5, 'rgba(40,0,0,.35)'); gr.addColorStop(1, 'rgba(60,0,0,0)'); c.fillStyle = gr; c.fillRect(0, 430, W, 430);
+  gr = c.createLinearGradient(0, H - 200, 0, H); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.7)'); c.fillStyle = gr; c.fillRect(0, H - 200, W, 200);
+  text('GROK', W / 2, 545, 196, '#ffffff', { glow: 'rgba(255,200,90,1)', max: 920 });
+  text('УМЕР?', W / 2, 745, 160, '#ff4a3c', { glow: 'rgba(255,40,20,1)', max: 900 });
+  // energy plate (top left)
+  c.save(); c.translate(250, 150); c.rotate(-.05); c.fillStyle = 'rgba(14,10,4,.88)'; c.beginPath(); c.roundRect(-200, -62, 400, 124, 26); c.fill(); c.strokeStyle = '#ffc84a'; c.lineWidth = 4; c.shadowColor = '#ffb030'; c.shadowBlur = 24; c.stroke(); c.shadowBlur = 0;
+  c.font = '900 22px Montserrat'; c.letterSpacing = '4px'; c.fillStyle = '#ffe6b0'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText('ЭНЕРГИЯ', -172, -28); c.letterSpacing = '0px';
+  for (let i = 0; i < 7; i++) { c.fillStyle = '#ffc84a'; c.shadowColor = '#ffb030'; c.shadowBlur = 14; c.beginPath(); c.roundRect(-172 + i * 21, 2, 18, 36, 5); c.fill(); } c.shadowBlur = 0;
+  c.font = '900 50px Unbounded'; c.textAlign = 'right'; c.fillStyle = '#fff'; c.shadowColor = '#ffb030'; c.shadowBlur = 20; c.fillText('100%', 188, 18); c.restore();
+  // meteor chip near the meteor
+  c.save(); c.translate(820, 330); c.rotate(.05); c.fillStyle = 'rgba(40,4,2,.88)'; c.beginPath(); c.roundRect(-160, -48, 320, 96, 22); c.fill(); c.strokeStyle = '#ff4a3c'; c.lineWidth = 4; c.shadowColor = '#ff2a1e'; c.shadowBlur = 22; c.stroke(); c.restore();
+  text('МЕТЕОРИТ', 820, 312, 24, '#ffd0c8', { font: 'Montserrat' }); text('40 КМ', 820, 356, 42, '#ff6a5a', { glow: 'rgba(255,60,40,.9)' });
+  c.save(); c.fillStyle = '#ff7a1a'; c.beginPath(); c.roundRect(W - 270, H - 120, 230, 66, 33); c.fill(); c.restore(); text('ЧАСТЬ 4', W - 155, H - 86, 34, '#ffffff', { font: 'Montserrat' });
+  return true;
+})();
+</script></body></html>

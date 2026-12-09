@@ -365,7 +365,7 @@ function renderAt(t) {
   tintGrade(ctx, '#ff3a1a', .18 * M.red); tintGrade(ctx, '#ffb030', .22 * M.gold); tintGrade(ctx, '#6a9cff', .12 * M.dawn * (1 - DEAD(t) * .5));
   // siren wash
   if (M.siren > 0) { const p = Math.max(0, Math.cos(t * 6.5)) ** 3; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = rgba('#ff1a10', .1 * p * M.siren); ctx.fillRect(0, 0, W, H); ctx.restore(); }
-  alertOverlay(ctx, t, M); scanHolo(ctx, t); rocketHolo(ctx, t); variantsHolo(ctx, t); trajectoryHolo(ctx, t); lockHolo(ctx, t); countdown(ctx, t); energyHUD(ctx, t);
+  if (!Q.has('bare')) { alertOverlay(ctx, t, M); scanHolo(ctx, t); rocketHolo(ctx, t); variantsHolo(ctx, t); trajectoryHolo(ctx, t); lockHolo(ctx, t); countdown(ctx, t); energyHUD(ctx, t); }
   missionTitle(ctx, t);
   // flashes & glitches
   if (t >= SIREN && t < SIREN + .4) { const k = 1 - inv(SIREN, SIREN + .4, t); rgbSplit(ctx, k, '#ff2010'); ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = rgba('#ff3020', .35 * k); ctx.fillRect(0, 0, W, H); ctx.restore(); }
