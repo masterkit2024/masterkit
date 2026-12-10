@@ -1,6 +1,6 @@
-import '@fontsource/unbounded/500.css';
-import '@fontsource/unbounded/600.css';
-import '@fontsource-variable/manrope';
+import '@fontsource-variable/noto-serif-display/standard.css';
+import '@fontsource-variable/noto-serif-display/standard-italic.css';
+import '@fontsource-variable/onest';
 import './styles/base.css';
 import './styles/configurator.css';
 
@@ -8,7 +8,10 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { Stage } from './three/stage.js';
 import { Mattress } from './three/mattress.js';
-import { fabricTexture } from './three/textures.js';
+import { fabricSet } from './three/textures.js';
+import { Bedroom } from './three/room.js';
+import { openAR } from './ar.js';
+import { compareTable, allVariants, idOf } from './compare.js';
 import { BRAND, SIZES, FABRICS, PATTERNS, COLORS, PIPING, OPTIONS, DELIVERY, INSTALLMENT } from './config.js';
 import { BASES, SPRING_MODELS, PPU_MATRIX, TOPPERS, MATERIALS, DEFAULT_CONFIG, normalize, resolve, heightsFor, coirOptions, encodeConfig, decodeConfig, firmnessLabel } from './catalog.js';
 import { quote, fmt, basePrice, minPrice } from './pricing.js';
@@ -37,12 +40,40 @@ function initialConfig() {
 let cfg = initialConfig();
 let step = 'base';
 let customSize = !(SIZES.widths.includes(cfg.w) && cfg.l === SIZES.length);
-const view = { cut: false, dims: true, spin: false };
+const view = { cut: false, dims: true, spin: false, room: true };
 
 // ---------- 3D ----------
-const stage = new Stage($('#cfg-canvas'), { fov: 30 });
+const stage = new Stage($('#cfg-canvas'), { fov: 30, background: 0xe7e5e0 });
 const mattress = new Mattress({ quality: stage.low ? 'low' : 'high' });
 stage.scene.add(mattress);
+const room = new Bedroom({ linens: false, low: stage.low });
+stage.scene.add(room);
+let roomSize = '';
+const studioKey = stage.key.position.clone();
+function applyRoom() {
+  const r = resolve(cfg);
+  const W = r.cfg.w / 100, L = r.cfg.l / 100;
+  room.visible = view.room;
+  stage.ground.visible = !view.room;
+  if (view.room) {
+    const key = `${W}x${L}`;
+    if (key !== roomSize) { room.fit(W, L); roomSize = key; }
+    mattress.position.y = room.bedTop;
+    room.setTime(0.88, stage);
+    stage.key.position.set(-(W / 2 + 4.5), 3.4, 0.9);
+    stage.scene.background.set(0x2a2825);
+  } else {
+    mattress.position.y = 0;
+    stage.key.color.set(0xfff3e4); stage.key.intensity = 2.0; stage.fill.intensity = 0.55; stage.scene.environmentIntensity = 0.7;
+    stage.key.position.copy(studioKey);
+    stage.scene.background.set(0xe7e5e0);
+  }
+  stage.aoEnabled = !view.cut;
+  $('#t-room').setAttribute('aria-pressed', String(view.room));
+  $('#t-room').textContent = view.room ? 'Студия' : 'В спальне';
+  document.body.classList.toggle('in-room', view.room);
+  $('#stage-cap').textContent = view.room ? 'Вечер, свет из окна и от лампы' : 'Студийный свет';
+}
 const controls = new OrbitControls(stage.camera, stage.canvas);
 controls.enableDamping = true;
 controls.dampingFactor = 0.08;
@@ -56,13 +87,13 @@ let camAnim = null;
 function frame() {
   const r = resolve(cfg);
   const W = r.cfg.w / 100, L = r.cfg.l / 100, H = r.height / 100;
-  return { W, L, H, size: Math.max(W * 1.1, L) };
+  return { W, L, H, size: Math.max(W * 1.1, L), y0: view.room ? room.bedTop || 0.34 : 0 };
 }
 function viewPose(name) {
-  const { H, size } = frame();
+  const { H, size, y0 } = frame();
   const wide = stage.camera.aspect < 1 ? 1 / stage.camera.aspect : 1;
-  const d = (size * 2.05 + 0.7) * Math.min(1.9, Math.pow(wide, 0.8));
-  const target = new THREE.Vector3(0, H * 0.45 - size * 0.05, 0);
+  const d = (size * 2.05 + 0.7) * Math.min(1.9, Math.pow(wide, 0.8)) * (view.room ? 1.12 : 1) * (stage.camera.aspect < 1.3 ? 1.15 : 1);
+  const target = new THREE.Vector3(0, y0 + H * 0.45 - size * 0.05, 0);
   const poses = {
     hero: new THREE.Vector3(d * 0.62, d * 0.5, d * 0.68),
     top: new THREE.Vector3(0.001, d * 1.12, 0.02),
@@ -71,9 +102,11 @@ function viewPose(name) {
   };
   if (name === 'detail') {
     const { W, L } = frame();
-    return { pos: new THREE.Vector3(W * 0.35, H + 0.35, L / 2 + 0.75 + H * 2), target: new THREE.Vector3(0, H * 0.5, L / 2) };
+    return { pos: new THREE.Vector3(W * 0.35, y0 + H + 0.35, L / 2 + 0.75 + H * 2), target: new THREE.Vector3(0, y0 + H * 0.5, L / 2) };
   }
-  return { pos: poses[name] || poses.hero, target };
+  const pos = (poses[name] || poses.hero).clone();
+  pos.y += y0;
+  return { pos, target };
 }
 function goView(name, instant = false) {
   const p = viewPose(name);
@@ -119,6 +152,7 @@ function syncMattress() {
   flip.hidden = !two;
   flip.setAttribute('aria-pressed', String(!!cfg.flipped));
   $('#t-cut').disabled = r.layers.length === 0;
+  applyRoom();
   const side = cfg.flipped && two ? 1 : 0;
   $('#stage-firm').innerHTML = two
     ? `<b>Сторона ${side ? 'Б' : 'А'}</b> ${firmnessLabel(r.firm[side])}`
@@ -133,8 +167,9 @@ function drawDims() {
   for (const id of ['#dim-w', '#dim-l', '#dim-h']) $(id).style.opacity = show ? 1 : 0;
   if (!show || !mattress.state) return;
   const { W, L, H } = mattress.dims();
-  const off = 0.09;
-  const P = (x, y, z) => stage.project(new THREE.Vector3(x, y, z));
+  const off = view.room ? 0.035 : 0.09;
+  const y0 = mattress.position.y;
+  const P = (x, y, z) => stage.project(new THREE.Vector3(x, y + y0, z));
   const lines = [
     [P(-W / 2, 0, L / 2 + off), P(W / 2, 0, L / 2 + off), '#dim-w', `${cfg.w} см`],
     [P(W / 2 + off, 0, L / 2), P(W / 2 + off, 0, -L / 2), '#dim-l', `${cfg.l} см`],
@@ -218,7 +253,7 @@ function renderSteps() {
   const next = $('#next');
   next.textContent = i === STEPS.length - 1 ? 'Оформить заказ' : 'Далее';
   next.setAttribute('aria-label', i === STEPS.length - 1 ? 'Оформить заказ' : `Далее: ${STEPS[i + 1].name.toLowerCase()}`);
-  next.className = i === STEPS.length - 1 ? 'btn btn-lamp' : 'btn btn-ink';
+  next.className = i === STEPS.length - 1 ? 'btn btn-bordo' : 'btn btn-dark';
 }
 
 const chip = (attr, val, label, pressed, extra = '') =>
@@ -309,7 +344,7 @@ function swatches(list, key, name) {
 
 const patternThumbs = {};
 function patternThumb(id) {
-  if (!patternThumbs[id]) patternThumbs[id] = fabricTexture(id).image.toDataURL('image/jpeg', 0.7);
+  if (!patternThumbs[id]) patternThumbs[id] = fabricSet(id).thumb.toDataURL('image/jpeg', 0.7);
   return patternThumbs[id];
 }
 
@@ -382,8 +417,8 @@ function renderSummary() {
     <div><span>В рассрочку на ${q.term} мес</span><b>${fmt(q.monthly)} / мес</b></div>
   </div>
   <div class="sum-actions">
-    <button type="button" class="btn btn-ghost btn-sm" id="copy-link">Скопировать ссылку</button>
-    <a class="btn btn-ghost btn-sm" href="https://wa.me/${BRAND.whatsapp}" target="_blank" rel="noopener">Задать вопрос</a>
+    <button type="button" class="btn btn-line btn-sm" id="copy-link">Скопировать ссылку</button>
+    <a class="btn btn-line btn-sm" href="https://wa.me/${BRAND.whatsapp}" target="_blank" rel="noopener">Задать вопрос</a>
   </div>`;
 }
 
@@ -489,6 +524,55 @@ $('#t-cut').addEventListener('click', (e) => {
   e.currentTarget.setAttribute('aria-pressed', String(view.cut));
   syncMattress();
   goView(view.cut ? 'cut' : 'hero');
+});
+$('#t-room').addEventListener('click', () => {
+  view.room = !view.room;
+  syncMattress();
+  goView('hero');
+});
+
+// ---------- AR ----------
+async function startAR(btn) {
+  const r = resolve(cfg);
+  btn.disabled = true;
+  try { await openAR(mattress, { title: r.title, sub: `${cfg.w}×${cfg.l} см · ${r.sub}` }); }
+  catch (err) { console.error(err); toast('Не удалось подготовить модель для AR'); }
+  finally { btn.disabled = false; }
+}
+document.querySelectorAll('[data-ar]').forEach((b) => b.addEventListener('click', () => startAR(b)));
+
+// ---------- сравнение ----------
+const cmpDlg = $('#compare');
+let cmpIds = [];
+function renderCompare() {
+  $('#compare-body').innerHTML = compareTable(cmpIds, cfg.w, { onPickLabel: 'Собрать эту' });
+}
+function openCompare() {
+  const cur = idOf(cfg);
+  const all = allVariants().map((v) => v.id);
+  const pref = ['spr-elite-20', 'spr-therapy-20', 'ppu-20-1', 'spr-standard-18', 'ppu-16-1'];
+  cmpIds = [cur, ...pref.filter((id) => id !== cur && all.includes(id))].slice(0, 3);
+  while (cmpIds.length < 3) cmpIds.push(all.find((id) => !cmpIds.includes(id)));
+  renderCompare();
+  cmpDlg.showModal();
+}
+$('#t-compare').addEventListener('click', openCompare);
+cmpDlg.addEventListener('change', (e) => {
+  const sel = e.target.closest('[data-cmp]');
+  if (!sel) return;
+  cmpIds[Number(sel.dataset.cmp)] = sel.value;
+  renderCompare();
+});
+cmpDlg.addEventListener('click', (e) => {
+  if (e.target === cmpDlg || e.target.closest('.sheet-x')) { cmpDlg.close(); return; }
+  const pick = e.target.closest('[data-pick]');
+  if (!pick) return;
+  const v = allVariants().find((x) => x.id === pick.dataset.pick);
+  if (!v) return;
+  cmpDlg.close();
+  update(v.patch, { rerender: true });
+  goView('hero');
+  toast(`Выбрано: ${v.label}`);
 });
 $('#t-dims').addEventListener('click', (e) => { view.dims = !view.dims; e.currentTarget.setAttribute('aria-pressed', String(view.dims)); });
 $('#t-spin').addEventListener('click', (e) => { view.spin = !view.spin; e.currentTarget.setAttribute('aria-pressed', String(view.spin)); });

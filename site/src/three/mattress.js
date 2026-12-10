@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { fabricTexture, sideTexture, coirTexture, foamTexture, feltTexture, embroideryTexture } from './textures.js';
+import { fabricSet, sideSet, coirSet, foamSet, feltSet, quiltAO, pipingNormal, contactShadow, embroideryTexture } from './textures.js';
 
 // Процедурная модель матраса. Оси: X — ширина, Z — длина, Y — высота. Единицы — метры.
 // Матрас строится заново при смене размера, а затем плавно «дорастает» до новых габаритов.
@@ -84,6 +84,7 @@ function quiltPanel(W, L, puff, cell, quality) {
   const g = new THREE.PlaneGeometry(W, L, nx, nz);
   g.rotateX(-Math.PI / 2);
   const p = g.attributes.position, uv = g.attributes.uv;
+  const uv1 = new Float32Array(p.count * 2);
   const w = W / 2, l = L / 2, r = CORNER_R;
   for (let i = 0; i < p.count; i++) {
     let x = p.getX(i), z = p.getZ(i);
@@ -101,7 +102,9 @@ function quiltPanel(W, L, puff, cell, quality) {
     const y = f * (puff * 0.4 + puff * 0.6 * Math.pow(q, 0.55));
     p.setXYZ(i, x, y, z);
     uv.setXY(i, x / 0.5, z / 0.5);
+    uv1[i * 2] = a + 0.5; uv1[i * 2 + 1] = b + 0.5;
   }
+  g.setAttribute('uv1', new THREE.Float32BufferAttribute(uv1, 2));
   g.computeVertexNormals();
   orient(g, () => new THREE.Vector3(0, 1, 0));
   return g;
@@ -109,7 +112,10 @@ function quiltPanel(W, L, puff, cell, quality) {
 
 function ringTube(pts, normals, y, out, radius, radial = 8) {
   const curve = new THREE.CatmullRomCurve3(pts.map((p, i) => new THREE.Vector3(p.x + normals[i].x * out, y, p.y + normals[i].y * out)), true, 'centripetal');
-  return new THREE.TubeGeometry(curve, pts.length, radius, radial, true);
+  const g = new THREE.TubeGeometry(curve, pts.length, radius, radial, true);
+  const uv = g.attributes.uv, len = curve.getLength();
+  for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * len / 0.012);
+  return g;
 }
 
 // UV по мировым координатам, чтобы волокна не растягивались на тонких гранях
@@ -173,20 +179,21 @@ export class Mattress extends THREE.Group {
     this.grow = 1;
     this.layerMeshes = [];
 
-    const fabric = new THREE.MeshPhysicalMaterial({ map: fabricTexture('ornament'), bumpMap: fabricTexture('ornament'), bumpScale: 0.6, roughness: 0.82, sheen: 0.5, sheenRoughness: 0.55, side: THREE.DoubleSide });
-    const side = new THREE.MeshPhysicalMaterial({ map: sideTexture(), bumpMap: sideTexture(), bumpScale: 0.4, roughness: 0.8, sheen: 0.4, sheenRoughness: 0.6, side: THREE.DoubleSide });
+    const fs = fabricSet('ornament'), ss = sideSet();
+    const fabric = new THREE.MeshPhysicalMaterial({ map: fs.map, normalMap: fs.normalMap, roughnessMap: fs.roughnessMap, normalScale: new THREE.Vector2(0.55, 0.55), aoMap: quiltAO(), aoMapIntensity: 1, roughness: 1, sheen: 0.6, sheenRoughness: 0.45, side: THREE.DoubleSide });
+    const side = new THREE.MeshPhysicalMaterial({ map: ss.map, normalMap: ss.normalMap, normalScale: new THREE.Vector2(0.5, 0.5), roughness: 0.85, sheen: 0.5, sheenRoughness: 0.5, side: THREE.DoubleSide });
     this.m = {
       fabric, side,
-      pipe: new THREE.MeshStandardMaterial({ roughness: 0.5, metalness: 0.05 }),
+      pipe: new THREE.MeshPhysicalMaterial({ roughness: 0.55, sheen: 0.6, sheenRoughness: 0.4, normalMap: pipingNormal(), normalScale: new THREE.Vector2(0.8, 0.8) }),
       zip: new THREE.MeshStandardMaterial({ color: 0x2a2c31, roughness: 0.35, metalness: 0.6 }),
       emb: new THREE.MeshStandardMaterial({ transparent: true, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2 }),
       metal: new THREE.MeshStandardMaterial({ color: 0xc3c8d0, roughness: 0.32, metalness: 1 }),
     };
     this.layerMat = {
-      coir: () => new THREE.MeshStandardMaterial({ map: coirTexture(), roughness: 1, bumpMap: coirTexture(), bumpScale: 2 }),
-      foam: () => new THREE.MeshStandardMaterial({ map: foamTexture(), roughness: 0.95, color: 0xffffff }),
-      felt: () => new THREE.MeshStandardMaterial({ map: feltTexture(), roughness: 1 }),
-      frame: () => new THREE.MeshStandardMaterial({ map: foamTexture(), roughness: 0.95, color: 0xc9d4e8 }),
+      coir: () => new THREE.MeshStandardMaterial({ ...coirSet(), roughness: 1 }),
+      foam: () => new THREE.MeshStandardMaterial({ ...foamSet(), roughness: 0.95 }),
+      felt: () => new THREE.MeshStandardMaterial({ ...feltSet(), roughness: 1 }),
+      frame: () => new THREE.MeshStandardMaterial({ ...foamSet(), roughness: 0.95, color: 0xdfe3ea }),
     };
     this.target = { fabric: new THREE.Color(), pipe: new THREE.Color() };
     this.clipLocal = [new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0), new THREE.Plane(new THREE.Vector3(0, 0, -1), 0)];
@@ -210,8 +217,9 @@ export class Mattress extends THREE.Group {
     } else s.geomKey = geomKey;
 
     if (!prev || prev.pattern !== s.pattern) {
-      const t = fabricTexture(s.pattern);
-      this.m.fabric.map = t; this.m.fabric.bumpMap = t; this.m.fabric.needsUpdate = true;
+      const t = fabricSet(s.pattern);
+      Object.assign(this.m.fabric, { map: t.map, normalMap: t.normalMap, roughnessMap: t.roughnessMap });
+      this.m.fabric.needsUpdate = true;
     }
     this.target.fabric.set(s.color);
     this.target.pipe.set(s.piping);
@@ -264,6 +272,16 @@ export class Mattress extends THREE.Group {
     pipes.add(part(new THREE.Mesh(ringTube(pts, nrm, 0, 0.0015, PIPE_R), this.m.pipe), 'piping'));
     this.pipes = pipes;
     this.shell.add(wall, top, bottom, pipes);
+
+    // мягкая контактная тень на полу — без неё предмет «висит»
+    if (this.shadowPlane) { this.remove(this.shadowPlane); this.shadowPlane.geometry.dispose(); }
+    const sp = new THREE.Mesh(new THREE.PlaneGeometry(W + 0.32, L + 0.32), new THREE.MeshBasicMaterial({ map: contactShadow(W / L), transparent: true, opacity: 0.62, depthWrite: false, toneMapped: false }));
+    sp.rotation.x = -Math.PI / 2;
+    sp.position.y = 0.002;
+    sp.renderOrder = -1;
+    sp.raycast = () => {};
+    this.shadowPlane = sp;
+    this.add(sp);
 
     if (s.zipper && !thin) {
       const y = H - 0.028;
@@ -367,6 +385,7 @@ export class Mattress extends THREE.Group {
       m.depthWrite = shellOpacity > 0.5;
     }
     this.wall.visible = this.pipes.visible = shellOpacity > 0.01;
+    if (this.shadowPlane) this.shadowPlane.material.opacity = 0.62 * (1 - smooth(0, 0.4, t));
     for (const c of this.shell.children) if (c.userData.part === 'handles' || c.userData.part === 'zipper' || c.userData.part === 'embroidery') c.visible = shellOpacity > 0.01;
     this.core.visible = t > 0.001 || !!this.state.cut;
   }
@@ -413,6 +432,7 @@ export class Mattress extends THREE.Group {
       this.flipper.rotation.z = e * Math.PI;
       const { H } = this.dims();
       this.flipper.position.y = H / 2 + this.puff + Math.sin(e * Math.PI) * 0.28;
+      if (this.shadowPlane) this.shadowPlane.material.opacity = 0.62 * (1 - Math.sin(e * Math.PI) * 0.7);
     }
 
     this.updateMatrixWorld();

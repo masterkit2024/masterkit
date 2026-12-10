@@ -6,16 +6,18 @@
   <title>Конструктор матраса — UYQY</title>
   <meta name="claude:search" content="3D-конструктор матраса: вращаете модель, выбираете основу, размер, ткань, цвет канта и опции, цена пересчитывается сразу. Похоже на конструктор кроссовок с персонализацией." />
   <meta name="description" content="Соберите матрас в 3D: основа, жёсткость, размер, ткань, цвет канта и вышивка. Цена считается сразу." />
-  <meta name="theme-color" content="#f6f5f9" />
+  <meta name="theme-color" content="#efeeea" />
   <link rel="icon" href="/logo.svg" type="image/svg+xml" />
 </head>
 <body class="cfg-page">
   <header class="cfg-head">
-    <a class="wordmark" href="./" aria-label="UYQY — на главную"><img src="/logo.svg" alt="" width="26" height="26" />UYQY</a>
+    <a class="wordmark" href="./" aria-label="UYQY — на главную">UYQY</a>
     <div class="cfg-title"><strong id="model-title">Элит</strong><span id="model-sub">Пружинный, 20 см</span></div>
     <div class="cfg-actions">
-      <button class="btn btn-ghost btn-sm" id="share" type="button">Поделиться</button>
-      <button class="btn btn-ghost btn-sm" id="snap" type="button">Сохранить картинку</button>
+      <button class="link" id="t-compare" type="button">Сравнить модели</button>
+      <button class="link" id="share" type="button">Поделиться</button>
+      <button class="link" id="snap" type="button">Снимок</button>
+      <button class="btn btn-dark btn-sm" data-ar type="button"><span class="ar-long">В вашей комнате</span> <span class="ar-tag">AR</span></button>
     </div>
   </header>
 
@@ -29,6 +31,7 @@
       <div class="hover-tip" id="tip" hidden></div>
       <div class="stage-firm" id="stage-firm"></div>
       <p class="stage-hint" id="hint">Нажмите на ткань, кант или ручки, чтобы изменить их. Перетащите, чтобы повернуть.</p>
+      <p class="stage-cap" id="stage-cap" aria-hidden="true"></p>
       <div class="loader" id="loader"><span></span>Собираем матрас</div>
       <div class="toolbar" role="toolbar" aria-label="Вид">
         <button type="button" data-view="hero" aria-pressed="true">3/4</button>
@@ -39,6 +42,9 @@
         <button type="button" id="t-dims" aria-pressed="true">Размеры</button>
         <button type="button" id="t-flip" aria-pressed="false" hidden>Перевернуть</button>
         <button type="button" id="t-spin" aria-pressed="false">Вращение</button>
+        <span class="sep" aria-hidden="true"></span>
+        <button type="button" id="t-room" aria-pressed="true">Студия</button>
+        <button type="button" class="t-ar" data-ar>AR</button>
       </div>
     </section>
 
@@ -51,8 +57,8 @@
           <span class="price-sub" id="price-sub"></span>
         </div>
         <div class="foot-btns">
-          <button class="btn btn-ghost btn-sm" id="prev" type="button">Назад</button>
-          <button class="btn btn-ink" id="next" type="button">Далее</button>
+          <button class="btn btn-line btn-sm" id="prev" type="button">Назад</button>
+          <button class="btn btn-dark" id="next" type="button">Далее</button>
         </div>
       </footer>
     </aside>
@@ -67,9 +73,18 @@
       <label>Имя<input name="name" required autocomplete="name" placeholder="Как к вам обращаться" /></label>
       <label>Телефон<input name="phone" required type="tel" autocomplete="tel" inputmode="tel" placeholder="+7 7__ ___ __ __" pattern="[+0-9 ()\-]{10,}" /></label>
       <label>Комментарий<textarea name="note" rows="2" placeholder="Этаж, удобное время доставки"></textarea></label>
-      <button class="btn btn-lamp" value="send" type="submit">Отправить заказ в WhatsApp</button>
+      <button class="btn btn-bordo" value="send" type="submit">Отправить заказ в WhatsApp</button>
       <p class="order-fine">Оплата после согласования с менеджером. Доступна рассрочка.</p>
     </form>
+  </dialog>
+
+  <dialog class="sheet" id="compare" aria-labelledby="compare-h">
+    <div class="sheet-in">
+      <button class="sheet-x" type="button" aria-label="Закрыть">×</button>
+      <h2 id="compare-h">Сравнение моделей</h2>
+      <p class="meta">Первая колонка — ваша текущая сборка. Любую колонку можно заменить.</p>
+      <div id="compare-body"></div>
+    </div>
   </dialog>
 
   <script type="module" src="/src/configurator.js"></script>

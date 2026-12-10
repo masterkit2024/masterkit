@@ -1,6 +1,6 @@
-import '@fontsource/unbounded/500.css';
-import '@fontsource/unbounded/600.css';
-import '@fontsource-variable/manrope';
+import '@fontsource-variable/noto-serif-display/standard.css';
+import '@fontsource-variable/noto-serif-display/standard-italic.css';
+import '@fontsource-variable/onest';
 import './styles/base.css';
 import './styles/home.css';
 
@@ -8,123 +8,136 @@ import * as THREE from 'three';
 import Lenis from 'lenis';
 import { Stage } from './three/stage.js';
 import { Mattress } from './three/mattress.js';
-import { BRAND, SIZES, COLORS, PIPING, FABRICS } from './config.js';
+import { Bedroom } from './three/room.js';
+import { BRAND, SIZES, REVIEWS, PHOTOS } from './config.js';
 import { BASES, SPRING_MODELS, PPU_MATRIX, TOPPERS, DEFAULT_CONFIG, resolve, encodeConfig, firmnessLabel } from './catalog.js';
 import { basePrice, minPrice, fmt } from './pricing.js';
 import { esc, stackSVG, firmMeter, countTo } from './ui.js';
+import { compareTable, allVariants } from './compare.js';
+import { mattressState } from './state.js';
 
 const $ = (s) => document.querySelector(s);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const cfgLink = (patch) => `configurator.html#${encodeConfig({ ...DEFAULT_CONFIG, ...patch })}`;
+const mobile = () => innerWidth < 820;
 
 // ---------- плавный скролл ----------
-const lenis = reduced ? null : new Lenis({ lerp: 0.11, smoothWheel: true });
+const lenis = reduced ? null : new Lenis({ lerp: 0.1, smoothWheel: true });
 if (lenis) {
   const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };
   requestAnimationFrame(raf);
-  document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
-    const id = a.getAttribute('href');
-    if (id.length < 2) { e.preventDefault(); lenis.scrollTo(0); return; }
-    const el = document.querySelector(id);
-    if (el) { e.preventDefault(); lenis.scrollTo(el, { offset: id === '#inside' ? innerHeight * 0.2 : -70 }); }
-  }));
 }
+document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
+  const id = a.getAttribute('href');
+  e.preventDefault();
+  if (id.length < 2) { lenis ? lenis.scrollTo(0) : scrollTo(0, 0); return; }
+  const el = document.querySelector(id);
+  if (!el) return;
+  const offset = id === '#inside' ? innerHeight * 0.9 : 0;
+  lenis ? lenis.scrollTo(el, { offset }) : scrollTo(0, el.getBoundingClientRect().top + scrollY + offset);
+}));
 
-// ---------- небо: ночь → рассвет → день ----------
-const SKY = [
-  [0, '#141a33'], [0.18, '#18204a'], [0.5, '#2e3870'], [0.72, '#6f6a9e'], [0.86, '#d9b8a6'], [0.95, '#efe3d7'], [1, '#f6f5f9'],
-].map(([p, c]) => [p, new THREE.Color(c)]);
-const skyColor = new THREE.Color();
-function sky(p) {
-  for (let i = 0; i < SKY.length - 1; i++) {
-    const [a, ca] = SKY[i], [b, cb] = SKY[i + 1];
-    if (p <= b) return skyColor.copy(ca).lerp(cb, (p - a) / (b - a)).getStyle();
-  }
-  return SKY.at(-1)[1].getStyle();
-}
-
-// ---------- 3D-сцена героя и истории ----------
-const canvas = $('#hero-canvas');
-const stage = new Stage(canvas, { fov: 28 });
-stage.ground.material.opacity = 0.35;
+// ---------- спальня: ночь → утро ----------
+const canvas = $('#scene');
+const stage = new Stage(canvas, { fov: 30, background: 0x101113 });
+stage.ground.visible = false;
+const HERO = { base: 'spr', model: 'elite', height: 30, w: 160, l: 200, color: 'indigo', piping: 'gold', pattern: 'ornament', fabric: 'jacquard-plus', handles: true };
+const hero = mattressState(HERO);
 const mattress = new Mattress({ quality: stage.low ? 'low' : 'high' });
-const heroCfg = { base: 'spr', model: 'elite', height: 30, w: 160, l: 200 };
-const heroR = resolve({ ...DEFAULT_CONFIG, ...heroCfg });
-mattress.set({
-  w: 160, l: 200, h: 30, layers: heroR.layers,
-  color: COLORS.find((c) => c.id === 'indigo').hex, piping: PIPING.find((c) => c.id === 'gold').hex,
-  fabric: { sheen: FABRICS[1].sheen, rough: FABRICS[1].rough }, pattern: 'ornament',
-  zipper: false, handles: true, embroidery: '', cut: false, flipped: false,
-});
-const holder = new THREE.Group();
-holder.add(mattress);
-stage.scene.add(holder);
+mattress.set(hero.state);
+const room = new Bedroom({ linens: true, low: stage.low });
+room.fit(1.6, 2.0);
+const H = hero.r.height / 100;
+room.placeLinens(H + 0.04, 1);
+stage.scene.add(room, mattress);
+stage.key.position.set(-(0.8 + 4.5), 3.4, 0.9);
+stage.key.target.position.set(0, 0.4, 0);
+stage.scene.add(stage.key.target);
+mattress.position.y = room.bedTop;
 
-const lamp = new THREE.PointLight(0xffb84a, 6, 6, 1.6);
-lamp.position.set(-1.4, 1.1, 1.2);
-stage.scene.add(lamp);
-
-// индексы слоёв Элит 30 (снизу вверх): ППУ, кокос, войлок, пружины, войлок, кокос, ППУ
+// Элит 30 (снизу вверх): ППУ, кокос, войлок, пружины, войлок, кокос, ППУ
 const CHAPTER_LAYER = { cover: 'cover', foam: 6, coir: 5, felt: 4, springs: 3 };
 const chapters = [...document.querySelectorAll('.chapter')];
 const dots = [...document.querySelectorAll('#story-progress li')];
 const story = $('.story');
 const leader = $('#leader'), line = $('#leader-line'), dot = $('#leader-dot');
+const clock = $('#story-clock');
+const scrim = $('#scrim');
 
 const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
 addEventListener('pointermove', (e) => { pointer.tx = e.clientX / innerWidth - 0.5; pointer.ty = e.clientY / innerHeight - 0.5; });
 
-const camHero = new THREE.Vector3(), camStory = new THREE.Vector3(), look = new THREE.Vector3(), lookHero = new THREE.Vector3(), lookNow = new THREE.Vector3();
+// позы камеры: [позиция, точка взгляда]
+const POSE = {
+  hero: [new THREE.Vector3(), new THREE.Vector3()],
+  story: [new THREE.Vector3(), new THREE.Vector3()],
+};
 function layout() {
-  const mobile = innerWidth < 820;
-  // на широком экране матрас справа от текста, на телефоне — под текстом
-  holder.position.set(mobile ? 0 : 1.2, mobile ? -0.15 : 0, mobile ? 0 : -0.3);
-  camHero.set(mobile ? 3.4 : 4.6, mobile ? 3.0 : 2.9, mobile ? 7.4 : 5.1);
-  camStory.set(mobile ? 3.6 : 4.6, mobile ? 1.6 : 1.55, mobile ? 6.2 : 4.7);
-  look.set(mobile ? 0 : 0.45, mobile ? 0.45 : 0.38, 0);
-  lookHero.set(mobile ? 0 : 0.45, mobile ? 1.35 : 0.38, 0);
+  stage.camera.fov = mobile() ? 44 : 30;
+  stage.camera.updateProjectionMatrix();
+  if (mobile()) {
+    POSE.hero[0].set(3.3, 2.3, 5.6); POSE.hero[1].set(-0.15, -0.2, -0.25);
+    POSE.story[0].set(4.6, 3.7, 7.0); POSE.story[1].set(0.0, 0.5, 0);
+  } else {
+    POSE.hero[0].set(2.75, 1.3, 3.7); POSE.hero[1].set(-0.75, 0.55, -0.45);
+    POSE.story[0].set(3.6, 2.1, 3.4); POSE.story[1].set(-0.75, 1.12, 0.1);
+  }
 }
 layout();
 addEventListener('resize', layout);
 
-let activeChapter = -1;
-let storyP = 0;
-stage.onTick((dt, t) => {
+const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
+let activeChapter = -2;
+let lastTime = -1;
+function storyProgress() {
   const rect = story.getBoundingClientRect();
-  storyP = clamp(-rect.top / (rect.height - innerHeight));
-  const enter = smooth(innerHeight, 0, rect.top); // история въезжает в экран
-  const leave = smooth(innerHeight * 0.95, innerHeight * 0.25, rect.bottom);
+  return { p: clamp(-rect.top / (rect.height - innerHeight)), rect };
+}
+const timeLabel = (t) => {
+  const m = Math.round((23 * 60 + 40 + t * (7 * 60 + 35)) % (24 * 60));
+  return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+};
 
-  // небо
-  const skyP = clamp(enter * 0.12 + storyP * 0.86 + leave * 0.02);
-  document.body.style.setProperty('--sky', sky(skyP));
-  document.body.classList.toggle('is-day', skyP > 0.8);
-  document.body.style.setProperty('--stars', String(1 - smooth(0.5, 0.82, skyP)));
-  lamp.intensity = 6 * (1 - smooth(0.5, 0.9, skyP));
-  stage.key.intensity = 1.4 + smooth(0.4, 1, skyP) * 1.2;
+stage.onTick((dt, t) => {
+  const { p, rect } = storyProgress();
+  const enter = smooth(innerHeight, 0, rect.top);
 
-  // разлёт слоёв
-  const ex = smooth(0.03, 0.2, storyP) * (1 - smooth(0.9, 1, storyP));
+  // свет: ночь с лампой → утро из окна
+  const tod = 0.03 + 0.97 * smooth(0.05, 0.9, p);
+  if (Math.abs(tod - lastTime) > 0.001) { room.setTime(tod, stage); lastTime = tod; }
+  clock.textContent = timeLabel(tod);
+
+  // бельё уходит, матрас поднимается с кровати и раскрывается
+  room.placeLinens(H + 0.04, 1 - smooth(0.0, 0.08, p));
+  const lift = smooth(0.04, 0.2, p);
+  const ex = smooth(0.14, 0.3, p) * (1 - smooth(0.93, 1, p));
   const wantCut = ex > 0.04;
   if (wantCut !== !!mattress.state.cut) mattress.set({ ...mattress.state, cut: wantCut });
   mattress.setExplode(ex);
+  const float = reduced ? 0 : Math.sin(t * 0.9) * 0.012 * lift;
+  mattress.position.y = room.bedTop + lift * 0.42 + float;
+  mattress.rotation.y = -0.22 * lift;
 
-  // камера и вращение
-  pointer.x += (pointer.tx - pointer.x) * 0.05;
-  pointer.y += (pointer.ty - pointer.y) * 0.05;
-  const k = smooth(0, 0.2, storyP + enter * 0.05);
-  stage.camera.position.lerpVectors(camHero, camStory, k);
-  stage.camera.position.x += pointer.x * 0.35 * (1 - k * 0.6);
-  stage.camera.position.y -= pointer.y * 0.25 * (1 - k * 0.6);
-  stage.camera.lookAt(lookNow.lerpVectors(lookHero, look, k));
-  const idle = reduced ? 0 : Math.sin(t * 0.35) * 0.08 * (1 - k);
-  holder.rotation.y = THREE.MathUtils.lerp(-0.5 + idle, -0.12, k);
-  holder.position.y = (innerWidth < 820 ? -0.15 : 0) + (reduced ? 0 : Math.sin(t * 0.8) * 0.02 * (1 - k)) + k * 0.05;
+  // камера
+  pointer.x += (pointer.tx - pointer.x) * 0.04;
+  pointer.y += (pointer.ty - pointer.y) * 0.04;
+  const k = smooth(0, 0.22, p + enter * 0.04);
+  camPos.lerpVectors(POSE.hero[0], POSE.story[0], k);
+  camLook.lerpVectors(POSE.hero[1], POSE.story[1], k);
+  const drift = reduced ? 0 : Math.sin(t * 0.12) * 0.05 * (1 - k);
+  camPos.x += pointer.x * 0.22 * (1 - k * 0.7) + drift;
+  camPos.y -= pointer.y * 0.12 * (1 - k * 0.7);
+  stage.camera.position.copy(camPos);
+  stage.camera.lookAt(camLook);
+
+  // затемнение под текстом
+  scrim.style.setProperty('--hero', String(1 - k));
+  scrim.style.setProperty('--story', String(smooth(0.08, 0.2, p) * (1 - smooth(0.96, 1, p))));
 
   // главы
-  const ch = storyP < 0.1 ? -1 : Math.min(4, Math.floor((storyP - 0.1) / 0.15));
+  const ch = p < 0.24 ? -1 : Math.min(4, Math.floor((p - 0.24) / 0.142));
   if (ch !== activeChapter) {
     activeChapter = ch;
     chapters.forEach((c, i) => c.classList.toggle('on', i === ch));
@@ -134,59 +147,86 @@ stage.onTick((dt, t) => {
   }
   mattress.tick(dt);
 
-  // линия-выноска от текста к слою
-  const showLeader = ch >= 0 && ex > 0.7 && innerWidth >= 820;
+  // выноска от текста к слою
+  const showLeader = ch >= 0 && ex > 0.7 && !mobile();
   leader.style.opacity = showLeader ? 1 : 0;
   if (showLeader) {
     const key = CHAPTER_LAYER[chapters[ch].dataset.layer];
     const anchors = mattress.anchors();
     const a = key === 'cover' ? anchors.at(-1) : anchors[key];
-    const leftEdge = mattress.body.localToWorld(new THREE.Vector3(-mattress.dims().W / 2, mattress.body.worldToLocal(a.pos.clone()).y, 0));
-    const p = stage.project(leftEdge);
+    const local = mattress.body.worldToLocal(a.pos.clone());
+    const edge = mattress.body.localToWorld(new THREE.Vector3(-mattress.dims().W / 2, local.y, local.z));
+    const s = stage.project(edge);
     const card = chapters[ch].getBoundingClientRect();
-    const x1 = card.right + 10, y1 = card.top + card.height * 0.28;
+    const x1 = card.right + 24, y1 = card.top + 18;
     line.setAttribute('x1', x1); line.setAttribute('y1', y1);
-    line.setAttribute('x2', p.x); line.setAttribute('y2', p.y);
-    dot.setAttribute('cx', p.x); dot.setAttribute('cy', p.y);
+    line.setAttribute('x2', s.x); line.setAttribute('y2', s.y);
+    dot.setAttribute('x', s.x - 3.5); dot.setAttribute('y', s.y - 3.5);
+    dot.setAttribute('transform', `rotate(45 ${s.x} ${s.y})`);
   }
 });
 
-// канвас гаснет после истории и перестаёт рендериться
+// после истории сцена гаснет и перестаёт рендериться
+const top = $('#top');
 function gate() {
   const r = story.getBoundingClientRect();
-  const leave = smooth(innerHeight * 0.95, innerHeight * 0.25, r.bottom);
+  const leave = smooth(innerHeight * 0.9, innerHeight * 0.1, r.bottom);
   canvas.style.opacity = String(1 - leave);
+  scrim.style.opacity = String(1 - leave);
   stage.paused = leave >= 1;
-  if (stage.paused) {
-    document.body.style.setProperty('--sky', sky(1));
-    document.body.classList.add('is-day');
-  }
+  document.body.classList.toggle('on-paper', r.bottom < innerHeight * 0.12);
+  top.classList.toggle('scrolled', scrollY > 40);
 }
 addEventListener('scroll', gate, { passive: true });
 gate();
 
-// ---------- модели ----------
-const allGroups = {
-  spr: SPRING_MODELS.flatMap((m) => Object.values(m.heights).map((h) => h.group)),
-  ppu: Object.values(PPU_MATRIX).flatMap((h) => Object.values(h).map((x) => x.group)),
-  top: TOPPERS.map((t) => t.group),
-};
-const LINEUP_TEXT = {
-  spr: { layers: SPRING_MODELS[3].heights[30].layers, heights: '20, 25 и 30 см', models: 'Стандарт, Зима-лето, Терапия, Элит', text: 'Стальные пружины в ППУ-рамке, сверху кокос и ППУ. Держат вес, не проседают по краям, хорошо проветриваются.' },
-  ppu: { layers: PPU_MATRIX[20][2].layers, heights: '10 и 20 см', models: 'Монолит, Монолит Кокос, Монолит Кокос Дуо', text: 'Цельный ППУ без металла, по желанию с кокосом с одной или двух сторон. Лёгкий и бесшумный.' },
-  top: { layers: TOPPERS[3].layers, heights: '2, 5 и 8 см', models: 'Без наполнителя, ППУ 5, ППУ 8, Кокос 5', text: 'Тонкий матрас поверх основного или дивана. Делает спальное место мягче или ровнее.' },
-};
-$('#lineup-grid').innerHTML = BASES.map((b) => {
-  const t = LINEUP_TEXT[b.id];
-  return `<article class="lu">
-    <div class="lu-art">${stackSVG(t.layers, { w: 300, h: b.id === 'top' ? 26 : 96, label: `Слои: ${b.name}` })}</div>
-    <h3>${b.name}</h3>
-    <p>${t.text}</p>
-    <dl><div><dt>Высота</dt><dd>${t.heights}</dd></div><div><dt>Модели</dt><dd>${t.models}</dd></div></dl>
-    <div class="lu-foot"><span>от <b>${fmt(Math.min(...allGroups[b.id].map(minPrice)))}</b></span>
-    <a class="btn btn-ink btn-sm" href="${cfgLink({ base: b.id, model: 'standard', height: b.id === 'ppu' ? 20 : 20, coir: 1, topper: 'coir5', w: 160 })}">Собрать</a></div>
+// ---------- коллекция: снимки из той же 3D-модели ----------
+const COLLECTION = [
+  { patch: HERO, line: 'Пружины, кокос с двух сторон и мягкий ППУ сверху. Самый высокий в коллекции.' },
+  { patch: { base: 'spr', model: 'therapy', height: 20, w: 160, color: 'pearl', piping: 'graphite', pattern: 'diamond', fabric: 'jacquard', handles: true }, line: 'Кокос с обеих сторон. Ровный и жёсткий — для спины и сна на животе.' },
+  { patch: { base: 'ppu', height: 20, coir: 2, w: 160, color: 'sage', piping: 'snow', pattern: 'wave', fabric: 'knit', handles: true }, line: 'Монолит без металла, кокос с двух сторон. Бесшумный, подходит детям.' },
+  { patch: { base: 'top', topper: 'coir5', w: 160, color: 'sand', piping: 'steppe', pattern: 'plain', fabric: 'jacquard-plus' }, line: 'Тонкий слой поверх дивана или старого матраса: выравнивает и освежает.' },
+];
+const coll = $('#coll');
+coll.innerHTML = COLLECTION.map((c, i) => {
+  const { r } = mattressState(c.patch);
+  const price = basePrice(r.group, 160, 200).price;
+  return `<article class="piece">
+    <a class="piece-img" href="${cfgLink(c.patch)}" aria-label="${esc(r.title)} — открыть в конструкторе"><img alt="${esc(r.title)}, ${r.height} см, 3D-снимок" data-i="${i}" width="960" height="680" /></a>
+    <div class="piece-meta">
+      <h3>${esc(r.title)}</h3>
+      <span class="piece-h">${r.height} см</span>
+    </div>
+    <p>${esc(c.line)}</p>
+    <div class="piece-foot"><span>${fmt(price)} <small>за 160×200</small></span><a class="link" href="${cfgLink(c.patch)}">Собрать</a></div>
   </article>`;
 }).join('');
+let shot = false;
+new IntersectionObserver(async ([e], obs) => {
+  if (!e.isIntersecting || shot) return;
+  shot = true; obs.disconnect();
+  const { shootStills } = await import('./three/stills.js');
+  const imgs = await shootStills(COLLECTION.map((c, i) => ({ state: mattressState(c.patch).state, turn: [-0.62, -0.5, -0.7, -0.55][i] })));
+  imgs.forEach((src, i) => { const img = coll.querySelector(`img[data-i="${i}"]`); img.src = src; img.decode?.().catch(() => {}).finally(() => img.classList.add('in')); });
+}, { rootMargin: '900px 0px' }).observe(coll);
+
+// ---------- сравнение ----------
+const cmpW = $('#cmp-w');
+cmpW.innerHTML = SIZES.widths.map((w) => `<option value="${w}" ${w === 160 ? 'selected' : ''}>${w} см</option>`).join('');
+let cmpIds = ['spr-elite-30', 'spr-therapy-20', 'ppu-20-2'];
+function renderCmp() { $('#cmp').innerHTML = compareTable(cmpIds, +cmpW.value, { onPickLabel: 'Открыть в 3D' }); }
+cmpW.addEventListener('change', renderCmp);
+$('#cmp').addEventListener('change', (e) => {
+  const s = e.target.closest('[data-cmp]');
+  if (s) { cmpIds[+s.dataset.cmp] = s.value; renderCmp(); }
+});
+$('#cmp').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-pick]');
+  if (!b) return;
+  const v = allVariants().find((x) => x.id === b.dataset.pick);
+  if (v) location.href = cfgLink({ ...v.patch, w: +cmpW.value });
+});
+renderCmp();
 
 // ---------- подбор ----------
 const Q = [
@@ -235,7 +275,7 @@ function renderQuiz() {
   const box = $('#quiz');
   if (qi < Q.length) {
     const q = Q[qi];
-    box.innerHTML = `<div class="quiz-head"><span>Вопрос ${qi + 1} из ${Q.length}</span><span class="quiz-bar"><i style="width:${(qi / Q.length) * 100}%"></i></span></div>
+    box.innerHTML = `<div class="quiz-head"><span>${qi + 1} / ${Q.length}</span><span class="quiz-bar"><i style="width:${(qi / Q.length) * 100}%"></i></span></div>
       <h3>${q.q}</h3>
       <div class="quiz-opts">${q.a.map(([v, t]) => `<button type="button" class="quiz-opt" data-a="${v}" aria-pressed="${answers[q.id] === v}">${t}</button>`).join('')}</div>
       ${qi ? '<button type="button" class="quiz-back" data-back>Назад</button>' : ''}`;
@@ -255,8 +295,8 @@ function renderQuiz() {
         ${two ? firmMeter(r.firm[0], 'Сторона А') + firmMeter(r.firm[1], 'Сторона Б') : firmMeter(r.firm[0], 'Жёсткость')}
         <p class="rec-why">${esc(rec.why)}</p>
         <p class="rec-price">${fmt(price)}</p>
-        <div class="rec-btns"><a class="btn btn-lamp" href="${cfgLink(rec.patch)}">Открыть в 3D-конструкторе</a>
-        <button type="button" class="btn btn-ghost" data-restart>Пройти заново</button></div>
+        <div class="rec-btns"><a class="btn btn-dark" href="${cfgLink(rec.patch)}">Открыть в 3D-конструкторе</a>
+        <button type="button" class="link" data-restart>Пройти заново</button></div>
       </div>
     </div>`;
 }
@@ -298,12 +338,24 @@ fillVariants();
 form.variant.value = '6';
 calc();
 
+// ---------- фото и отзывы: только настоящие ----------
+if (PHOTOS.length) {
+  $('#gallery').hidden = false;
+  $('#gal').innerHTML = PHOTOS.map((p) => `<figure><img src="${esc(p.src)}" alt="${esc(p.caption)}" loading="lazy" /><figcaption>${esc(p.caption)}</figcaption></figure>`).join('');
+}
+if (REVIEWS.length) {
+  $('#reviews').hidden = false;
+  $('#rev').innerHTML = REVIEWS.map((r) => `<blockquote><p>${esc(r.text)}</p><footer>${esc(r.name)}${r.model ? ` · ${esc(r.model)}` : ''}</footer></blockquote>`).join('');
+}
+
 // ---------- контакты ----------
 $('#wa-link').href = `https://wa.me/${BRAND.whatsapp}?text=${encodeURIComponent('Здравствуйте! Хочу подобрать матрас.')}`;
 $('#foot-meaning').textContent = `${BRAND.name} — ${BRAND.meaning}. ${BRAND.tagline}.`;
 $('#foot-contacts').innerHTML = `<a href="tel:${BRAND.phone.replace(/\s/g, '')}">${esc(BRAND.phone)}</a><span>${esc(BRAND.address)}</span><span>${esc(BRAND.hours)}</span><a href="https://instagram.com/${esc(BRAND.instagram)}" target="_blank" rel="noopener">Instagram @${esc(BRAND.instagram)}</a>`;
 
-// шапка становится плотнее после первого экрана
-const top = $('#top');
-addEventListener('scroll', () => top.classList.toggle('solid', scrollY > innerHeight * 0.6), { passive: true });
-document.body.classList.add('ready');
+// появление блоков
+const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
+document.querySelectorAll('.sec-head, .piece, .guide-grid article, .steps-line li, .faq-list details, .final-wrap').forEach((el) => io.observe(el));
+
+window.__home = { stage, mattress, room };
+requestAnimationFrame(() => document.body.classList.add('ready'));

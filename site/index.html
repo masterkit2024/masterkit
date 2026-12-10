@@ -3,201 +3,241 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>UYQY — матрасы, собранные под вас</title>
-  <meta name="claude:search" content="Сайт матрасов с ночной 3D-сценой: при прокрутке матрас раскладывается на слои, фон переходит от ночи к утру. Есть подбор матраса по ответам, калькулятор цены, гид по выбору и вопросы. Похоже на промо-сайт премиального бренда." />
-  <meta name="description" content="Пружинные и беспружинные матрасы и топперы собственного производства. Соберите матрас в 3D: слои, размер, ткань, цвет — и сразу узнайте цену." />
-  <meta name="theme-color" content="#141a33" />
-  <meta property="og:title" content="UYQY — матрасы, собранные под вас" />
-  <meta property="og:description" content="Соберите матрас в 3D-конструкторе и узнайте цену сразу." />
+  <title>UYQY — матрасы, сшитые под вас</title>
+  <meta name="claude:search" content="Сайт матрасного ателье с 3D-спальней: ночью горит лампа, при прокрутке наступает утро, матрас поднимается с кровати и раскладывается на слои. Коллекция со снимками из 3D, сравнение моделей, подбор по ответам, калькулятор цены, гид по выбору, вопросы." />
+  <meta name="description" content="Пружинные и беспружинные матрасы и топперы собственного производства в Алматы. Соберите матрас в 3D, сравните модели и сразу узнайте цену." />
+  <meta name="theme-color" content="#101113" />
+  <meta property="og:title" content="UYQY — матрасы, сшитые под вас" />
+  <meta property="og:description" content="Соберите матрас в 3D-конструкторе, посмотрите его в своей спальне и узнайте цену сразу." />
   <link rel="icon" href="/logo.svg" type="image/svg+xml" />
 </head>
 <body class="home">
-  <div class="sky" aria-hidden="true"><div class="stars"></div></div>
-  <canvas class="hero-canvas" id="hero-canvas" aria-hidden="true"></canvas>
-  <svg class="leader" id="leader" aria-hidden="true"><line id="leader-line"/><circle id="leader-dot" r="5"/></svg>
+  <canvas class="scene" id="scene" aria-hidden="true"></canvas>
+  <div class="scrim" id="scrim" aria-hidden="true"></div>
+  <svg class="leader" id="leader" aria-hidden="true"><line id="leader-line"/><rect id="leader-dot" width="7" height="7"/></svg>
 
   <header class="top" id="top">
-    <a class="wordmark" href="#" aria-label="UYQY — наверх"><img src="/logo.svg" alt="" width="26" height="26" />UYQY</a>
+    <a class="wordmark" href="#" aria-label="UYQY — наверх">UYQY</a>
     <nav class="top-nav" aria-label="Разделы">
-      <a href="#inside">Что внутри</a>
-      <a href="#lineup">Модели</a>
+      <a href="#inside">Внутри</a>
+      <a href="#collection">Коллекция</a>
+      <a href="#compare">Сравнение</a>
       <a href="#match">Подбор</a>
-      <a href="#guide">Как выбрать</a>
       <a href="#faq">Вопросы</a>
     </nav>
-    <a class="btn btn-lamp btn-sm" href="configurator.html">Собрать матрас</a>
+    <a class="top-cta" href="configurator.html">Собрать матрас</a>
   </header>
 
   <main>
     <section class="hero" aria-labelledby="hero-h">
       <div class="hero-copy">
-        <h1 id="hero-h"><span class="line"><span>Сон начинается</span></span><span class="line"><span>с того, что</span></span><span class="line"><span>внутри</span></span></h1>
-        <p class="hero-lead">Пружины, кокос, ППУ и стёганый жаккард. Выберите каждый слой, размер и цвет в 3D — цена посчитается сразу.</p>
-        <div class="hero-cta">
-          <a class="btn btn-lamp" href="configurator.html">Собрать свой матрас</a>
-          <a class="btn btn-ghost" href="#inside">Заглянуть внутрь</a>
+        <h1 id="hero-h"><span class="ln"><span>Матрас, сшитый</span></span><span class="ln"><span>под вашу ночь</span></span></h1>
+        <div class="hero-foot">
+          <p class="hero-lead">Пружины, кокос и стёганый жаккард из нашего цеха в Алматы. Соберите свой матрас в 3D и сразу увидите цену.</p>
+          <div class="hero-cta">
+            <a class="btn btn-light" href="configurator.html">Собрать в 3D</a>
+            <a class="link link-light" href="#inside">Что внутри</a>
+          </div>
         </div>
-        <ul class="hero-facts">
-          <li><b>Своё производство</b> в Алматы</li>
-          <li><b>3–5 дней</b> на изготовление</li>
-          <li><b>Любой размер</b> даже нестандартный</li>
-        </ul>
       </div>
-      <p class="scroll-cue" aria-hidden="true"><span></span>Листайте</p>
+      <p class="hero-cap" aria-hidden="true"><i>Элит 30, 160×200 · индиго, кант золото</i><span>Сцена в реальном времени</span></p>
     </section>
 
     <section class="story" id="inside" aria-label="Из чего состоит матрас">
       <div class="story-sticky">
         <div class="chapters" id="chapters">
           <article class="chapter" data-layer="cover">
+            <p class="ch-n">I</p>
             <h2>Стёганый жаккард</h2>
-            <p>Плотная ткань, простёганная ромбами вместе с тонким слоем ППУ. Узор «қошқар мүйіз» — казахский орнамент бараньего рога — вплетён прямо в ткань.</p>
+            <p>Плотная ткань, простёганная ромбами вместе с тонким слоем ППУ. Орнамент «қошқар мүйіз», бараний рог, вплетён прямо в полотно, тон в тон.</p>
           </article>
           <article class="chapter" data-layer="foam">
-            <h2>Мягкий слой ППУ</h2>
-            <p>Пенополиуретан плотностью 20 кг/м³. Повторяет изгибы тела и снимает давление с плеч и бёдер. Чем толще слой, тем мягче ощущение.</p>
+            <p class="ch-n">II</p>
+            <h2>Мягкий слой</h2>
+            <p>Пенополиуретан плотностью 20 кг/м³. Повторяет изгибы тела и снимает давление с плеч и бёдер. Чем толще слой, тем мягче первое касание.</p>
           </article>
           <article class="chapter" data-layer="coir">
+            <p class="ch-n">III</p>
             <h2>Кокосовая койра</h2>
-            <p>Волокно кокосового ореха, проклеенное латексом. Делает поверхность ровной и упругой, хорошо пропускает воздух. Кокос отвечает за жёсткость.</p>
+            <p>Волокно кокосового ореха, проклеенное латексом. Делает поверхность ровной и упругой и хорошо пропускает воздух. Кокос отвечает за жёсткость.</p>
           </article>
           <article class="chapter" data-layer="felt">
+            <p class="ch-n">IV</p>
             <h2>Термовойлок</h2>
             <p>Плотная прослойка над пружинами. Не даёт пружинам продавливать мягкие слои и продлевает жизнь матраса.</p>
           </article>
           <article class="chapter" data-layer="springs">
+            <p class="ch-n">V</p>
             <h2>Пружинный блок</h2>
             <p>Сотни стальных пружин в рамке из ППУ. Держат вес, возвращают форму и не дают матрасу проседать по краям.</p>
-            <a class="btn btn-lamp" href="configurator.html">Собрать из этих слоёв</a>
+            <a class="btn btn-light" href="configurator.html">Собрать из этих слоёв</a>
           </article>
         </div>
         <ol class="story-progress" id="story-progress" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li></ol>
+        <p class="story-clock" id="story-clock" aria-hidden="true"></p>
       </div>
     </section>
 
-    <section class="lineup" id="lineup" aria-labelledby="lineup-h">
-      <div class="wrap">
-        <h2 id="lineup-h">Три основы на выбор</h2>
-        <p class="sec-lead">Каждую можно собрать по-своему: высота, кокос, ткань, кант, ручки и вышивка.</p>
-        <div class="lineup-grid" id="lineup-grid"></div>
-      </div>
-    </section>
-
-    <section class="match" id="match" aria-labelledby="match-h">
-      <div class="wrap match-wrap">
-        <div class="match-intro">
-          <h2 id="match-h">Подберём матрас за четыре ответа</h2>
-          <p class="sec-lead">Учтём, как вы спите, вес и для кого матрас. В конце — готовая конфигурация и цена.</p>
+    <div class="paper">
+      <section class="sec collection" id="collection" aria-labelledby="collection-h">
+        <div class="wrap">
+          <header class="sec-head">
+            <h2 id="collection-h">Коллекция</h2>
+            <p class="sec-lead">Четыре характера, из которых собирается любой матрас. Снимки сделаны той же 3D-моделью, что и в конструкторе, поэтому цвет и рисунок совпадают с тем, что вы получите.</p>
+          </header>
+          <div class="coll" id="coll"></div>
         </div>
-        <div class="quiz" id="quiz" aria-live="polite"></div>
-      </div>
-    </section>
+      </section>
 
-    <section class="calc-sec" id="calc" aria-labelledby="calc-h">
-      <div class="wrap calc-wrap">
-        <div>
-          <h2 id="calc-h">Быстрый расчёт цены</h2>
-          <p class="sec-lead">Цены — из нашего прайса производства. Ткань, опции и доставку добавите в конструкторе.</p>
+      <section class="sec compare" id="compare" aria-labelledby="compare-h">
+        <div class="wrap">
+          <header class="sec-head">
+            <h2 id="compare-h">Сравнение</h2>
+            <div class="sec-lead">
+              <p>Поставьте модели рядом: слои, жёсткость каждой стороны, состав и цена в выбранной ширине.</p>
+              <label class="cmp-w">Ширина <select id="cmp-w"></select></label>
+            </div>
+          </header>
+          <div id="cmp"></div>
         </div>
-        <form class="qcalc" id="qcalc" aria-label="Калькулятор цены">
-          <label>Основа<select name="base"></select></label>
-          <label>Модель<select name="variant"></select></label>
-          <label>Ширина<select name="w"></select></label>
-          <label>Количество<select name="qty"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
-          <div class="qcalc-out">
-            <span class="qcalc-price" id="qcalc-price" aria-live="polite">—</span>
-            <span class="qcalc-sub" id="qcalc-sub"></span>
-            <a class="btn btn-ink" id="qcalc-go" href="configurator.html">Настроить в 3D</a>
+      </section>
+
+      <section class="sec match" id="match" aria-labelledby="match-h">
+        <div class="wrap match-wrap">
+          <div class="match-intro">
+            <h2 id="match-h">Подбор</h2>
+            <p class="sec-lead">Четыре вопроса о том, как вы спите. В конце будет готовая конфигурация с ценой, её можно открыть в конструкторе.</p>
           </div>
-        </form>
-      </div>
-    </section>
-
-    <section class="guide" id="guide" aria-labelledby="guide-h">
-      <div class="wrap">
-        <h2 id="guide-h">Как выбрать матрас</h2>
-        <div class="guide-grid">
-          <article>
-            <h3>Жёсткость — по позе сна</h3>
-            <ul class="pose">
-              <li><b>На боку</b><span>Плечо и бедро должны немного утопать. Подойдёт средний или средне-мягкий: Стандарт 25–30, Элит 30.</span></li>
-              <li><b>На спине</b><span>Нужна ровная поддержка поясницы — средняя жёсткость: Стандарт, Элит, Монолит Кокос.</span></li>
-              <li><b>На животе</b><span>Поясница не должна проваливаться — жёсткий матрас с кокосом: Терапия, Элит 20.</span></li>
-            </ul>
-          </article>
-          <article>
-            <h3>Вес и высота</h3>
-            <ul class="pose">
-              <li><b>До 60 кг</b><span>Мягче и тоньше: беспружинный 10–20 см или пружинный с ППУ сверху.</span></li>
-              <li><b>60–90 кг</b><span>Средняя жёсткость, высота 20–25 см.</span></li>
-              <li><b>От 90 кг</b><span>Пружинный 25–30 см или с кокосом с двух сторон.</span></li>
-              <li><b>Разный вес у пары</b><span>Ориентируйтесь на более тяжёлого, а мягкость добавьте топпером.</span></li>
-            </ul>
-          </article>
-          <article>
-            <h3>Размер</h3>
-            <table class="sizes-t">
-              <caption class="sr-only">Стандартные размеры</caption>
-              <tbody>
-                <tr><th scope="row">80–90 × 200</th><td>один взрослый, подросток</td></tr>
-                <tr><th scope="row">120–140 × 200</th><td>один с запасом, пара на узкой кровати</td></tr>
-                <tr><th scope="row">160–180 × 200</th><td>двуспальный, самый популярный</td></tr>
-                <tr><th scope="row">200 × 200</th><td>пара с ребёнком или питомцем</td></tr>
-              </tbody>
-            </table>
-            <p class="guide-note">Длина — ваш рост плюс 15–20 см. Измерьте внутренний размер кровати: матрас должен входить без зазора больше 1–2 см.</p>
-          </article>
+          <div class="quiz" id="quiz" aria-live="polite"></div>
         </div>
-        <div class="care">
-          <h3>Чтобы матрас служил дольше</h3>
-          <p>Первые полгода переворачивайте его каждые 2–3 месяца — у двусторонних моделей меняйте сторону, у остальных — изголовье и изножье. Используйте наматрасник, проветривайте спальню и не сгибайте пружинный матрас при переноске.</p>
-        </div>
-      </div>
-    </section>
+      </section>
 
-    <section class="process" aria-labelledby="process-h">
-      <div class="wrap">
-        <h2 id="process-h">От заказа до спальни</h2>
-        <ol class="steps-line">
-          <li><h3>Собираете в 3D</h3><p>Или присылаете размеры — менеджер подберёт модель.</p></li>
-          <li><h3>Подтверждаем</h3><p>Проверяем размер и состав, фиксируем цену и срок.</p></li>
-          <li><h3>Изготавливаем</h3><p>Раскрой, сборка слоёв, стёжка чехла — 3–5 рабочих дней.</p></li>
-          <li><h3>Привозим</h3><p>По Алматы бесплатно, по Казахстану — транспортной компанией.</p></li>
-          <li><h3>Спите</h3><p>Гарантия 3 года на пружинный блок и швы.</p></li>
-        </ol>
-      </div>
-    </section>
-
-    <section class="faq" id="faq" aria-labelledby="faq-h">
-      <div class="wrap faq-wrap">
-        <h2 id="faq-h">Вопросы</h2>
-        <div class="faq-list">
-          <details><summary>Цена в конструкторе окончательная?</summary><p>Да, для стандартных размеров. Для нестандартного размера менеджер ещё раз проверит замеры, но цена из конструктора не вырастет без вашего согласия.</p></details>
-          <details><summary>Можно сделать матрас под нестандартную кровать?</summary><p>Да, ширина от 60 до 200 см и длина от 180 до 220 см с шагом 5 см. Нестандартный размер стоит на 15% дороже ближайшего стандартного.</p></details>
-          <details><summary>Чем пружинный матрас отличается от беспружинного?</summary><p>Пружинный выше, лучше держит вес и края, хорошо вентилируется. Беспружинный — монолит из ППУ: легче, бесшумный, удобен для детей, дачи и раскладных диванов.</p></details>
-          <details><summary>Зачем нужен топпер?</summary><p>Топпер — тонкий матрас 2–8 см поверх основного. Он делает жёсткий матрас мягче, выравнивает продавленный диван и продлевает жизнь старого матраса.</p></details>
-          <details><summary>Есть рассрочка?</summary><p>Да, на 3, 6 и 12 месяцев без переплаты, на 24 месяца — с наценкой банка. Ежемесячный платёж конструктор показывает сразу.</p></details>
-          <details><summary>Как привыкнуть к новому матрасу?</summary><p>Телу обычно нужно 2–4 недели. Первые дни новый матрас может казаться жёстче — слои ППУ и кокоса «разминаются» со временем.</p></details>
+      <section class="sec calc-sec" id="calc" aria-labelledby="calc-h">
+        <div class="wrap calc-wrap">
+          <div>
+            <h2 id="calc-h">Цена за минуту</h2>
+            <p class="sec-lead">Цены из прайса производства. Ткань, опции и доставку добавите в конструкторе.</p>
+          </div>
+          <form class="qcalc" id="qcalc" aria-label="Калькулятор цены">
+            <label>Основа<select name="base"></select></label>
+            <label>Модель<select name="variant"></select></label>
+            <label>Ширина<select name="w"></select></label>
+            <label>Количество<select name="qty"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+            <div class="qcalc-out">
+              <span class="qcalc-price" id="qcalc-price" aria-live="polite">—</span>
+              <span class="qcalc-sub" id="qcalc-sub"></span>
+              <a class="btn btn-dark" id="qcalc-go" href="configurator.html">Настроить в 3D</a>
+            </div>
+          </form>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section class="final" aria-labelledby="final-h">
-      <div class="wrap final-wrap">
-        <h2 id="final-h">Спокойная ночь начинается здесь</h2>
-        <p>Соберите матрас за пару минут. Если сомневаетесь — напишите нам, подскажем.</p>
-        <div class="hero-cta">
-          <a class="btn btn-lamp" href="configurator.html">Открыть конструктор</a>
-          <a class="btn btn-ghost" id="wa-link" href="#" target="_blank" rel="noopener">Написать в WhatsApp</a>
+      <section class="sec guide" id="guide" aria-labelledby="guide-h">
+        <div class="wrap">
+          <header class="sec-head">
+            <h2 id="guide-h">Как выбрать</h2>
+            <p class="sec-lead">Короткая памятка, которую мы проговариваем в шоуруме. Если остались сомнения, напишите нам: подскажем по вашей кровати и привычкам.</p>
+          </header>
+          <div class="guide-grid">
+            <article>
+              <h3>Жёсткость по позе сна</h3>
+              <dl class="pose">
+                <div><dt>На боку</dt><dd>Плечо и бедро должны немного утопать. Средний или средне-мягкий: Стандарт 25–30, Элит 30.</dd></div>
+                <div><dt>На спине</dt><dd>Ровная поддержка поясницы, средняя жёсткость: Стандарт, Элит, Монолит Кокос.</dd></div>
+                <div><dt>На животе</dt><dd>Поясница не должна проваливаться. Жёсткий матрас с кокосом: Терапия, Элит 20.</dd></div>
+              </dl>
+            </article>
+            <article>
+              <h3>Вес и высота</h3>
+              <dl class="pose">
+                <div><dt>До 60 кг</dt><dd>Мягче и тоньше: беспружинный 10–20 см или пружинный с ППУ сверху.</dd></div>
+                <div><dt>60–90 кг</dt><dd>Средняя жёсткость, высота 20–25 см.</dd></div>
+                <div><dt>От 90 кг</dt><dd>Пружинный 25–30 см или с кокосом с двух сторон.</dd></div>
+                <div><dt>Пара с разным весом</dt><dd>Ориентируйтесь на более тяжёлого, мягкость добавьте топпером.</dd></div>
+              </dl>
+            </article>
+            <article>
+              <h3>Размер</h3>
+              <table class="sizes-t">
+                <caption class="sr-only">Стандартные размеры</caption>
+                <tbody>
+                  <tr><th scope="row">80–90 × 200</th><td>один взрослый, подросток</td></tr>
+                  <tr><th scope="row">120–140 × 200</th><td>один с запасом, пара на узкой кровати</td></tr>
+                  <tr><th scope="row">160–180 × 200</th><td>двуспальный, самый частый выбор</td></tr>
+                  <tr><th scope="row">200 × 200</th><td>пара с ребёнком или питомцем</td></tr>
+                </tbody>
+              </table>
+              <p class="guide-note">Длина — ваш рост плюс 15–20 см. Измерьте кровать изнутри: зазор не больше 1–2 см.</p>
+            </article>
+          </div>
+          <aside class="care">
+            <h3>Чтобы матрас служил дольше</h3>
+            <p>Первые полгода переворачивайте его каждые 2–3 месяца: у двусторонних моделей меняйте сторону, у остальных — изголовье и изножье. Используйте наматрасник, проветривайте спальню и не сгибайте пружинный матрас при переноске.</p>
+          </aside>
         </div>
-      </div>
-    </section>
+      </section>
+
+      <section class="sec process" aria-labelledby="process-h">
+        <div class="wrap">
+          <header class="sec-head"><h2 id="process-h">От заказа до спальни</h2></header>
+          <ol class="steps-line">
+            <li><h3>Собираете в 3D</h3><p>Или присылаете размеры, и менеджер подберёт модель.</p></li>
+            <li><h3>Подтверждаем</h3><p>Проверяем размер и состав, фиксируем цену и срок.</p></li>
+            <li><h3>Шьём</h3><p>Раскрой, сборка слоёв, стёжка чехла — 3–5 рабочих дней.</p></li>
+            <li><h3>Привозим</h3><p>По Алматы бесплатно, по Казахстану транспортной компанией.</p></li>
+            <li><h3>Спите</h3><p>Гарантия 3 года на пружинный блок и швы.</p></li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="sec gallery" id="gallery" aria-labelledby="gallery-h" hidden>
+        <div class="wrap">
+          <header class="sec-head"><h2 id="gallery-h">Цех и шоурум</h2></header>
+          <div class="gal" id="gal"></div>
+        </div>
+      </section>
+
+      <section class="sec reviews" id="reviews" aria-labelledby="reviews-h" hidden>
+        <div class="wrap">
+          <header class="sec-head"><h2 id="reviews-h">Отзывы</h2></header>
+          <div class="rev" id="rev"></div>
+        </div>
+      </section>
+
+      <section class="sec faq" id="faq" aria-labelledby="faq-h">
+        <div class="wrap faq-wrap">
+          <h2 id="faq-h">Вопросы</h2>
+          <div class="faq-list">
+            <details><summary>Цена в конструкторе окончательная?</summary><p>Да, для стандартных размеров. Для нестандартного размера менеджер ещё раз проверит замеры, но цена из конструктора не вырастет без вашего согласия.</p></details>
+            <details><summary>Можно сделать матрас под нестандартную кровать?</summary><p>Да, ширина от 60 до 200 см и длина от 180 до 220 см с шагом 5 см. Нестандартный размер стоит на 15% дороже ближайшего стандартного.</p></details>
+            <details><summary>Как посмотреть матрас у себя в комнате?</summary><p>В конструкторе нажмите «В вашей комнате». На iPhone и Android с поддержкой AR матрас встанет на пол в натуральную величину, вокруг него можно обойти.</p></details>
+            <details><summary>Чем пружинный матрас отличается от беспружинного?</summary><p>Пружинный выше, лучше держит вес и края, хорошо вентилируется. Беспружинный — монолит из ППУ: легче, бесшумный, удобен для детей, дачи и раскладных диванов.</p></details>
+            <details><summary>Зачем нужен топпер?</summary><p>Топпер — тонкий матрас 2–8 см поверх основного. Он делает жёсткий матрас мягче, выравнивает продавленный диван и продлевает жизнь старого матраса.</p></details>
+            <details><summary>Есть рассрочка?</summary><p>Да, на 3, 6 и 12 месяцев без переплаты, на 24 месяца — с наценкой банка. Ежемесячный платёж конструктор показывает сразу.</p></details>
+            <details><summary>Как привыкнуть к новому матрасу?</summary><p>Телу обычно нужно 2–4 недели. Первые дни новый матрас может казаться жёстче: слои ППУ и кокоса разминаются со временем.</p></details>
+          </div>
+        </div>
+      </section>
+
+      <section class="final" aria-labelledby="final-h">
+        <div class="wrap final-wrap">
+          <h2 id="final-h">Хорошая ночь начинается здесь</h2>
+          <div>
+            <p>Соберите матрас за пару минут. Если сомневаетесь, напишите нам — подскажем.</p>
+            <div class="hero-cta">
+              <a class="btn btn-light" href="configurator.html">Открыть конструктор</a>
+              <a class="link link-light" id="wa-link" href="#" target="_blank" rel="noopener">Написать в WhatsApp</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
   </main>
 
   <footer class="foot">
     <div class="wrap foot-wrap">
       <div>
-        <a class="wordmark" href="#"><img src="/logo.svg" alt="" width="26" height="26" />UYQY</a>
+        <a class="wordmark" href="#">UYQY</a>
         <p class="foot-meaning" id="foot-meaning"></p>
       </div>
       <address id="foot-contacts"></address>

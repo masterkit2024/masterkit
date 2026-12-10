@@ -74,3 +74,11 @@ export const DELIVERY = [
 ];
 
 export const INSTALLMENT = { terms: [3, 6, 12, 24], rate: { 3: 0, 6: 0, 12: 0, 24: 0.09 } };
+
+// Отзывы покупателей. Раздел на главной появится, когда здесь будут реальные отзывы.
+// Пример: { name: 'Айгерим, Алматы', model: 'Элит 30', text: 'Спим третий месяц…', date: '2026-11' }
+export const REVIEWS = [];
+
+// Фото производства и шоурума: положите файлы в public/photos и перечислите здесь.
+// Пример: { src: 'photos/sewing.jpg', caption: 'Стёжка чехла' }
+export const PHOTOS = [];
