@@ -1,0 +1,12 @@
+{
+  "_comment": "Пример. Скопируйте в data/pricing.json и укажите свою наценку. Наценка к себестоимости. markupByCategory: top — топперы, ppu — беспружинные, spr — пружинные. markupByGroup переопределяет для конкретной модели. Цена округляется вверх до roundTo и заканчивается на endWith (900 → 49 900).",
+  "markup": 1.5,
+  "markupByCategory": {
+    "top": 1.5,
+    "ppu": 1.5,
+    "spr": 1.5
+  },
+  "markupByGroup": {},
+  "roundTo": 1000,
+  "endWith": 900
+}

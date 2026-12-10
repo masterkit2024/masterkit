@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Конструктор матраса — UYQY</title>
+  <meta name="description" content="Соберите матрас в 3D: основа, жёсткость, размер, ткань, цвет канта и вышивка. Цена считается сразу." />
+  <meta name="theme-color" content="#f6f5f9" />
+  <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+</head>
+<body class="cfg-page">
+  <header class="cfg-head">
+    <a class="wordmark" href="./" aria-label="UYQY — на главную"><img src="/logo.svg" alt="" width="26" height="26" />UYQY</a>
+    <div class="cfg-title"><strong id="model-title">Элит</strong><span id="model-sub">Пружинный, 20 см</span></div>
+    <div class="cfg-actions">
+      <button class="btn btn-ghost btn-sm" id="share" type="button">Поделиться</button>
+      <button class="btn btn-ghost btn-sm" id="snap" type="button">Сохранить картинку</button>
+    </div>
+  </header>
+
+  <main class="cfg">
+    <section class="stage" aria-label="3D-модель матраса">
+      <canvas id="cfg-canvas" aria-label="Матрас в 3D. Перетаскивайте, чтобы вращать, колесом — приблизить." tabindex="0"></canvas>
+      <svg class="dims" id="dims" aria-hidden="true"></svg>
+      <div class="dim-label" id="dim-w"></div>
+      <div class="dim-label" id="dim-l"></div>
+      <div class="dim-label" id="dim-h"></div>
+      <div class="hover-tip" id="tip" hidden></div>
+      <div class="stage-firm" id="stage-firm"></div>
+      <p class="stage-hint" id="hint">Нажмите на ткань, кант или ручки, чтобы изменить их. Перетащите, чтобы повернуть.</p>
+      <div class="loader" id="loader"><span></span>Собираем матрас</div>
+      <div class="toolbar" role="toolbar" aria-label="Вид">
+        <button type="button" data-view="hero" aria-pressed="true">3/4</button>
+        <button type="button" data-view="top" aria-pressed="false">Сверху</button>
+        <button type="button" data-view="side" aria-pressed="false">Сбоку</button>
+        <span class="sep" aria-hidden="true"></span>
+        <button type="button" id="t-cut" aria-pressed="false">Разрез</button>
+        <button type="button" id="t-dims" aria-pressed="true">Размеры</button>
+        <button type="button" id="t-flip" aria-pressed="false" hidden>Перевернуть</button>
+        <button type="button" id="t-spin" aria-pressed="false">Вращение</button>
+      </div>
+    </section>
+
+    <aside class="panel" aria-label="Параметры матраса">
+      <nav class="steps" id="steps" aria-label="Шаги конструктора"></nav>
+      <div class="step-body" id="step-body" tabindex="-1"></div>
+      <footer class="panel-foot">
+        <div class="price-box">
+          <span class="price" id="price" aria-live="polite">—</span>
+          <span class="price-sub" id="price-sub"></span>
+        </div>
+        <div class="foot-btns">
+          <button class="btn btn-ghost btn-sm" id="prev" type="button">Назад</button>
+          <button class="btn btn-ink" id="next" type="button">Далее</button>
+        </div>
+      </footer>
+    </aside>
+  </main>
+
+  <dialog class="order" id="order" aria-labelledby="order-h">
+    <form method="dialog" id="order-form">
+      <button class="order-x" value="cancel" aria-label="Закрыть" formnovalidate>×</button>
+      <h2 id="order-h">Оформление заказа</h2>
+      <p class="order-lead">Менеджер получит конфигурацию в WhatsApp, подтвердит размеры и срок изготовления.</p>
+      <div class="order-sum" id="order-sum"></div>
+      <label>Имя<input name="name" required autocomplete="name" placeholder="Как к вам обращаться" /></label>
+      <label>Телефон<input name="phone" required type="tel" autocomplete="tel" inputmode="tel" placeholder="+7 7__ ___ __ __" pattern="[+0-9 ()\-]{10,}" /></label>
+      <label>Комментарий<textarea name="note" rows="2" placeholder="Этаж, удобное время доставки"></textarea></label>
+      <button class="btn btn-lamp" value="send" type="submit">Отправить заказ в WhatsApp</button>
+      <p class="order-fine">Оплата после согласования с менеджером. Доступна рассрочка.</p>
+    </form>
+  </dialog>
+
+  <script type="module" src="/src/configurator.js"></script>
+</body>
+</html>

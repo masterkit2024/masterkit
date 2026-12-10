@@ -1,0 +1,6 @@
+node_modules/
+dist/
+# Себестоимость — коммерческая тайна, в публичный репозиторий не попадает.
+# Восстановить: npm run import -- путь/к/калькулятору/index.html
+data/costs.json
+data/pricing.json

@@ -1,0 +1,89 @@
+:root {
+  --night: #141a33;
+  --night-2: #1d2547;
+  --ink: #1b2142;
+  --ink-2: #4a5175;
+  --dusk: #43507f;
+  --haze: #e7e6ef;
+  --paper: #f6f5f9;
+  --white: #ffffff;
+  --lamp: #f2b33d;
+  --lamp-soft: #f8d58a;
+  --line: rgba(27, 33, 66, 0.12);
+  --display: 'Unbounded', 'Manrope Variable', system-ui, sans-serif;
+  --body: 'Manrope Variable', 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --r-lg: 28px;
+  --r-md: 16px;
+  --r-sm: 10px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --stack-cover: #2e3a6b;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: var(--body);
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+}
+img, svg, canvas { display: block; max-width: 100%; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--lamp); outline-offset: 3px; border-radius: 6px; }
+
+h1, h2, h3 { font-family: var(--display); font-weight: 500; letter-spacing: -0.02em; line-height: 1.08; margin: 0; }
+h1 { font-size: clamp(2.5rem, 6.2vw, 5.6rem); }
+h2 { font-size: clamp(1.9rem, 3.8vw, 3.3rem); }
+h3 { font-size: clamp(1.15rem, 1.6vw, 1.4rem); line-height: 1.25; }
+p { margin: 0 0 1em; max-width: 62ch; }
+
+.wordmark { font-family: var(--display); font-weight: 600; letter-spacing: 0.08em; font-size: 1.15rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.55rem; }
+.wordmark svg { width: 26px; height: 26px; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem;
+  min-height: 52px; padding: 0 1.6rem; border-radius: 999px; border: 0;
+  font-weight: 700; font-size: 1rem; text-decoration: none; cursor: pointer;
+  transition: transform 0.25s var(--ease), background 0.25s, box-shadow 0.25s, color 0.25s;
+}
+.btn:active { transform: scale(0.97); }
+.btn-lamp { background: var(--lamp); color: var(--night); box-shadow: 0 10px 30px -10px rgba(242, 179, 61, 0.7); }
+.btn-lamp:hover { background: var(--lamp-soft); }
+.btn-ink { background: var(--ink); color: var(--white); }
+.btn-ink:hover { background: var(--dusk); }
+.btn-ghost { background: transparent; color: inherit; box-shadow: inset 0 0 0 1.5px currentColor; }
+.btn-ghost:hover { background: rgba(127, 127, 160, 0.12); }
+.btn-sm { min-height: 40px; padding: 0 1rem; font-size: 0.92rem; }
+
+.chip {
+  display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; padding: 0 1.05rem;
+  border-radius: 999px; border: 1.5px solid var(--line); background: var(--white); cursor: pointer;
+  font-weight: 600; font-size: 0.95rem; transition: border-color 0.2s, background 0.2s, color 0.2s;
+}
+.chip:hover { border-color: var(--ink-2); }
+.chip[aria-pressed='true'] { background: var(--ink); color: var(--white); border-color: var(--ink); }
+.chip:disabled { opacity: 0.4; cursor: not-allowed; }
+.chip small { font-weight: 500; opacity: 0.7; }
+
+.firm { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.7rem; font-size: 0.88rem; }
+.firm-cap { color: var(--ink-2); min-width: 5.5em; }
+.firm-bar { height: 6px; border-radius: 6px; background: linear-gradient(90deg, #f4e6c5, #c9b37d 50%, #6b5a3a); position: relative; }
+.firm-bar i { position: absolute; top: 50%; left: calc(var(--v) * 100%); width: 14px; height: 14px; border-radius: 50%; background: var(--ink); border: 3px solid var(--white); transform: translate(-50%, -50%); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); transition: left 0.5s var(--ease); }
+.firm-val { font-weight: 700; min-width: 8.5em; text-align: right; }
+
+.toast {
+  position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+  background: var(--ink); color: var(--white); padding: 0.8rem 1.3rem; border-radius: 999px; font-weight: 600; z-index: 100;
+  transition: opacity 0.3s, transform 0.3s var(--ease);
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
