@@ -1,0 +1,18 @@
+<!DOCTYPE html><html><body style="margin:0">
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const q=new URLSearchParams(location.search); const S=+(q.get('s')||1);
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); r.setSize(1080*S,1920*S); document.body.appendChild(r.domElement);
+r.shadowMap.enabled=true; r.shadowMap.type=THREE.PCFSoftShadowMap; r.toneMapping=THREE.ACESFilmicToneMapping;
+const sc=new THREE.Scene(); sc.fog=new THREE.FogExp2(0x8a9ab8,.006); sc.background=new THREE.Color(0x8a9ab8);
+const cam=new THREE.PerspectiveCamera(40,1080/1920,.5,2000);
+sc.add(new THREE.HemisphereLight(0xaabbdd,0x223344,1.2)); const d=new THREE.DirectionalLight(0xffe0b0,2.5); d.position.set(-50,80,30); d.castShadow=true; d.shadow.mapSize.set(2048,2048); Object.assign(d.shadow.camera,{left:-40,right:40,top:40,bottom:-40}); sc.add(d);
+const g=new THREE.BoxGeometry(1,1,1); g.translate(0,.5,0);
+const m=new THREE.MeshStandardMaterial({color:0x667788,roughness:.8});
+const N=600, im=new THREE.InstancedMesh(g,m,N); const o=new THREE.Object3D(); let k=0;
+for(let i=0;i<N;i++){const x=(Math.random()-.5)*600,z=-Math.random()*600-20;o.position.set(x,0,z);o.scale.set(10+Math.random()*15,15+Math.random()*80,10+Math.random()*15);o.updateMatrix();im.setMatrixAt(i,o.matrix);} im.castShadow=im.receiveShadow=true; sc.add(im);
+const fl=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshStandardMaterial({color:0x445566,roughness:.3,metalness:.1})); fl.rotation.x=-Math.PI/2; fl.receiveShadow=true; sc.add(fl);
+window.go=(t)=>{cam.position.set(Math.sin(t)*20,8,30);cam.lookAt(0,5,-50);r.render(sc,cam);return 1};
+window.READY=true;
+</script></body></html>

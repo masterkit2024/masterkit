@@ -1,0 +1,14 @@
+import { createRequire } from 'module'; const { chromium } = createRequire(import.meta.url)('playwright');
+import http from 'http'; import fs from 'fs'; import path from 'path';
+const root='/home/user/masterkit/video12_spasenie'; const types={'.html':'text/html','.js':'text/javascript','.png':'image/png','.woff2':'font/woff2'};
+const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.url.split('?')[0]));fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':types[path.extname(f)]||'application/octet-stream'});r.end(d)})}).listen(0);
+const b=await chromium.launch(); const p=await b.newPage({viewport:{width:1080,height:1920}}); p.on('pageerror',e=>console.log(e.message));
+await p.goto(`http://localhost:${srv.address().port}/index.html?t=0`); await p.evaluate(()=>READY);
+const r=await p.evaluate(()=>{const o={}; const tm=(k,f)=>{const a=performance.now();const v=f();o[k]=(o[k]||0)+performance.now()-a;return v;};
+ renderAt(30); const a=performance.now(); for(let i=0;i<3;i++) renderAt(30+i*.1); o.full=(performance.now()-a)/3;
+ const M=MOOD(30), cam=camAtT(30); M.drawEcg=drawEcg;M.drawHolo=drawHolo;M.drawScreen=drawScreen;
+ tm('w3',()=>W3.render(30,cam,M)); tm('cast',()=>castState(30)); tm('cam',()=>camAtT(30));
+ const c=BUF.sub.g; tm('blurdraw',()=>{c.filter='blur(5px)';c.drawImage(W3.canvas,0,0,1080,1920);c.filter='none'});
+ tm('plain',()=>{c.drawImage(W3.canvas,0,0,1080,1920)}); tm('jpeg',()=>document.getElementById('c').toDataURL('image/jpeg',.9).length);
+ return o;});
+console.log(r); await b.close(); srv.close();
