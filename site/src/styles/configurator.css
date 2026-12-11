@@ -144,6 +144,11 @@
 .range { display: grid; gap: 0.4rem; font-size: 0.9rem; }
 .range span { display: flex; justify-content: space-between; }
 input[type='range'] { width: 100%; accent-color: var(--bordo); height: 28px; }
+.model-info + .range, .chips + .range { margin-top: 1rem; }
+.size-inputs { display: flex; align-items: flex-end; gap: 0.8rem; }
+.size-inputs > span { padding-bottom: 0.7rem; opacity: 0.6; }
+.size-inputs label { display: grid; gap: 0.35rem; font-size: 0.8rem; opacity: 0.85; flex: 1; }
+.size-inputs input { min-height: 46px; border: 1px solid var(--line); border-radius: var(--r); background: transparent; padding: 0 0.8rem; font: inherit; font-size: 1.05rem; color: inherit; width: 100%; font-variant-numeric: tabular-nums; }
 
 .patterns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.6rem; }
 .pat { display: grid; gap: 0.5rem; padding: 0; background: none; border: 0; cursor: pointer; text-align: left; }

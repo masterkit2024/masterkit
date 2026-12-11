@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>UYQY — матрасы, сшитые под вас</title>
-  <meta name="claude:search" content="Сайт матрасного ателье с 3D-спальней: ночью горит лампа, при прокрутке наступает утро, матрас поднимается с кровати и раскладывается на слои. Коллекция со снимками из 3D, сравнение моделей, подбор по ответам, калькулятор цены, гид по выбору, вопросы." />
+  <meta name="claude:search" content="Сайт матрасного ателье: главный экран с фото спальни, раздел «Что внутри» с девятью слоями матраса, коллекция, сравнение моделей, подбор по ответам, калькулятор цены любого размера и высоты, 3D-конструктор." />
   <meta name="description" content="Пружинные и беспружинные матрасы и топперы собственного производства в Алматы. Соберите матрас в 3D, сравните модели и сразу узнайте цену." />
   <meta name="theme-color" content="#101113" />
   <meta property="og:title" content="UYQY — матрасы, сшитые под вас" />
@@ -12,9 +12,6 @@
   <link rel="icon" href="/logo.svg" type="image/svg+xml" />
 </head>
 <body class="home">
-  <div class="film" aria-hidden="true"><video id="film" muted playsinline preload="auto" poster="media/hero-poster.jpg"></video></div>
-  <div class="scrim" id="scrim" aria-hidden="true"></div>
-  <svg class="leader" id="leader" aria-hidden="true"><line id="leader-line"/><rect id="leader-dot" width="7" height="7"/></svg>
 
   <header class="top" id="top">
     <a class="wordmark" href="#" aria-label="UYQY — наверх">UYQY</a>
@@ -29,48 +26,58 @@
   </header>
 
   <main>
-    <section class="reel" id="reel" aria-labelledby="hero-h">
-      <span class="reel-mark" id="inside" aria-hidden="true"></span>
-      <div class="reel-sticky">
-        <div class="hero-copy" id="hero-copy">
-          <h1 id="hero-h"><span class="ln"><span>Матрас, сшитый</span></span><span class="ln"><span>под вашу ночь</span></span></h1>
-          <div class="hero-foot">
-            <p class="hero-lead">Пружины, кокос и стёганый жаккард из нашего цеха в Алматы. Соберите свой матрас в 3D и сразу увидите цену.</p>
-            <div class="hero-cta">
-              <a class="btn btn-light" href="configurator.html">Собрать в 3D</a>
-              <a class="link link-light" href="#inside">Что внутри</a>
-            </div>
+    <section class="hero" id="hero" aria-labelledby="hero-h">
+      <picture class="hero-img">
+        <source media="(max-width: 820px)" srcset="media/hero-960.jpg" />
+        <img src="media/hero.jpg" alt="Матрас UYQY в утренней спальне" width="1920" height="1080" fetchpriority="high" />
+      </picture>
+      <div class="hero-copy" id="hero-copy">
+        <h1 id="hero-h"><span class="ln"><span>Матрас, сшитый</span></span><span class="ln"><span>под вашу ночь</span></span></h1>
+        <div class="hero-foot">
+          <p class="hero-lead">Пружины, кокос и стёганый жаккард из нашего цеха в Алматы. Любой размер и высота: соберите матрас в 3D и сразу увидите цену.</p>
+          <div class="hero-cta">
+            <a class="btn btn-light" href="configurator.html">Собрать в 3D</a>
+            <a class="link link-light" href="#inside">Что внутри</a>
           </div>
         </div>
+      </div>
+      <ul class="hero-facts" id="hero-facts" aria-label="Коротко о нас"></ul>
+    </section>
 
-        <div class="chapters" id="chapters" aria-label="Из чего состоит матрас">
-          <article class="chapter" data-y="0.252">
-            <p class="ch-n">I</p>
-            <h2>Стёганый жаккард</h2>
-            <p>Плотная ткань, простёганная ромбами вместе с тонким слоем ППУ. Орнамент «қошқар мүйіз», бараний рог, вплетён прямо в полотно, тон в тон.</p>
-          </article>
-          <article class="chapter" data-y="0.318">
-            <p class="ch-n">II</p>
-            <h2>Мягкий слой</h2>
-            <p>Пенополиуретан плотностью 20 кг/м³. Повторяет изгибы тела и снимает давление с плеч и бёдер. Чем толще слой, тем мягче первое касание.</p>
-          </article>
-          <article class="chapter" data-y="0.368">
-            <p class="ch-n">III</p>
-            <h2>Кокосовая койра</h2>
-            <p>Волокно кокосового ореха, проклеенное латексом. Делает поверхность ровной и упругой и хорошо пропускает воздух. Кокос отвечает за жёсткость.</p>
-          </article>
-          <article class="chapter" data-y="0.405">
-            <p class="ch-n">IV</p>
-            <h2>Термовойлок</h2>
-            <p>Плотная прослойка над пружинами. Не даёт пружинам продавливать мягкие слои и продлевает жизнь матраса.</p>
-          </article>
-          <article class="chapter" data-y="0.478">
-            <p class="ch-n">V</p>
-            <h2>Пружинный блок</h2>
-            <p>Сотни стальных пружин в рамке из ППУ. Держат вес, возвращают форму и не дают матрасу проседать по краям.</p>
-          </article>
+    <section class="inside" id="inside" aria-labelledby="inside-h">
+      <div class="wrap inside-wrap">
+        <div class="inside-text">
+          <p class="eyebrow">Что внутри</p>
+          <h2 id="inside-h">Девять слоёв, которые вы не видите</h2>
+          <p class="inside-lead">Матрас собран зеркально: сверху и снизу одинаковые слои вокруг пружинного блока. Нажмите на слой, чтобы узнать, зачем он нужен.</p>
+          <ol class="inside-list" id="inside-list">
+            <li><button type="button" data-layer="0" aria-pressed="true"><span class="il-n">01</span><span class="il-t">Стёганый жаккард</span></button>
+              <p>Плотная ткань, простёганная ромбами вместе с тонким слоем ППУ. Орнамент «қошқар мүйіз», бараний рог, вплетён прямо в полотно, тон в тон.</p></li>
+            <li><button type="button" data-layer="1" aria-pressed="false"><span class="il-n">02</span><span class="il-t">Мягкий слой ППУ</span></button>
+              <p>Пенополиуретан плотностью 20 кг/м³. Повторяет изгибы тела и снимает давление с плеч и бёдер. Чем толще слой, тем мягче первое касание.</p></li>
+            <li><button type="button" data-layer="2" aria-pressed="false"><span class="il-n">03</span><span class="il-t">Кокосовая койра</span></button>
+              <p>Волокно кокосового ореха, проклеенное латексом. Делает поверхность ровной и упругой и хорошо пропускает воздух. Кокос отвечает за жёсткость.</p></li>
+            <li><button type="button" data-layer="3" aria-pressed="false"><span class="il-n">04</span><span class="il-t">Термовойлок</span></button>
+              <p>Плотная прослойка над пружинами. Не даёт пружинам продавливать мягкие слои и продлевает жизнь матраса.</p></li>
+            <li><button type="button" data-layer="4" aria-pressed="false"><span class="il-n">05</span><span class="il-t">Пружинный блок</span></button>
+              <p>Сотни стальных пружин в рамке из ППУ. Держат вес, возвращают форму и не дают матрасу проседать по краям.</p></li>
+          </ol>
         </div>
-        <ol class="story-progress" id="story-progress" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li></ol>
+        <figure class="inside-fig">
+          <div class="inside-img">
+            <img src="media/layers.jpg" alt="Матрас, разложенный на девять слоёв" width="1920" height="1080" loading="lazy" />
+            <button type="button" class="hs" data-layer="0" style="--x:0.8;--y:0.148" aria-label="Чехол"><span></span></button>
+            <button type="button" class="hs" data-layer="1" style="--x:0.8;--y:0.237" aria-label="ППУ"><span></span></button>
+            <button type="button" class="hs" data-layer="2" style="--x:0.8;--y:0.306" aria-label="Кокос"><span></span></button>
+            <button type="button" class="hs" data-layer="3" style="--x:0.8;--y:0.356" aria-label="Войлок"><span></span></button>
+            <button type="button" class="hs" data-layer="4" style="--x:0.8;--y:0.454" aria-label="Пружины"><span></span></button>
+            <button type="button" class="hs" data-layer="3" style="--x:0.8;--y:0.519" aria-label="Войлок"><span></span></button>
+            <button type="button" class="hs" data-layer="2" style="--x:0.8;--y:0.565" aria-label="Кокос"><span></span></button>
+            <button type="button" class="hs" data-layer="1" style="--x:0.8;--y:0.636" aria-label="ППУ"><span></span></button>
+            <button type="button" class="hs" data-layer="0" style="--x:0.8;--y:0.705" aria-label="Чехол"><span></span></button>
+          </div>
+          <figcaption>Слои показаны раздвинутыми. В готовом матрасе они склеены и прошиты по периметру.</figcaption>
+        </figure>
       </div>
     </section>
 
@@ -112,12 +119,14 @@
         <div class="wrap calc-wrap">
           <div>
             <h2 id="calc-h">Цена за минуту</h2>
-            <p class="sec-lead">Цены из прайса производства. Ткань, опции и доставку добавите в конструкторе.</p>
+            <p class="sec-lead">Любой размер и любая высота до 35 см. Цена считается по расходу материалов, как на производстве. Ткань, опции и доставку добавите в конструкторе.</p>
           </div>
           <form class="qcalc" id="qcalc" aria-label="Калькулятор цены">
             <label>Основа<select name="base"></select></label>
             <label>Модель<select name="variant"></select></label>
-            <label>Ширина<select name="w"></select></label>
+            <label>Ширина, см<input name="w" type="number" inputmode="numeric" min="60" max="200" value="160" /></label>
+            <label>Длина, см<input name="l" type="number" inputmode="numeric" min="160" max="220" value="200" /></label>
+            <label>Высота, см<input name="h" type="number" inputmode="numeric" min="8" max="35" value="20" /><small class="qcalc-hint" id="qcalc-hint"></small></label>
             <label>Количество<select name="qty"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
             <div class="qcalc-out">
               <span class="qcalc-price" id="qcalc-price" aria-live="polite">—</span>

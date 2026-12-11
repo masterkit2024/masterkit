@@ -6,7 +6,7 @@ import './styles/home.css';
 
 import Lenis from 'lenis';
 import { BRAND, SIZES, REVIEWS, PHOTOS } from './config.js';
-import { BASES, SPRING_MODELS, PPU_MATRIX, TOPPERS, DEFAULT_CONFIG, resolve, encodeConfig, firmnessLabel } from './catalog.js';
+import { BASES, SPRING_MODELS, PPU_MATRIX, TOPPERS, DEFAULT_CONFIG, resolve, encodeConfig, firmnessLabel, heightRange } from './catalog.js';
 import { basePrice, minPrice, fmt } from './pricing.js';
 import { esc, stackSVG, firmMeter, countTo } from './ui.js';
 import { compareTable, allVariants } from './compare.js';
@@ -35,103 +35,44 @@ document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('cli
   lenis ? lenis.scrollTo(el, { offset }) : scrollTo(0, el.getBoundingClientRect().top + scrollY + offset);
 }));
 
-// ---------- фильм: матрас раскрывается на слои и собирается обратно ----------
-// Видео 8 с: утро, матрас поднимается с кровати и раскладывается на слои.
-// Прокрутка ведёт время видео; обратная сборка — то же видео назад.
+// ---------- главный экран и «Что внутри» ----------
 const HERO = { base: 'spr', model: 'elite', height: 30, w: 160, l: 200, color: 'indigo', piping: 'gold', pattern: 'ornament', fabric: 'jacquard-plus', handles: true };
-const film = $('#film');
-const reel = $('#reel');
-const heroCopy = $('#hero-copy');
-const chapters = [...document.querySelectorAll('.chapter')];
-const dots = [...document.querySelectorAll('#story-progress li')];
-const leader = $('#leader'), line = $('#leader-line'), dot = $('#leader-dot');
-const scrim = $('#scrim');
-const FRAME = { w: 1280, h: 720, layerX: 0.18 };
-const T_OPEN = 7.9;
-
-film.src = `media/reel-${innerWidth < 820 ? 960 : 1280}.mp4`;
-film.load();
-
-// кусочно-линейная функция по узлам [вход, выход]
-const piecewise = (knots) => (x) => {
-  for (let i = 1; i < knots.length; i++) {
-    const [x0, y0] = knots[i - 1], [x1, y1] = knots[i];
-    if (x <= x1) return y0 + (y1 - y0) * clamp((x - x0) / (x1 - x0));
-  }
-  return knots.at(-1)[1];
-};
-// момент, где чехол «сминается» (≈ 4,8–6,2 с второго ролика), проходим быстрее
-const openCurve = piecewise([[0, 0], [0.55, 0.6], [0.62, 0.78], [1, 1]]);
-
-function reelProgress() {
-  const r = reel.getBoundingClientRect();
-  return { p: clamp(-r.top / (r.height - innerHeight)), r };
-}
-function timeAt(p) {
-  if (p < 0.3) return T_OPEN * openCurve(p / 0.3);          // матрас поднимается и раскладывается
-  if (p < 0.75) return T_OPEN;                                // слои с подписями
-  if (p < 0.95) return T_OPEN * (1 - smooth(0.75, 0.95, p));  // сборка
-  return 0;
-}
-// координаты точки кадра на экране (видео растянуто как object-fit: cover)
-function framePoint(fx, fy) {
-  const s = Math.max(innerWidth / FRAME.w, innerHeight / FRAME.h);
-  return { x: (innerWidth - FRAME.w * s) / 2 + fx * FRAME.w * s, y: (innerHeight - FRAME.h * s) / 2 + fy * FRAME.h * s };
-}
-
-let shown = 0, target = 0, activeChapter = -2, last = performance.now();
-function frame(now) {
-  const dt = Math.min(0.1, (now - last) / 1000); last = now;
-  const { p, r } = reelProgress();
-  target = timeAt(p);
-  shown += (target - shown) * (reduced ? 1 : Math.min(1, dt * 9));
-  if (film.readyState >= 1 && !film.seeking && Math.abs(film.currentTime - shown) > 0.015) {
-    film.currentTime = Math.min(shown, (film.duration || 16) - 0.04);
-  }
-
-  heroCopy.style.opacity = String(1 - smooth(0.01, 0.06, p));
-  heroCopy.style.transform = `translateY(${-smooth(0, 0.06, p) * 40}px)`;
-  heroCopy.style.visibility = p > 0.07 ? 'hidden' : 'visible';
-
-  scrim.style.setProperty('--hero', String(1 - smooth(0.01, 0.1, p)));
-  scrim.style.setProperty('--story', String(smooth(0.27, 0.31, p) * (1 - smooth(0.75, 0.79, p))));
-
-  // главы: пока матрас разложен
-  const ch = p >= 0.3 && p < 0.75 ? Math.min(4, Math.floor((p - 0.3) / 0.09)) : -1;
-  if (ch !== activeChapter) {
-    activeChapter = ch;
-    chapters.forEach((c, i) => c.classList.toggle('on', i === ch));
-    dots.forEach((d, i) => d.classList.toggle('on', i <= ch));
-  }
-  $('#story-progress').style.opacity = ch >= 0 ? 1 : 0;
-
-  // выноска: горизонтальная линия от текста к левому краю слоя
-  const showLeader = ch >= 0 && !mobile() && Math.abs(shown - T_OPEN) < 0.25;
-  leader.style.opacity = showLeader ? 1 : 0;
-  if (showLeader) {
-    const tgt = framePoint(FRAME.layerX, +chapters[ch].dataset.y);
-    const card = chapters[ch].getBoundingClientRect();
-    const x1 = card.left + 4, y1 = card.top - 16;
-    line.setAttribute('x1', x1); line.setAttribute('y1', y1);
-    line.setAttribute('x2', tgt.x - 10); line.setAttribute('y2', tgt.y);
-    dot.setAttribute('x', tgt.x - 13.5); dot.setAttribute('y', tgt.y - 3.5);
-    dot.setAttribute('transform', `rotate(45 ${tgt.x - 10} ${tgt.y})`);
-  }
-
-  // после фильма — светлые страницы
-  const leave = smooth(innerHeight * 0.9, innerHeight * 0.1, r.bottom);
-  film.parentElement.style.opacity = String(1 - leave);
-  scrim.style.opacity = String(1 - leave);
-  document.body.classList.toggle('on-paper', r.bottom < innerHeight * 0.12);
-  top.classList.toggle('scrolled', scrollY > 40);
-  requestAnimationFrame(frame);
-}
 const top = $('#top');
-const mark = $('#inside');
-const placeMark = () => { mark.style.top = `${(reel.offsetHeight - innerHeight) * 0.31}px`; };
-placeMark();
-addEventListener('resize', placeMark);
-requestAnimationFrame(frame);
+const hero = $('#hero');
+$('#hero-facts').innerHTML = [
+  `Шьём за ${BRAND.productionDays}`,
+  `Гарантия ${BRAND.warrantyYears} года`,
+  'Любой размер и высота до 35 см',
+  `Бесплатная доставка по ${BRAND.city === 'Алматы' ? 'Алматы' : BRAND.city}`,
+].map((t) => `<li>${esc(t)}</li>`).join('');
+
+function onScroll() {
+  const past = $('#inside').getBoundingClientRect().bottom < 70;
+  document.body.classList.toggle('on-paper', past);
+  top.classList.toggle('scrolled', scrollY > 40);
+}
+addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+
+const inside = $('#inside');
+let insideAuto = !reduced;
+function showLayer(i, manual) {
+  if (manual) insideAuto = false;
+  inside.querySelectorAll('#inside-list button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.layer === i)));
+  inside.querySelectorAll('#inside-list li').forEach((li, k) => li.classList.toggle('on', k === i));
+  inside.querySelectorAll('.hs').forEach((h) => h.classList.toggle('on', +h.dataset.layer === i));
+}
+inside.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-layer]');
+  if (b) showLayer(+b.dataset.layer, true);
+});
+showLayer(0);
+// пока человек ничего не нажал, слои подсвечиваются по очереди
+let autoI = 0, autoT;
+new IntersectionObserver(([e]) => {
+  clearInterval(autoT);
+  if (e.isIntersecting && insideAuto) autoT = setInterval(() => { if (!insideAuto) return clearInterval(autoT); autoI = (autoI + 1) % 5; showLayer(autoI); }, 3600);
+}, { threshold: 0.4 }).observe(inside);
 
 // ---------- коллекция: снимки из той же 3D-модели ----------
 const COLLECTION = [
@@ -143,7 +84,7 @@ const COLLECTION = [
 const coll = $('#coll');
 coll.innerHTML = COLLECTION.map((c, i) => {
   const { r } = mattressState(c.patch);
-  const price = basePrice(r.group, 160, 200).price;
+  const price = basePrice(r, 160, 200).price;
   return `<article class="piece">
     <a class="piece-img" href="${cfgLink(c.patch)}" aria-label="${esc(r.title)} — открыть в конструкторе"><img alt="${esc(r.title)}, ${r.height} см, 3D-снимок" data-i="${i}" width="960" height="680" /></a>
     <div class="piece-meta">
@@ -237,7 +178,7 @@ function renderQuiz() {
   const rec = recommend(answers);
   const cfg = { ...DEFAULT_CONFIG, ...rec.patch };
   const r = resolve(cfg);
-  const price = basePrice(r.group, r.cfg.w, 200).price;
+  const price = basePrice(r, r.cfg.w, r.cfg.l).price;
   const two = r.firm[0] !== r.firm[1];
   box.innerHTML = `<div class="quiz-head"><span>Ваш матрас</span><span class="quiz-bar"><i style="width:100%"></i></span></div>
     <div class="rec">
@@ -264,31 +205,42 @@ $('#quiz').addEventListener('click', (e) => {
 });
 renderQuiz();
 
-// ---------- быстрый калькулятор ----------
+// ---------- быстрый калькулятор: любой размер и высота ----------
 const form = $('#qcalc');
 function variants(base) {
-  if (base === 'spr') return SPRING_MODELS.flatMap((m) => Object.keys(m.heights).map((h) => ({ label: `${m.name}, ${h} см`, patch: { model: m.id, height: +h } })));
-  if (base === 'ppu') return [[10, 0], [10, 1], [20, 0], [20, 1], [20, 2]].map(([h, c]) => ({ label: `${['Монолит', 'Монолит Кокос', 'Монолит Кокос Дуо'][c]}, ${h} см`, patch: { height: h, coir: c } }));
+  if (base === 'spr') return SPRING_MODELS.map((m) => ({ label: m.name, patch: { model: m.id } }));
+  if (base === 'ppu') return [0, 1, 2].map((c) => ({ label: ['Монолит, без кокоса', 'Монолит Кокос, кокос с одной стороны', 'Монолит Кокос Дуо, кокос с двух сторон'][c], patch: { coir: c } }));
   return TOPPERS.map((t) => ({ label: `${t.name}, ${t.height} см`, patch: { topper: t.id } }));
 }
 form.base.innerHTML = BASES.map((b) => `<option value="${b.id}">${b.name}</option>`).join('');
-form.w.innerHTML = SIZES.widths.map((w) => `<option value="${w}" ${w === 160 ? 'selected' : ''}>${w}×200 — ${SIZES.names[w].toLowerCase()}</option>`).join('');
 function fillVariants() {
   form.variant.innerHTML = variants(form.base.value).map((v, i) => `<option value="${i}">${v.label}</option>`).join('');
 }
-function calc() {
+function calc(e) {
   const v = variants(form.base.value)[+form.variant.value || 0];
-  const patch = { base: form.base.value, ...v.patch, w: +form.w.value, qty: +form.qty.value };
+  const patch = { base: form.base.value, ...v.patch, w: +form.w.value, l: +form.l.value, height: +form.h.value, qty: +form.qty.value };
   const r = resolve({ ...DEFAULT_CONFIG, ...patch });
-  const total = basePrice(r.group, r.cfg.w, 200).price * r.cfg.qty;
+  const range = heightRange(r.cfg);
+  form.h.disabled = !range;
+  if (range) { form.h.min = range.min; form.h.max = range.max; }
+  // поле поправляем, когда человек закончил ввод (change), а не на каждой цифре
+  if (!e || e.type === 'change') {
+    form.w.value = r.cfg.w; form.l.value = r.cfg.l; form.h.value = r.height;
+  }
+  $('#qcalc-hint').textContent = range ? `от ${range.min} до ${range.max}` : 'у топпера высота фиксированная';
+  const total = basePrice(r, r.cfg.w, r.cfg.l).price * r.cfg.qty;
   countTo($('#qcalc-price'), total, fmt);
-  $('#qcalc-sub').textContent = `${firmnessLabel(r.firm[0])} · или ${fmt(Math.ceil(total / 12 / 10) * 10)} / мес на 12 мес`;
-  $('#qcalc-go').href = cfgLink(patch);
+  $('#qcalc-sub').textContent = `${r.title}, ${r.cfg.w}×${r.cfg.l}×${r.height} см · ${firmnessLabel(r.firm[0])} · или ${fmt(Math.ceil(total / 12 / 10) * 10)} / мес на 12 мес`;
+  $('#qcalc-go').href = cfgLink({ ...patch, w: r.cfg.w, l: r.cfg.l, height: r.height });
 }
-form.addEventListener('change', (e) => { if (e.target.name === 'base') fillVariants(); calc(); });
+form.addEventListener('change', (e) => {
+  if (e.target.name === 'base') { fillVariants(); if (form.base.value === 'ppu' && +form.h.value < 10) form.h.value = 20; }
+  calc(e);
+});
+form.addEventListener('input', (e) => { if (e.target.type === 'number' && e.target.value.length >= 2) calc(e); });
 form.addEventListener('submit', (e) => e.preventDefault());
 fillVariants();
-form.variant.value = '6';
+form.variant.value = '0';
 calc();
 
 // ---------- фото и отзывы: только настоящие ----------
@@ -308,7 +260,6 @@ $('#foot-contacts').innerHTML = `<a href="tel:${BRAND.phone.replace(/\s/g, '')}"
 
 // появление блоков
 const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
-document.querySelectorAll('.sec-head, .piece, .guide-grid article, .steps-line li, .faq-list details, .final-wrap').forEach((el) => io.observe(el));
+document.querySelectorAll('.sec-head, .piece, .guide-grid article, .steps-line li, .faq-list details, .final-wrap, .inside-text, .inside-fig').forEach((el) => io.observe(el));
 
-window.__home = { film, timeAt };
 requestAnimationFrame(() => document.body.classList.add('ready'));

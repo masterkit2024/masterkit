@@ -21,5 +21,6 @@ for (const v of data.variants) {
   const cost = v.comps.reduce((s, c) => s + c.c + Object.entries(c.t).reduce((a, [id, k]) => a + k * raw[id], 0), 0);
   (groups[v.group] ||= { cat: v.cat, sizes: {} }).sizes[v.size.replace('*', 'x')] = Math.round(cost);
 }
-writeFileSync(new URL('../data/costs.json', import.meta.url), JSON.stringify({ source: 'Прайс-калькулятор матрасов (PWA), себестоимость в тенге', groups }, null, 1));
+// raw + variants — рецепты (расход материалов по размерам): по ним сайт считает любой размер и высоту
+writeFileSync(new URL('../data/costs.json', import.meta.url), JSON.stringify({ source: 'Прайс-калькулятор матрасов (PWA), себестоимость в тенге', groups, raw: data.raw, variants: data.variants }, null, 1));
 console.log(`data/costs.json: ${Object.keys(groups).length} моделей`);

@@ -1,34 +1,21 @@
 import PRICES from './data/prices.json';
 import { SIZES, FABRICS, OPTIONS, DELIVERY, INSTALLMENT } from './config.js';
 import { resolve } from './catalog.js';
+import { lineRetail, roundRetail } from './engine.js';
 
 const round100 = (n) => Math.round(n / 100) * 100;
 
 export const fmt = (n) => `${Math.round(n).toLocaleString('ru-RU').replace(/ | /g, ' ')} ₸`;
 
-// Цена модели при ширине w и длине 200: точное значение из прайса,
-// иначе — линейно между соседними ширинами (или продление крайнего отрезка).
-function priceAt200(group, w) {
-  const table = PRICES[group];
-  const pts = Object.entries(table)
-    .map(([k, v]) => [parseInt(k, 10), v])
-    .sort((a, b) => a[0] - b[0]);
-  const hit = pts.find((p) => p[0] === w);
-  if (hit) return { price: hit[1], exact: true };
-  let a, b;
-  if (w < pts[0][0]) [a, b] = [pts[0], pts[1]];
-  else if (w > pts.at(-1)[0]) [a, b] = [pts.at(-2), pts.at(-1)];
-  else for (let i = 0; i < pts.length - 1; i++) if (w > pts[i][0] && w < pts[i + 1][0]) [a, b] = [pts[i], pts[i + 1]];
-  const t = (w - a[0]) / (b[0] - a[0]);
-  return { price: a[1] + (b[1] - a[1]) * t, exact: false };
-}
-
-export function basePrice(group, w, l) {
-  const { price, exact } = priceAt200(group, w);
+// Цена модели: r — результат resolve() (любая высота) или название строки прайса.
+// Считается по рецептам калькулятора (src/engine.js), для размеров из прайса совпадает с ним.
+export function basePrice(r, w, l = SIZES.length) {
+  const line = typeof r === 'string' ? [{ h: 20, group: r }] : r.line;
+  const h = typeof r === 'string' ? 20 : r.height;
   const standard = SIZES.widths.includes(w) && l === SIZES.length;
-  let p = price * (l / SIZES.length);
+  let p = lineRetail(line, h, w, l);
   if (!standard) p *= 1 + SIZES.customSurcharge;
-  return { price: round100(p), standard, exact };
+  return { price: roundRetail(p), standard, exact: standard && (typeof r === 'string' || !!r.exact) };
 }
 
 export function minPrice(group) {
@@ -40,9 +27,9 @@ export function quote(cfg) {
   const c = r.cfg;
   const area = (c.w / 100) * (c.l / 100);
   const lines = [];
-  const b = basePrice(r.group, c.w, c.l);
+  const b = basePrice(r, c.w, c.l);
   const base = b.price;
-  lines.push({ id: 'base', label: `${r.title} · ${c.w}×${c.l} см`, note: b.standard ? r.sub : `${r.sub}, нестандартный размер (+${Math.round(SIZES.customSurcharge * 100)}%)`, amount: base });
+  lines.push({ id: 'base', label: `${r.title} · ${c.w}×${c.l} см`, note: b.standard || !SIZES.customSurcharge ? r.sub : `${r.sub}, нестандартный размер (+${Math.round(SIZES.customSurcharge * 100)}%)`, amount: base });
 
   const fabric = FABRICS.find((f) => f.id === c.fabric) || FABRICS[0];
   if (fabric.k) lines.push({ id: 'fabric', label: fabric.name, note: `+${Math.round(fabric.k * 100)}% к цене модели`, amount: round100(base * fabric.k) });

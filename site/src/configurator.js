@@ -13,7 +13,7 @@ import { Bedroom } from './three/room.js';
 import { openAR } from './ar.js';
 import { compareTable, allVariants, idOf } from './compare.js';
 import { BRAND, SIZES, FABRICS, PATTERNS, COLORS, PIPING, OPTIONS, DELIVERY, INSTALLMENT } from './config.js';
-import { BASES, SPRING_MODELS, PPU_MATRIX, TOPPERS, MATERIALS, DEFAULT_CONFIG, normalize, resolve, heightsFor, coirOptions, encodeConfig, decodeConfig, firmnessLabel } from './catalog.js';
+import { BASES, SPRING_MODELS, PPU_MATRIX, TOPPERS, MATERIALS, DEFAULT_CONFIG, normalize, resolve, heightsFor, heightRange, coirOptions, encodeConfig, decodeConfig, firmnessLabel } from './catalog.js';
 import { quote, fmt, basePrice, minPrice } from './pricing.js';
 import { esc, stackSVG, firmMeter, countTo, toast } from './ui.js';
 
@@ -285,6 +285,16 @@ function firmBlock(r) {
   ${two ? '<p class="step-note">У матраса две стороны разной жёсткости. Кнопка «Перевернуть» на сцене покажет вторую.</p>' : ''}`;
 }
 
+// Высота: быстрые кнопки для высот из прайса и ползунок на любую высоту до 35 см
+function heightControl() {
+  const range = heightRange(cfg);
+  return `<h3 class="step-sub">Высота</h3>
+    <div class="chips">${heightsFor(cfg).map((h) => chip('height', h, `${h} см`, cfg.height === h)).join('')}</div>
+    <label class="range"><span>Своя высота <output id="oh">${cfg.height} см</output></span>
+      <input type="range" id="rh" min="${range.min}" max="${range.max}" step="1" value="${cfg.height}" /></label>
+    <p class="step-note">От ${range.min} до ${range.max} см. Меняется толщина ППУ, цена считается по расходу материалов.</p>`;
+}
+
 function renderModel() {
   const r = resolve(cfg);
   let html = '';
@@ -297,11 +307,11 @@ function renderModel() {
         <span class="row-p">от ${fmt(Math.min(...Object.values(m.heights).map((x) => minPrice(x.group))))}</span>
       </button>`;
     }).join('')}</div>
-    <h3 class="step-sub">Высота</h3><div class="chips">${heightsFor(cfg).map((h) => chip('height', h, `${h} см`, cfg.height === h)).join('')}</div>`;
+    ${heightControl()}`;
   } else if (cfg.base === 'ppu') {
     html += `<h2 class="step-h">Наполнение</h2>
-    <h3 class="step-sub">Высота</h3><div class="chips">${[10, 20].map((h) => chip('height', h, `${h} см`, cfg.height === h)).join('')}</div>
-    <h3 class="step-sub">Кокосовая койра</h3><div class="chips">${[0, 1, 2].map((k) => chip('coir', k, ['Без кокоса', 'С одной стороны', 'С двух сторон'][k], cfg.coir === k, coirOptions(cfg).includes(k) ? '' : 'disabled title="Только для высоты 20 см"')).join('')}</div>
+    ${heightControl()}
+    <h3 class="step-sub">Кокосовая койра</h3><div class="chips">${coirOptions(cfg).map((k) => chip('coir', k, ['Без кокоса', 'С одной стороны', 'С двух сторон'][k], cfg.coir === k)).join('')}</div>
     <p class="step-note">Кокос делает поверхность ровной и жёсткой. Без кокоса матрас мягче и легче.</p>`;
   } else {
     html += `<h2 class="step-h">Наполнитель топпера</h2><div class="list">${TOPPERS.map((t) => `
@@ -320,7 +330,7 @@ function renderSize() {
   return `<h2 class="step-h">Размер</h2>
   <p class="step-p">Длина спального места — ваш рост плюс 15–20 см. Ширина на одного — от 80 см, на двоих — от 160 см.</p>
   <div class="sizes">${SIZES.widths.map((w) => {
-    const p = basePrice(r.group, w, SIZES.length).price;
+    const p = basePrice(r, w, SIZES.length).price;
     return `<button type="button" class="size" data-w="${w}" aria-pressed="${!customSize && cfg.w === w}">
       <span class="size-box" style="--w:${w / 200}"></span>
       <span class="size-t">${w}×200</span><span class="size-n">${SIZES.names[w]}</span><span class="size-p">${fmt(p)}</span>
@@ -328,11 +338,16 @@ function renderSize() {
   }).join('')}</div>
   <button type="button" class="chip custom-toggle" id="custom-toggle" aria-pressed="${customSize}">Свой размер</button>
   <div class="custom" ${customSize ? '' : 'hidden'}>
+    <div class="size-inputs">
+      <label>Ширина, см<input type="number" inputmode="numeric" id="nw" min="${SIZES.custom.minW}" max="${SIZES.custom.maxW}" value="${cfg.w}" /></label>
+      <span aria-hidden="true">×</span>
+      <label>Длина, см<input type="number" inputmode="numeric" id="nl" min="${SIZES.custom.minL}" max="${SIZES.custom.maxL}" value="${cfg.l}" /></label>
+    </div>
     <label class="range"><span>Ширина <output id="ow">${cfg.w} см</output></span>
       <input type="range" id="rw" min="${SIZES.custom.minW}" max="${SIZES.custom.maxW}" step="${SIZES.custom.step}" value="${cfg.w}" /></label>
     <label class="range"><span>Длина <output id="ol">${cfg.l} см</output></span>
       <input type="range" id="rl" min="${SIZES.custom.minL}" max="${SIZES.custom.maxL}" step="${SIZES.custom.step}" value="${cfg.l}" /></label>
-    <p class="step-note">Нестандартный размер изготавливаем под заказ: +${Math.round(SIZES.customSurcharge * 100)}% к цене.</p>
+    <p class="step-note">Любой размер от ${SIZES.custom.minW}×${SIZES.custom.minL} до ${SIZES.custom.maxW}×${SIZES.custom.maxL} см. Шьём под заказ, цена считается по расходу материалов${SIZES.customSurcharge ? ` плюс ${Math.round(SIZES.customSurcharge * 100)}%` : ''}.</p>
   </div>`;
 }
 
@@ -498,10 +513,17 @@ body.addEventListener('input', (e) => {
   if (t.id === 'rw' || t.id === 'rl') {
     $(t.id === 'rw' ? '#ow' : '#ol').textContent = `${t.value} см`;
     update(t.id === 'rw' ? { w: +t.value } : { l: +t.value }, { rerender: false });
+    const n = $(t.id === 'rw' ? '#nw' : '#nl'); if (n) n.value = t.value;
+  }
+  if (t.id === 'rh') {
+    $('#oh').textContent = `${t.value} см`;
+    update({ height: +t.value }, { rerender: false });
   }
   if (t.id === 'emb-input') update({ embroidery: t.value }, { rerender: false });
 });
 body.addEventListener('change', (e) => {
+  if (e.target.id === 'rh') return render();
+  if (e.target.id === 'nw' || e.target.id === 'nl') return update(e.target.id === 'nw' ? { w: +e.target.value } : { l: +e.target.value });
   const t = e.target;
   if (t.dataset.opt) update({ [t.dataset.opt]: t.checked });
   if (t.id === 'city') update({ city: t.value });
