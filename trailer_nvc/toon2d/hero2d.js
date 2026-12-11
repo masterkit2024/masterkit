@@ -178,12 +178,12 @@ function drawHead(ctx, spec, pose, J, o) {
     const eye = new Path2D(); eye.moveTo(-eW, .15); eye.bezierCurveTo(-eW * .6, -eH * (1.15 - top), eW * .55, -eH * (1.2 - top), eW, -.1 + sd * 0); eye.bezierCurveTo(eW * .6, eH * .85, -eW * .55, eH * .9, -eW, .15); eye.closePath();
     ctx.fillStyle = '#fbfbff'; ctx.fill(eye);
     ctx.save(); ctx.clip(eye);
-    const ix = (F.look ?? 0) * .5 + turn * .35, ir = F.iris ?? 1.05;
-    const gr = ctx.createRadialGradient(ix, -.2, .1, ix, .1, ir); gr.addColorStop(0, mix(s.eye, '#ffffff', .25)); gr.addColorStop(.75, s.eye); gr.addColorStop(1, mix(s.eye, '#000000', .55));
-    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(ix, .05, ir, 0, 7); ctx.fill();
-    ctx.fillStyle = '#0a0608'; ctx.beginPath(); ctx.arc(ix, .1, ir * .48, 0, 7); ctx.fill();
+    const ix = (F.look ?? 0) * .5 + turn * .35, iy = (F.lookY ?? 0) * .45, ir = F.iris ?? 1.05;
+    const gr = ctx.createRadialGradient(ix, iy - .2, .1, ix, iy + .1, ir); gr.addColorStop(0, mix(s.eye, '#ffffff', .25)); gr.addColorStop(.75, s.eye); gr.addColorStop(1, mix(s.eye, '#000000', .55));
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(ix, iy + .05, ir, 0, 7); ctx.fill();
+    ctx.fillStyle = '#0a0608'; ctx.beginPath(); ctx.arc(ix, iy + .1, ir * .48, 0, 7); ctx.fill();
     ctx.fillStyle = 'rgba(40,20,60,.28)'; ctx.fillRect(-eW, -eH * 1.2, eW * 2, eH * .55);                       // upper-lid shadow
-    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(ix + .38, -.35, .3, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(ix - .35, .42, .13, 0, 7); ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(ix + .38, iy - .35, .3, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(ix - .35, iy + .42, .13, 0, 7); ctx.fill();
     ctx.restore();
     // lids: heavy upper line + lashes, thin lower line
     line(ctx, [[-eW - .1, .2], [-eW * .55, -eH * (1.18 - top)], [eW * .5, -eH * (1.22 - top)], [eW + .15, -.15]], fem ? .75 : .6, INK, S);
@@ -214,11 +214,11 @@ function drawHead(ctx, spec, pose, J, o) {
   // front hair
   s.hair.front(ctx, { part, S, V, P, blob, limb, line, col: s.hair.col, rim, turn, mix, shadeOf });
   // neural link at the right temple (screen-left)
-  const lx = -6.1, ly = -1.2; ctx.save(); ctx.shadowColor = s.glow; ctx.shadowBlur = 14 * S / 6;
+  if (!s.noLink) { const lx = -6.1, ly = -1.2; ctx.save(); ctx.shadowColor = s.glow; ctx.shadowBlur = 14 * S / 6;
   ctx.fillStyle = '#2a2c34'; ctx.beginPath(); ctx.ellipse(lx, ly, .75, 1.05, 0, 0, 7); ctx.fill(); ctx.lineWidth = .3 * S / Math.hypot(ctx.getTransform().a, ctx.getTransform().b); ctx.strokeStyle = INK; ctx.stroke();
   ctx.fillStyle = s.glow; ctx.beginPath(); ctx.arc(lx, ly, .38, 0, 7); ctx.fill();
   ctx.strokeStyle = s.glow; ctx.lineWidth = .22 * S / Math.hypot(ctx.getTransform().a, ctx.getTransform().b); ctx.beginPath(); ctx.moveTo(lx + .3, ly - .8); ctx.quadraticCurveTo(lx + 1.4, ly - 2.2, lx + 2.8, ly - 2.0); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(lx + .1, ly + .9); ctx.quadraticCurveTo(lx + .6, ly + 2.4, lx + 1.0, ly + 3.0); ctx.stroke(); ctx.restore();
+  ctx.beginPath(); ctx.moveTo(lx + .1, ly + .9); ctx.quadraticCurveTo(lx + .6, ly + 2.4, lx + 1.0, ly + 3.0); ctx.stroke(); ctx.restore(); }
   ctx.restore();
 }
 
