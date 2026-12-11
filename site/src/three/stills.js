@@ -45,7 +45,7 @@ export async function shootStills(list, { width = 960, height = 680, background 
     m.tick(1);
     const W = item.state.w / 100, L = item.state.l / 100, H = item.state.h / 100;
     const size = Math.max(W, L);
-    const d = size * 1.95 + 0.35;
+    const d = size * (item.dist ?? 1.95) + 0.35;
     camera.position.set(d * 0.5, d * 0.36 + H, d * 0.82);
     camera.lookAt(0, H * 0.55 + (item.explode ? 0.12 : 0), 0);
     renderer.render(scene, camera);

@@ -6,9 +6,11 @@
   "scripts": {
     "import": "node scripts/import-calculator.mjs",
     "prices": "node scripts/build-prices.mjs",
-    "dev": "npm run prices && vite",
-    "build": "npm run prices && vite build",
-    "preview": "vite preview"
+    "dev": "npm run prices && npm run pages && vite",
+    "build": "npm run prices && npm run pages && vite build",
+    "preview": "vite preview",
+    "pages": "node scripts/gen-pages.mjs",
+    "shoot": "node scripts/shoot-models.mjs"
   },
   "dependencies": {
     "@fontsource-variable/noto-serif-display": "^5.3.1",

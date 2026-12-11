@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8" /><title>Съёмка моделей</title></head>
+<body>
+<p>Служебная страница: снимает 3D-модели для каталога. Запуск: npm run shoot</p>
+<script type="module">
+  import { shootStills } from '../src/three/stills.js';
+  import { mattressState } from '../src/state.js';
+  import { MODELS } from '../src/models.js';
+  window.shoot = async () => {
+    const list = MODELS.map((m, i) => ({ state: mattressState({ ...m.patch, ...m.look, w: 160, l: 200 }).state, turn: [-0.62, -0.5, -0.7, -0.55][i % 4], dist: 2.45 }));
+    const imgs = await shootStills(list, { width: 1440, height: 1020 });
+    return MODELS.map((m, i) => [m.slug, imgs[i]]);
+  };
+  window.ready = true;
+</script>
+</body></html>

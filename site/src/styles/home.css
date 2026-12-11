@@ -219,7 +219,7 @@ main, .foot { position: relative; z-index: 3; }
 .foot-wrap { display: flex; justify-content: space-between; gap: 2rem; flex-wrap: wrap; padding-top: 2.4rem; border-top: 1px solid rgba(255, 255, 255, 0.1); }
 .foot .wordmark { color: var(--on-dark); }
 .foot-meaning { margin-top: 0.8rem; }
-.foot address { font-style: normal; display: grid; gap: 0.3rem; text-align: right; }
+.foot address { font-style: normal; }
 .foot a { text-decoration: none; }
 .foot a:hover { color: var(--on-dark); }
 

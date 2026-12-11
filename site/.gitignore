@@ -4,3 +4,8 @@ dist/
 # Восстановить: npm run import -- путь/к/калькулятору/index.html
 data/costs.json
 data/pricing.json
+# Страницы собирает scripts/gen-pages.mjs (npm run pages)
+/*.html
+!/configurator.html
+/models/
+/pages.json
