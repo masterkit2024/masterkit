@@ -7,7 +7,14 @@
 .scrim {
   position: fixed; inset: 0; z-index: 1; pointer-events: none; --hero: 1; --story: 0;
 }
-.scrim::before, .scrim::after {
+.scrim::before, .scrim::after { content: ''; position: absolute; inset: 0; }
+.scrim::before {
+  opacity: var(--hero);
+  background:
+    linear-gradient(0deg, rgba(14, 12, 10, 0.86) 0%, rgba(14, 12, 10, 0.5) 32%, rgba(14, 12, 10, 0) 60%),
+    linear-gradient(180deg, rgba(14, 12, 10, 0.5) 0%, rgba(14, 12, 10, 0) 16%);
+}
+.scrim::after {
   opacity: var(--story);
   background: linear-gradient(0deg, rgba(12, 10, 9, 0.82) 0%, rgba(12, 10, 9, 0.5) 22%, rgba(12, 10, 9, 0) 42%);
 }
@@ -37,7 +44,7 @@ main, .foot { position: relative; z-index: 3; }
 .link-light:hover { color: #fff; opacity: 0.8; }
 
 /* фильм: обложка и раскладка */
-.reel { position: relative; height: 900vh; }
+.reel { position: relative; height: 560vh; }
 .reel-mark { position: absolute; left: 0; width: 1px; height: 1px; }
 .reel-sticky { position: sticky; top: 0; height: 100svh; padding: 0 var(--pad); }
 .hero-copy { position: absolute; left: var(--pad); right: var(--pad); bottom: clamp(2.4rem, 6vh, 4.5rem); will-change: opacity, transform; }

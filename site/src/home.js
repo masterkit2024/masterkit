@@ -35,8 +35,8 @@ document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('cli
   lenis ? lenis.scrollTo(el, { offset }) : scrollTo(0, el.getBoundingClientRect().top + scrollY + offset);
 }));
 
-// ---------- фильм: ночь → утро → матрас раскрывается → собирается ----------
-// Видео склеено из двух роликов по 8 с: 0–8 с ночь → утро, 8–16 с матрас поднимается и раскладывается.
+// ---------- фильм: матрас раскрывается на слои и собирается обратно ----------
+// Видео 8 с: утро, матрас поднимается с кровати и раскладывается на слои.
 // Прокрутка ведёт время видео; обратная сборка — то же видео назад.
 const HERO = { base: 'spr', model: 'elite', height: 30, w: 160, l: 200, color: 'indigo', piping: 'gold', pattern: 'ornament', fabric: 'jacquard-plus', handles: true };
 const film = $('#film');
@@ -45,10 +45,9 @@ const heroCopy = $('#hero-copy');
 const chapters = [...document.querySelectorAll('.chapter')];
 const dots = [...document.querySelectorAll('#story-progress li')];
 const leader = $('#leader'), line = $('#leader-line'), dot = $('#leader-dot');
-const clock = $('#story-clock');
 const scrim = $('#scrim');
 const FRAME = { w: 1280, h: 720, layerX: 0.18 };
-const T_MORNING = 8, T_OPEN = 15.9;
+const T_OPEN = 7.9;
 
 film.src = `media/reel-${innerWidth < 820 ? 960 : 1280}.mp4`;
 film.load();
@@ -69,16 +68,11 @@ function reelProgress() {
   return { p: clamp(-r.top / (r.height - innerHeight)), r };
 }
 function timeAt(p) {
-  if (p < 0.3) return T_MORNING * (p / 0.3);                                          // ночь → утро
-  if (p < 0.5) return T_MORNING + (T_OPEN - T_MORNING) * openCurve((p - 0.3) / 0.2); // раскладка
-  if (p < 0.8) return T_OPEN;                                                       // слои с подписями
-  if (p < 0.97) return T_OPEN - (T_OPEN - T_MORNING) * smooth(0.8, 0.97, p);        // сборка
-  return T_MORNING;
+  if (p < 0.3) return T_OPEN * openCurve(p / 0.3);          // матрас поднимается и раскладывается
+  if (p < 0.75) return T_OPEN;                                // слои с подписями
+  if (p < 0.95) return T_OPEN * (1 - smooth(0.75, 0.95, p));  // сборка
+  return 0;
 }
-const timeLabel = (t) => {
-  const m = Math.round((23 * 60 + 40 + t * (7 * 60 + 35)) % (24 * 60));
-  return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
-};
 // координаты точки кадра на экране (видео растянуто как object-fit: cover)
 function framePoint(fx, fy) {
   const s = Math.max(innerWidth / FRAME.w, innerHeight / FRAME.h);
@@ -95,17 +89,15 @@ function frame(now) {
     film.currentTime = Math.min(shown, (film.duration || 16) - 0.04);
   }
 
-  heroCopy.style.opacity = String(1 - smooth(0.015, 0.08, p));
-  heroCopy.style.transform = `translateY(${-smooth(0, 0.08, p) * 40}px)`;
-  heroCopy.style.visibility = p > 0.09 ? 'hidden' : 'visible';
-  clock.textContent = timeLabel(Math.min(1, shown / T_MORNING));
-  clock.style.opacity = String(smooth(0.01, 0.05, p) * (1 - smooth(0.3, 0.36, p)));
+  heroCopy.style.opacity = String(1 - smooth(0.01, 0.06, p));
+  heroCopy.style.transform = `translateY(${-smooth(0, 0.06, p) * 40}px)`;
+  heroCopy.style.visibility = p > 0.07 ? 'hidden' : 'visible';
 
-  scrim.style.setProperty('--hero', String(1 - smooth(0.02, 0.12, p)));
-  scrim.style.setProperty('--story', String(smooth(0.46, 0.52, p) * (1 - smooth(0.8, 0.84, p))));
+  scrim.style.setProperty('--hero', String(1 - smooth(0.01, 0.1, p)));
+  scrim.style.setProperty('--story', String(smooth(0.27, 0.31, p) * (1 - smooth(0.75, 0.79, p))));
 
   // главы: пока матрас разложен
-  const ch = p >= 0.5 && p < 0.8 ? Math.min(4, Math.floor((p - 0.5) / 0.06)) : -1;
+  const ch = p >= 0.3 && p < 0.75 ? Math.min(4, Math.floor((p - 0.3) / 0.09)) : -1;
   if (ch !== activeChapter) {
     activeChapter = ch;
     chapters.forEach((c, i) => c.classList.toggle('on', i === ch));
@@ -136,7 +128,7 @@ function frame(now) {
 }
 const top = $('#top');
 const mark = $('#inside');
-const placeMark = () => { mark.style.top = `${(reel.offsetHeight - innerHeight) * 0.505}px`; };
+const placeMark = () => { mark.style.top = `${(reel.offsetHeight - innerHeight) * 0.31}px`; };
 placeMark();
 addEventListener('resize', placeMark);
 requestAnimationFrame(frame);
