@@ -1,0 +1,6 @@
+media/
+out/
+node_modules
+__pycache__/
+ГОТОВО/*.mp4
+package-lock.json
