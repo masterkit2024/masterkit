@@ -153,8 +153,8 @@ put(impact(2.5), HIT['wide'], .7)
 put(whoosh(1.4, 200, 7000, 'rise'), HIT['link'] - 1.4, .35); put(zap(1.2, 6000, 150), HIT['link'], .35); put(braam(4.0, 65, 1.3), HIT['link'], .6)
 # ═════════ ACT 4 · ТИШИНА: roof — wind, far fires, sirens ═════════
 sirF = 620 + 230 * np.sin(2 * np.pi * .21 * tt); siren = lpf(np.sin(2 * np.pi * np.cumsum(sirF) / SR), 1200)
-bed(wind * 1.4, C['roof'], C['aRun'], .09, .2, .05); bed(city * 1.2, C['roof'], C['aRun'], .1, .2, .05); bed(siren, C['roof'], C['aRun'], .012, 1, .05)
-for k in range(3): put(explosion(3, 1.5), C['roof'] + 1.2 + k * 2.3, .12, rng.uniform(-.8, .8))   # distant
+bed(wind * 1.4, C['roof'], C['aRun'], .25, .2, .05); bed(city * 1.2, C['roof'], C['aRun'], .25, .2, .05); bed(siren, C['roof'], C['aRun'], .03, 1, .05)
+for k in range(3): put(explosion(3, 1.5), C['roof'] + 1.2 + k * 2.3, .3, rng.uniform(-.8, .8))   # distant
 put(whoosh(1.1, 100, 6000, 'rise'), C['aRun'] - 1.1, .45)                                         # suck-in to the action
 # ═════════ ACT 5 · ЭКШЕН ═════════
 put(impact(2.5), C['aRun'], 1.0)
@@ -193,9 +193,9 @@ put(braam(3.5, 37, .5), JUMP + .02, .6)
 put(whoosh(2.8, 2500, 200, 'fall'), JUMP + .1, .25)
 for k in range(3): put(heartbeat(), JUMP + .3 + k * .9, .55)
 # ═════════ ФИНАЛ ═════════
-bed(birds(DUR) * 1.0 + lpf(noise(DUR), 900) * .25, C['forest'] + .1, HIT['forestBoom'], .05, 1.2, .05)
+bed(birds(DUR) * 1.0 + lpf(noise(DUR), 900) * .25, C['forest'] + .1, HIT['forestBoom'], .16, 1.2, .05)
 crick = np.sin(2 * np.pi * 4300 * tt) * (np.sin(2 * np.pi * 28 * tt) > .6) * (np.sin(2 * np.pi * .7 * tt) > 0)
-bed(crick, C['forest'] + 1, HIT['forestBoom'], .006, 1.5, .05)
+bed(crick, C['forest'] + 1, HIT['forestBoom'], .015, 1.5, .05)
 put(explosion(6.0, 2.6), HIT['forestBoom'], 1.0); put(explosion(4.0, 1.6), HIT['forestBoom'] + .18, .7, .3)
 put(thump(2.0, 28, 1.5), HIT['forestBoom'], .8)
 for k in range(8): put(A(thump(.3, 60, 12) * .6, click(2000, .05) * .4), HIT['forestBoom'] + 1.0 + k * .19 + rng.uniform(0, .08), .2 * (1 - k / 10), rng.uniform(-.8, .8))   # debris falling
@@ -231,20 +231,20 @@ sfx *= hard
 vox = "highpass=f=80,equalizer=f=3000:t=q:w=1.2:g=2.5,acompressor=threshold=-20dB:ratio=3:attack=8:release=120:makeup=2"
 CH = {
     'narr': "highpass=f=60,equalizer=f=120:t=q:w=1:g=3,equalizer=f=3200:t=q:w=1.2:g=2,acompressor=threshold=-22dB:ratio=3.5:attack=6:release=150:makeup=3,aecho=0.8:0.35:60|120:0.18|0.1",
-    'argus': "asetrate=48000*0.86,aresample=48000,atempo=1.163,highpass=f=60,equalizer=f=180:t=q:w=1:g=3,aecho=0.8:0.6:45|90:0.35|0.2,acrusher=bits=10:mix=0.2,acompressor=threshold=-20dB:ratio=4:attack=5:release=120:makeup=2",
+    'argus': "aresample=48000,asetrate=48000*0.86,aresample=48000,atempo=1.163,highpass=f=60,equalizer=f=180:t=q:w=1:g=3,aecho=0.8:0.6:45|90:0.35|0.2,acrusher=bits=10:mix=0.2,acompressor=threshold=-20dB:ratio=4:attack=5:release=120:makeup=2",
     'grok': "highpass=f=70,equalizer=f=140:t=q:w=1:g=2,equalizer=f=2800:t=q:w=1.2:g=2,acompressor=threshold=-20dB:ratio=3.5:attack=6:release=120:makeup=2",
     'dan': vox, 'gpt': vox}
 sys.path.insert(0, D); from lines import LINES  # noqa
-GAIN = {'narr': 1.3, 'argus': 1.6, 'grok': 1.35, 'dan': 1.25, 'gpt': 1.25}
+GAIN = {'narr': 2.3, 'argus': 1.6, 'grok': 1.35, 'dan': 1.25, 'gpt': 1.25}
 vo = np.zeros(N); speech = np.zeros(N)
 for L in LINES:
     lid, spk, fn = L[0], L[1], L[2]
     src = os.path.join(M, 'voice', fn + '.wav'); dst = os.path.join(ST, 'vf_' + fn + '.wav')
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-af', CH[spk], '-ar', str(SR), '-ac', '1', dst], check=True)
-    y = load(dst)[0] * GAIN[spk]; i = T(VO[lid]); j = min(N, i + len(y)); vo[i:j] += y[:j - i]; speech[i:j] = 1
+    y = load(dst)[0] * GAIN[spk] * {'R2': 1.4, 'R5': 1.5}.get(lid, 1); i = T(VO[lid]); j = min(N, i + len(y)); vo[i:j] += y[:j - i]; speech[i:j] = {'R2': 1.6, 'R5': 1.9}.get(lid, 1)
     print(lid, spk, fn, VO[lid], round(len(y) / SR, 2))
-speech = np.convolve(speech, np.ones(T(.3)) / T(.3), 'same')
-mus *= (1 - .55 * speech); sfx *= (1 - .45 * speech)
+speech = signal.fftconvolve(speech, np.ones(T(.3)) / T(.3), 'same')
+mus *= np.clip(1 - .55 * speech, .1, 1); sfx *= np.clip(1 - .45 * speech, .1, 1)
 sf.write(os.path.join(ST, 'vo.wav'), vo.astype(np.float32), SR)
 sf.write(os.path.join(ST, 'music.wav'), mus.T.astype(np.float32), SR)
 sf.write(os.path.join(ST, 'sfx.wav'), (np.clip(sfx, -4, 4).T * .5).astype(np.float32), SR)
