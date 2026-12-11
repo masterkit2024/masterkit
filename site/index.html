@@ -12,7 +12,7 @@
   <link rel="icon" href="/logo.svg" type="image/svg+xml" />
 </head>
 <body class="home">
-  <canvas class="scene" id="scene" aria-hidden="true"></canvas>
+  <div class="film" aria-hidden="true"><video id="film" muted playsinline preload="auto" poster="media/hero-poster.jpg"></video></div>
   <div class="scrim" id="scrim" aria-hidden="true"></div>
   <svg class="leader" id="leader" aria-hidden="true"><line id="leader-line"/><rect id="leader-dot" width="7" height="7"/></svg>
 
@@ -29,52 +29,49 @@
   </header>
 
   <main>
-    <section class="hero" aria-labelledby="hero-h">
-      <div class="hero-copy">
-        <h1 id="hero-h"><span class="ln"><span>Матрас, сшитый</span></span><span class="ln"><span>под вашу ночь</span></span></h1>
-        <div class="hero-foot">
-          <p class="hero-lead">Пружины, кокос и стёганый жаккард из нашего цеха в Алматы. Соберите свой матрас в 3D и сразу увидите цену.</p>
-          <div class="hero-cta">
-            <a class="btn btn-light" href="configurator.html">Собрать в 3D</a>
-            <a class="link link-light" href="#inside">Что внутри</a>
+    <section class="reel" id="reel" aria-labelledby="hero-h">
+      <span class="reel-mark" id="inside" aria-hidden="true"></span>
+      <div class="reel-sticky">
+        <div class="hero-copy" id="hero-copy">
+          <h1 id="hero-h"><span class="ln"><span>Матрас, сшитый</span></span><span class="ln"><span>под вашу ночь</span></span></h1>
+          <div class="hero-foot">
+            <p class="hero-lead">Пружины, кокос и стёганый жаккард из нашего цеха в Алматы. Соберите свой матрас в 3D и сразу увидите цену.</p>
+            <div class="hero-cta">
+              <a class="btn btn-light" href="configurator.html">Собрать в 3D</a>
+              <a class="link link-light" href="#inside">Что внутри</a>
+            </div>
           </div>
         </div>
-      </div>
-      <p class="hero-cap" aria-hidden="true"><i>Элит 30, 160×200 · индиго, кант золото</i><span>Сцена в реальном времени</span></p>
-    </section>
 
-    <section class="story" id="inside" aria-label="Из чего состоит матрас">
-      <div class="story-sticky">
-        <div class="chapters" id="chapters">
-          <article class="chapter" data-layer="cover">
+        <div class="chapters" id="chapters" aria-label="Из чего состоит матрас">
+          <article class="chapter" data-y="0.252">
             <p class="ch-n">I</p>
             <h2>Стёганый жаккард</h2>
             <p>Плотная ткань, простёганная ромбами вместе с тонким слоем ППУ. Орнамент «қошқар мүйіз», бараний рог, вплетён прямо в полотно, тон в тон.</p>
           </article>
-          <article class="chapter" data-layer="foam">
+          <article class="chapter" data-y="0.318">
             <p class="ch-n">II</p>
             <h2>Мягкий слой</h2>
             <p>Пенополиуретан плотностью 20 кг/м³. Повторяет изгибы тела и снимает давление с плеч и бёдер. Чем толще слой, тем мягче первое касание.</p>
           </article>
-          <article class="chapter" data-layer="coir">
+          <article class="chapter" data-y="0.368">
             <p class="ch-n">III</p>
             <h2>Кокосовая койра</h2>
             <p>Волокно кокосового ореха, проклеенное латексом. Делает поверхность ровной и упругой и хорошо пропускает воздух. Кокос отвечает за жёсткость.</p>
           </article>
-          <article class="chapter" data-layer="felt">
+          <article class="chapter" data-y="0.405">
             <p class="ch-n">IV</p>
             <h2>Термовойлок</h2>
             <p>Плотная прослойка над пружинами. Не даёт пружинам продавливать мягкие слои и продлевает жизнь матраса.</p>
           </article>
-          <article class="chapter" data-layer="springs">
+          <article class="chapter" data-y="0.478">
             <p class="ch-n">V</p>
             <h2>Пружинный блок</h2>
             <p>Сотни стальных пружин в рамке из ППУ. Держат вес, возвращают форму и не дают матрасу проседать по краям.</p>
-            <a class="btn btn-light" href="configurator.html">Собрать из этих слоёв</a>
           </article>
         </div>
         <ol class="story-progress" id="story-progress" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li></ol>
-        <p class="story-clock" id="story-clock" aria-hidden="true"></p>
+        <p class="story-clock" id="story-clock" aria-hidden="true">23:40</p>
       </div>
     </section>
 

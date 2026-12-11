@@ -4,11 +4,7 @@ import '@fontsource-variable/onest';
 import './styles/base.css';
 import './styles/home.css';
 
-import * as THREE from 'three';
 import Lenis from 'lenis';
-import { Stage } from './three/stage.js';
-import { Mattress } from './three/mattress.js';
-import { Bedroom } from './three/room.js';
 import { BRAND, SIZES, REVIEWS, PHOTOS } from './config.js';
 import { BASES, SPRING_MODELS, PPU_MATRIX, TOPPERS, DEFAULT_CONFIG, resolve, encodeConfig, firmnessLabel } from './catalog.js';
 import { basePrice, minPrice, fmt } from './pricing.js';
@@ -35,150 +31,115 @@ document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('cli
   if (id.length < 2) { lenis ? lenis.scrollTo(0) : scrollTo(0, 0); return; }
   const el = document.querySelector(id);
   if (!el) return;
-  const offset = id === '#inside' ? innerHeight * 0.9 : 0;
+  const offset = 0;
   lenis ? lenis.scrollTo(el, { offset }) : scrollTo(0, el.getBoundingClientRect().top + scrollY + offset);
 }));
 
-// ---------- спальня: ночь → утро ----------
-const canvas = $('#scene');
-const stage = new Stage(canvas, { fov: 30, background: 0x101113 });
-stage.ground.visible = false;
+// ---------- фильм: ночь → утро → матрас раскрывается → собирается ----------
+// Видео склеено из двух роликов по 8 с: 0–8 с ночь → утро, 8–16 с матрас поднимается и раскладывается.
+// Прокрутка ведёт время видео; обратная сборка — то же видео назад.
 const HERO = { base: 'spr', model: 'elite', height: 30, w: 160, l: 200, color: 'indigo', piping: 'gold', pattern: 'ornament', fabric: 'jacquard-plus', handles: true };
-const hero = mattressState(HERO);
-const mattress = new Mattress({ quality: stage.low ? 'low' : 'high' });
-mattress.set(hero.state);
-const room = new Bedroom({ linens: true, low: stage.low });
-room.fit(1.6, 2.0);
-const H = hero.r.height / 100;
-room.placeLinens(H + 0.04, 1);
-stage.scene.add(room, mattress);
-stage.key.position.set(-(0.8 + 4.5), 3.4, 0.9);
-stage.key.target.position.set(0, 0.4, 0);
-stage.scene.add(stage.key.target);
-mattress.position.y = room.bedTop;
-
-// Элит 30 (снизу вверх): ППУ, кокос, войлок, пружины, войлок, кокос, ППУ
-const CHAPTER_LAYER = { cover: 'cover', foam: 6, coir: 5, felt: 4, springs: 3 };
+const film = $('#film');
+const reel = $('#reel');
+const heroCopy = $('#hero-copy');
 const chapters = [...document.querySelectorAll('.chapter')];
 const dots = [...document.querySelectorAll('#story-progress li')];
-const story = $('.story');
 const leader = $('#leader'), line = $('#leader-line'), dot = $('#leader-dot');
 const clock = $('#story-clock');
 const scrim = $('#scrim');
+const FRAME = { w: 1280, h: 720, layerX: 0.18 };
+const T_MORNING = 8, T_OPEN = 15.9;
 
-const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
-addEventListener('pointermove', (e) => { pointer.tx = e.clientX / innerWidth - 0.5; pointer.ty = e.clientY / innerHeight - 0.5; });
+film.src = `media/reel-${innerWidth < 820 ? 960 : 1280}.mp4`;
+film.load();
 
-// позы камеры: [позиция, точка взгляда]
-const POSE = {
-  hero: [new THREE.Vector3(), new THREE.Vector3()],
-  story: [new THREE.Vector3(), new THREE.Vector3()],
-};
-function layout() {
-  stage.camera.fov = mobile() ? 44 : 30;
-  stage.camera.updateProjectionMatrix();
-  if (mobile()) {
-    POSE.hero[0].set(3.3, 2.3, 5.6); POSE.hero[1].set(-0.15, -0.2, -0.25);
-    POSE.story[0].set(4.6, 3.7, 7.0); POSE.story[1].set(0.0, 0.5, 0);
-  } else {
-    POSE.hero[0].set(2.75, 1.3, 3.7); POSE.hero[1].set(-0.75, 0.55, -0.45);
-    POSE.story[0].set(3.6, 2.1, 3.4); POSE.story[1].set(-0.75, 1.12, 0.1);
+// кусочно-линейная функция по узлам [вход, выход]
+const piecewise = (knots) => (x) => {
+  for (let i = 1; i < knots.length; i++) {
+    const [x0, y0] = knots[i - 1], [x1, y1] = knots[i];
+    if (x <= x1) return y0 + (y1 - y0) * clamp((x - x0) / (x1 - x0));
   }
-}
-layout();
-addEventListener('resize', layout);
+  return knots.at(-1)[1];
+};
+// момент, где чехол «сминается» (≈ 4,8–6,2 с второго ролика), проходим быстрее
+const openCurve = piecewise([[0, 0], [0.55, 0.6], [0.62, 0.78], [1, 1]]);
 
-const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
-let activeChapter = -2;
-let lastTime = -1;
-function storyProgress() {
-  const rect = story.getBoundingClientRect();
-  return { p: clamp(-rect.top / (rect.height - innerHeight)), rect };
+function reelProgress() {
+  const r = reel.getBoundingClientRect();
+  return { p: clamp(-r.top / (r.height - innerHeight)), r };
+}
+function timeAt(p) {
+  if (p < 0.3) return T_MORNING * (p / 0.3);                                          // ночь → утро
+  if (p < 0.5) return T_MORNING + (T_OPEN - T_MORNING) * openCurve((p - 0.3) / 0.2); // раскладка
+  if (p < 0.8) return T_OPEN;                                                       // слои с подписями
+  if (p < 0.97) return T_OPEN - (T_OPEN - T_MORNING) * smooth(0.8, 0.97, p);        // сборка
+  return T_MORNING;
 }
 const timeLabel = (t) => {
   const m = Math.round((23 * 60 + 40 + t * (7 * 60 + 35)) % (24 * 60));
   return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 };
+// координаты точки кадра на экране (видео растянуто как object-fit: cover)
+function framePoint(fx, fy) {
+  const s = Math.max(innerWidth / FRAME.w, innerHeight / FRAME.h);
+  return { x: (innerWidth - FRAME.w * s) / 2 + fx * FRAME.w * s, y: (innerHeight - FRAME.h * s) / 2 + fy * FRAME.h * s };
+}
 
-stage.onTick((dt, t) => {
-  const { p, rect } = storyProgress();
-  const enter = smooth(innerHeight, 0, rect.top);
+let shown = 0, target = 0, activeChapter = -2, last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  const { p, r } = reelProgress();
+  target = timeAt(p);
+  shown += (target - shown) * (reduced ? 1 : Math.min(1, dt * 9));
+  if (film.readyState >= 1 && !film.seeking && Math.abs(film.currentTime - shown) > 0.015) {
+    film.currentTime = Math.min(shown, (film.duration || 16) - 0.04);
+  }
 
-  // свет: ночь с лампой → утро из окна
-  const tod = 0.03 + 0.97 * smooth(0.05, 0.9, p);
-  if (Math.abs(tod - lastTime) > 0.001) { room.setTime(tod, stage); lastTime = tod; }
-  clock.textContent = timeLabel(tod);
+  heroCopy.style.opacity = String(1 - smooth(0.015, 0.08, p));
+  heroCopy.style.transform = `translateY(${-smooth(0, 0.08, p) * 40}px)`;
+  heroCopy.style.visibility = p > 0.09 ? 'hidden' : 'visible';
+  clock.textContent = timeLabel(Math.min(1, shown / T_MORNING));
+  clock.style.opacity = String(smooth(0.01, 0.05, p) * (1 - smooth(0.3, 0.36, p)));
 
-  // бельё уходит, матрас поднимается с кровати и раскрывается
-  room.placeLinens(H + 0.04, 1 - smooth(0.0, 0.08, p));
-  const lift = smooth(0.04, 0.2, p);
-  const ex = smooth(0.14, 0.3, p) * (1 - smooth(0.93, 1, p));
-  const wantCut = ex > 0.04;
-  if (wantCut !== !!mattress.state.cut) mattress.set({ ...mattress.state, cut: wantCut });
-  mattress.setExplode(ex);
-  const float = reduced ? 0 : Math.sin(t * 0.9) * 0.012 * lift;
-  mattress.position.y = room.bedTop + lift * 0.42 + float;
-  mattress.rotation.y = -0.22 * lift;
+  scrim.style.setProperty('--hero', String(1 - smooth(0.02, 0.12, p)));
+  scrim.style.setProperty('--story', String(smooth(0.46, 0.52, p) * (1 - smooth(0.8, 0.84, p))));
 
-  // камера
-  pointer.x += (pointer.tx - pointer.x) * 0.04;
-  pointer.y += (pointer.ty - pointer.y) * 0.04;
-  const k = smooth(0, 0.22, p + enter * 0.04);
-  camPos.lerpVectors(POSE.hero[0], POSE.story[0], k);
-  camLook.lerpVectors(POSE.hero[1], POSE.story[1], k);
-  const drift = reduced ? 0 : Math.sin(t * 0.12) * 0.05 * (1 - k);
-  camPos.x += pointer.x * 0.22 * (1 - k * 0.7) + drift;
-  camPos.y -= pointer.y * 0.12 * (1 - k * 0.7);
-  stage.camera.position.copy(camPos);
-  stage.camera.lookAt(camLook);
-
-  // затемнение под текстом
-  scrim.style.setProperty('--hero', String(1 - k));
-  scrim.style.setProperty('--story', String(smooth(0.08, 0.2, p) * (1 - smooth(0.96, 1, p))));
-
-  // главы
-  const ch = p < 0.24 ? -1 : Math.min(4, Math.floor((p - 0.24) / 0.142));
+  // главы: пока матрас разложен
+  const ch = p >= 0.5 && p < 0.8 ? Math.min(4, Math.floor((p - 0.5) / 0.06)) : -1;
   if (ch !== activeChapter) {
     activeChapter = ch;
     chapters.forEach((c, i) => c.classList.toggle('on', i === ch));
     dots.forEach((d, i) => d.classList.toggle('on', i <= ch));
-    const key = ch >= 0 ? chapters[ch].dataset.layer : null;
-    mattress.setHighlight(key ? CHAPTER_LAYER[key] : -1);
   }
-  mattress.tick(dt);
+  $('#story-progress').style.opacity = ch >= 0 ? 1 : 0;
 
-  // выноска от текста к слою
-  const showLeader = ch >= 0 && ex > 0.7 && !mobile();
+  // выноска: горизонтальная линия от текста к левому краю слоя
+  const showLeader = ch >= 0 && !mobile() && Math.abs(shown - T_OPEN) < 0.25;
   leader.style.opacity = showLeader ? 1 : 0;
   if (showLeader) {
-    const key = CHAPTER_LAYER[chapters[ch].dataset.layer];
-    const anchors = mattress.anchors();
-    const a = key === 'cover' ? anchors.at(-1) : anchors[key];
-    const local = mattress.body.worldToLocal(a.pos.clone());
-    const edge = mattress.body.localToWorld(new THREE.Vector3(-mattress.dims().W / 2, local.y, local.z));
-    const s = stage.project(edge);
+    const tgt = framePoint(FRAME.layerX, +chapters[ch].dataset.y);
     const card = chapters[ch].getBoundingClientRect();
-    const x1 = card.right + 24, y1 = card.top + 18;
+    const x1 = card.left + 4, y1 = card.top - 16;
     line.setAttribute('x1', x1); line.setAttribute('y1', y1);
-    line.setAttribute('x2', s.x); line.setAttribute('y2', s.y);
-    dot.setAttribute('x', s.x - 3.5); dot.setAttribute('y', s.y - 3.5);
-    dot.setAttribute('transform', `rotate(45 ${s.x} ${s.y})`);
+    line.setAttribute('x2', tgt.x - 10); line.setAttribute('y2', tgt.y);
+    dot.setAttribute('x', tgt.x - 13.5); dot.setAttribute('y', tgt.y - 3.5);
+    dot.setAttribute('transform', `rotate(45 ${tgt.x - 10} ${tgt.y})`);
   }
-});
 
-// после истории сцена гаснет и перестаёт рендериться
-const top = $('#top');
-function gate() {
-  const r = story.getBoundingClientRect();
+  // после фильма — светлые страницы
   const leave = smooth(innerHeight * 0.9, innerHeight * 0.1, r.bottom);
-  canvas.style.opacity = String(1 - leave);
+  film.parentElement.style.opacity = String(1 - leave);
   scrim.style.opacity = String(1 - leave);
-  stage.paused = leave >= 1;
   document.body.classList.toggle('on-paper', r.bottom < innerHeight * 0.12);
   top.classList.toggle('scrolled', scrollY > 40);
+  requestAnimationFrame(frame);
 }
-addEventListener('scroll', gate, { passive: true });
-gate();
+const top = $('#top');
+const mark = $('#inside');
+const placeMark = () => { mark.style.top = `${(reel.offsetHeight - innerHeight) * 0.505}px`; };
+placeMark();
+addEventListener('resize', placeMark);
+requestAnimationFrame(frame);
 
 // ---------- коллекция: снимки из той же 3D-модели ----------
 const COLLECTION = [
@@ -357,5 +318,5 @@ $('#foot-contacts').innerHTML = `<a href="tel:${BRAND.phone.replace(/\s/g, '')}"
 const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
 document.querySelectorAll('.sec-head, .piece, .guide-grid article, .steps-line li, .faq-list details, .final-wrap').forEach((el) => io.observe(el));
 
-window.__home = { stage, mattress, room };
+window.__home = { film, timeAt };
 requestAnimationFrame(() => document.body.classList.add('ready'));
