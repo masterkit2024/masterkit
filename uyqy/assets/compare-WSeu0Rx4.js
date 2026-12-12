@@ -1,0 +1,10 @@
+import{a as e,i as t,m as n,n as r,o as i,r as a}from"./catalog-4-hPPAAD.js";import{n as o,t as s}from"./pricing-amIMFWFE.js";import{i as c,n as l,r as u}from"./ui-EwOSSPa7.js";function d(){let a=[];for(let t of e)for(let e of Object.keys(t.heights))a.push({id:`spr-${t.id}-${e}`,patch:{base:`spr`,model:t.id,height:+e}});for(let[e,n]of Object.entries(t))for(let t of Object.keys(n))a.push({id:`ppu-${e}-${t}`,patch:{base:`ppu`,height:+e,coir:+t}});for(let e of i)a.push({id:`top-${e.id}`,patch:{base:`top`,topper:e.id}});return a.map(e=>{let t=n({...r,...e.patch});return{...e,r:t,label:`${t.title}, ${t.height} см`}})}function f(e){return e.base===`spr`?`spr-${e.model}-${e.height}`:e.base===`ppu`?`ppu-${e.height}-${e.coir}`:`top-${e.topper}`}var p=e=>[...e.layers].reverse().map(e=>`${a[e.type].short} ${e.cm}`).join(` · `)||`только стёганый чехол`;function m(e,t,{onPickLabel:n=`Выбрать`}={}){let r=d(),i=e.map(e=>r.find(t=>t.id===e)).filter(Boolean),a=e=>r.map(t=>`<option value="${t.id}" ${t.id===e?`selected`:``}>${l(t.label)}</option>`).join(``),f=e=>i.map((t,n)=>`<td>${e(t,n)}</td>`).join(``);return`<div class="cmp-wrap"><table class="cmp">
+    <thead><tr><th scope="col"><span class="sr-only">Параметр</span></th>${i.map((e,t)=>`<th scope="col"><label class="sr-only" for="cmp-${t}">Модель ${t+1}</label><select id="cmp-${t}" data-cmp="${t}">${a(e.id)}</select></th>`).join(``)}</tr></thead>
+    <tbody>
+      <tr><th scope="row">Разрез</th>${f(e=>c(e.r.layers,{w:220,h:e.r.height<10?18:Math.max(30,e.r.height*2.4),label:e.label}))}</tr>
+      <tr><th scope="row">Высота</th>${f(e=>`${e.r.height} см`)}</tr>
+      <tr><th scope="row">Жёсткость</th>${f(e=>e.r.firm[0]===e.r.firm[1]?u(e.r.firm[0],`Обе стороны`):u(e.r.firm[0],`Сторона А`)+u(e.r.firm[1],`Сторона Б`))}</tr>
+      <tr><th scope="row">Состав сверху вниз</th>${f(e=>l(p(e.r)))}</tr>
+      <tr><th scope="row">Цена ${t}×200</th>${f(e=>`<span class="cmp-price">${o(s(e.r,t,200).price)}</span>`)}</tr>
+      <tr><th scope="row"></th>${f(e=>`<button type="button" class="btn btn-line btn-sm" data-pick="${e.id}">${n}</button>`)}</tr>
+    </tbody></table></div>`}export{m as n,f as r,d as t};

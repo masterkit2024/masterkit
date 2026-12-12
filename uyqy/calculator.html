@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Калькулятор цены матраса — любой размер и высота | UYQY</title>
+  <meta name="description" content="Цена матраса для любой ширины, длины и высоты до 35 см. Считается по расходу материалов, как на производстве." />
+  <meta name="theme-color" content="#101113" />
+  <meta property="og:title" content="Калькулятор цены матраса — любой размер и высота | UYQY" />
+  <meta property="og:description" content="Цена матраса для любой ширины, длины и высоты до 35 см. Считается по расходу материалов, как на производстве." />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ru_RU" />
+  <link rel="icon" href="logo.svg" type="image/svg+xml" />
+  <script type="module" crossorigin src="./assets/calculator-C4un_4cX.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/catalog-4-hPPAAD.js">
+  <link rel="modulepreload" crossorigin href="./assets/layout-BfGbac1f.js">
+  <link rel="modulepreload" crossorigin href="./assets/config-D1VPqPbk.js">
+  <link rel="modulepreload" crossorigin href="./assets/pricing-amIMFWFE.js">
+  <link rel="modulepreload" crossorigin href="./assets/ui-EwOSSPa7.js">
+  <link rel="stylesheet" crossorigin href="./assets/catalog-BVjK81gx.css">
+  <link rel="stylesheet" crossorigin href="./assets/layout-VPA2ldl1.css">
+</head>
+<body class="inner" data-page="calculator">
+  <a class="skip" href="#main">К содержанию</a>
+  <header class="top" id="top">
+    <a class="wordmark" href="index.html" aria-label="UYQY — на главную">UYQY</a>
+    <nav class="top-nav" aria-label="Основное меню"><a href="catalog.html">Каталог</a><a href="configurator.html">Конструктор</a><a href="podbor.html">Подбор</a><div class="dd"><button type="button" class="dd-btn" aria-expanded="false" aria-haspopup="true" data-current>О матрасах</button><div class="dd-menu"><a href="inside.html">Что внутри и производство</a><a href="guide.html">Как выбрать</a><a href="compare.html">Сравнение моделей</a><a href="calculator.html" aria-current="page">Калькулятор цены</a><a href="warranty.html">Гарантия и уход</a><a href="faq.html">Вопросы и ответы</a><a href="reviews.html">Отзывы</a><a href="about.html">О нас</a></div></div><a href="delivery.html">Доставка и оплата</a><a href="opt.html">Оптом</a><a href="contacts.html">Контакты</a></nav>
+    <div class="top-end">
+      <a class="top-cta" href="configurator.html">Собрать матрас</a>
+      <button type="button" class="burger" id="burger" aria-label="Меню" aria-expanded="false" aria-controls="menu"><span></span></button>
+    </div>
+  </header>
+  <div class="menu" id="menu" hidden>
+    <nav class="menu-in" aria-label="Меню"><a href="catalog.html">Каталог</a><a href="configurator.html">Конструктор</a><a href="podbor.html">Подбор</a><p class="menu-cap">О матрасах</p><a href="inside.html">Что внутри и производство</a><a href="guide.html">Как выбрать</a><a href="compare.html">Сравнение моделей</a><a href="calculator.html" aria-current="page">Калькулятор цены</a><a href="warranty.html">Гарантия и уход</a><a href="faq.html">Вопросы и ответы</a><a href="reviews.html">Отзывы</a><a href="about.html">О нас</a><a href="delivery.html">Доставка и оплата</a><a href="opt.html">Оптом</a><a href="contacts.html">Контакты</a>
+      <a class="btn btn-light menu-cta" href="configurator.html">Собрать матрас в 3D</a>
+    </nav>
+  </div>
+  <main id="main">
+<section class="page-head">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Вы здесь"><a href="index.html">Главная</a><span aria-hidden="true">/</span><span aria-current="page">Калькулятор цены</span></nav>
+      <div class="page-head-row">
+        <h1>Калькулятор цены</h1>
+        <div class="page-lead"><p>Любой размер и любая высота до 35 см. Цена считается по расходу материалов, как на производстве.</p></div>
+      </div>
+    </div>
+  </section>
+    <section class="sec sec-tight calc-sec">
+      <div class="wrap calc-wrap">
+        <div>
+          <h2 class="h-sm">Как считаем</h2>
+          <ul class="ticks">
+            <li>Для каждой модели известен расход кокоса, ППУ, пружин, ткани и работы на ширины от 80 до 200 см.</li>
+            <li>Для вашей ширины расход пересчитывается пропорционально, для длины — по площади и периметру.</li>
+            <li>Высота меняет толщину ППУ. Пружинный матрас бывает от 18 см, беспружинный — от 8 см.</li>
+          </ul>
+          <p class="meta">Ткань, молнию, ручки и доставку добавите в <a href="configurator.html">конструкторе</a>.</p>
+        </div>
+        <form class="qcalc" id="qcalc" aria-label="Калькулятор цены">
+          <label>Основа<select name="base"></select></label>
+          <label>Модель<select name="variant"></select></label>
+          <label>Ширина, см<input name="w" type="number" inputmode="numeric" min="60" max="200" value="160" /></label>
+          <label>Длина, см<input name="l" type="number" inputmode="numeric" min="160" max="220" value="200" /></label>
+          <label>Высота, см<input name="h" type="number" inputmode="numeric" min="8" max="35" value="20" /><small class="qcalc-hint" id="qcalc-hint"></small></label>
+          <label>Количество<select name="qty"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+          <div class="qcalc-out">
+            <span class="qcalc-price" id="qcalc-price" aria-live="polite">—</span>
+            <span class="qcalc-sub" id="qcalc-sub"></span>
+            <a class="btn btn-dark" id="qcalc-go" href="configurator.html">Настроить в 3D</a>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+  <footer class="foot">
+    <div class="wrap">
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="wordmark" href="index.html">UYQY</a>
+          <p class="foot-meaning">UYQY — ұйқы — «сон» по-казахски. Матрасы, собранные под вас.</p>
+          <a class="btn btn-line btn-sm" data-wa href="https://wa.me/77000000000" target="_blank" rel="noopener">Написать в WhatsApp</a>
+        </div>
+        <nav class="foot-col" aria-label="Покупателям"><p class="foot-cap">Покупателям</p><a href="catalog.html">Каталог</a><a href="configurator.html">3D-конструктор</a><a href="podbor.html">Подбор матраса</a><a href="calculator.html">Калькулятор цены</a><a href="compare.html">Сравнение моделей</a></nav><nav class="foot-col" aria-label="О матрасах"><p class="foot-cap">О матрасах</p><a href="inside.html">Что внутри</a><a href="guide.html">Как выбрать</a><a href="warranty.html">Гарантия и уход</a><a href="faq.html">Вопросы и ответы</a><a href="reviews.html">Отзывы</a></nav><nav class="foot-col" aria-label="Компания"><p class="foot-cap">Компания</p><a href="about.html">О нас</a><a href="delivery.html">Доставка и оплата</a><a href="opt.html">Оптом и для бизнеса</a><a href="contacts.html">Контакты</a></nav>
+        <address class="foot-col">
+          <p class="foot-cap">Контакты</p>
+          <a href="tel:+77000000000">+7 700 000 00 00</a>
+          <span>г. Алматы, адрес шоурума уточняется</span>
+          <span>Ежедневно 10:00–20:00</span>
+          <a href="https://instagram.com/uyqy.kz" target="_blank" rel="noopener">Instagram @uyqy.kz</a>
+        </address>
+      </div>
+      <p class="foot-legal">© 2026 UYQY. Матрасы собственного производства, Алматы.</p>
+    </div>
+  </footer>
+</body>
+</html>
