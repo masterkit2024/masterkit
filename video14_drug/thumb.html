@@ -1,0 +1,36 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face { font-family: 'Montserrat'; font-weight: 900; src: url(assets/fonts/montserrat-cyrillic-900-normal.woff2); unicode-range: U+0400-045F; }
+@font-face { font-family: 'Montserrat'; font-weight: 900; src: url(assets/fonts/montserrat-latin-900-normal.woff2); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: 'Montserrat'; font-weight: 800; src: url(assets/fonts/montserrat-cyrillic-800-normal.woff2); unicode-range: U+0400-045F; }
+@font-face { font-family: 'Montserrat'; font-weight: 800; src: url(assets/fonts/montserrat-latin-800-normal.woff2); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: 'Unbounded'; font-weight: 900; src: url(assets/fonts/unbounded-cyrillic-900-normal.woff2); unicode-range: U+0400-045F; }
+@font-face { font-family: 'Unbounded'; font-weight: 900; src: url(assets/fonts/unbounded-latin-900-normal.woff2); unicode-range: U+0000-00FF, U+2000-206F; }
+body { margin: 0; background: #000; }</style></head><body><canvas id="c" width="1080" height="1440"></canvas><script>
+// 3:4 cover for part 7: «Друг» — the friend in the yellow helmet, the red eye, every gun on him
+const W = 1080, H = 1440, c = document.getElementById('c').getContext('2d');
+const L = s => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = s; });
+const Q = new URLSearchParams(location.search);
+function glow(x, y, r, col, a) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = a; const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r); c.restore(); }
+function text(s, x, y, size, fill, o = {}) {
+  c.save(); c.font = `900 ${size}px ${o.font || 'Unbounded'}`; c.textAlign = o.align || 'center'; c.textBaseline = 'middle';
+  const tw = c.measureText(s).width; if (o.max && tw > o.max) { c.translate(x, y); c.scale(o.max / tw, o.max / tw); c.translate(-x, -y); }
+  c.lineJoin = 'round'; c.strokeStyle = 'rgba(0,0,0,.92)'; c.lineWidth = size * .2; c.shadowColor = 'rgba(0,0,0,.8)'; c.shadowBlur = 30; c.strokeText(s, x, y);
+  c.shadowColor = o.glow || 'rgba(0,0,0,0)'; c.shadowBlur = o.glow ? 44 : 0; c.fillStyle = fill; c.fillText(s, x, y); c.restore();
+}
+window.DONE = (async () => {
+  await Promise.all([['Montserrat', 900], ['Unbounded', 900]].map(([f, w]) => document.fonts.load(`${w} 60px ${f}`, 'АБВабвABC?!%0:№')));
+  const bg = await L(Q.get('bg'));
+  // frame 1080×1920: crop a 1080×1440 window, a little zoomed on the helmet and the eye
+  c.filter = 'contrast(1.12) saturate(1.15) brightness(1.02)'; c.drawImage(bg, 0, +(Q.get('y0') || 330), 1080, 1440, 0, 0, W, H); c.filter = 'none';
+  glow(+(Q.get('ex') || 545), +(Q.get('ey') || 560), 260, 'rgba(255,30,20,1)', .45);
+  let gr = c.createLinearGradient(0, 0, 0, 470); gr.addColorStop(0, 'rgba(0,0,0,.88)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = gr; c.fillRect(0, 0, W, 470);
+  gr = c.createLinearGradient(0, H - 420, 0, H); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.9)'); c.fillStyle = gr; c.fillRect(0, H - 420, W, 420);
+  text('ОН БЫЛ С НАМИ', W / 2, 130, 104, '#ffffff', { glow: 'rgba(255,90,60,1)', max: 960 });
+  text('В КАЖДОЙ СЕРИИ', W / 2, 270, 104, '#ff3a2a', { glow: 'rgba(255,30,20,1)', max: 980 });
+  // arrow + ring on the eye
+  c.save(); c.strokeStyle = '#ff2a1e'; c.lineWidth = 10; c.shadowColor = '#ff2a1e'; c.shadowBlur = 30; c.beginPath(); c.arc(+(Q.get('ex') || 545), +(Q.get('ey') || 560), +(Q.get('er') || 120), 0, Math.PI * 2); c.stroke(); c.restore();
+  text('ДРУГ?', W / 2, H - 200, 150, '#ffd02a', { glow: 'rgba(255,180,20,1)', max: 900 });
+  c.save(); c.fillStyle = '#e3262b'; c.beginPath(); c.roundRect(W - 270, H - 96, 230, 62, 31); c.fill(); c.restore(); text('ЧАСТЬ 7', W - 155, H - 64, 32, '#ffffff', { font: 'Montserrat' });
+  return true;
+})();
+</script></body></html>
