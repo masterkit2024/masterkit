@@ -1,1 +1,0 @@
-import{a as e}from"./layout-BfGbac1f.js";e();

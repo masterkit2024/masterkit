@@ -1,1 +1,0 @@
-import"./catalog-4-hPPAAD.js";import{a as e,t}from"./layout-BfGbac1f.js";import{u as n}from"./config-D1VPqPbk.js";import{n as r}from"./ui-EwOSSPa7.js";e(),n.length?t(`#rev`).innerHTML=n.map(e=>`<blockquote><p>${r(e.text)}</p><footer>${r(e.name)}${e.model?` · ${r(e.model)}`:``}${e.date?` · ${r(e.date)}`:``}</footer></blockquote>`).join(``):t(`#rev-empty`).hidden=!1;
