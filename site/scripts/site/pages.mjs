@@ -40,6 +40,55 @@ export function insideSection(p, { id = 'inside', eyebrow = 'Что внутри
     </section>`;
 }
 
+// Главная: матрас раскладывается на слои при прокрутке (3D)
+const XP = [
+  ['cover', 'Стёганый жаккард', 'Плотная ткань, простёганная вместе с тонким слоем ППУ. Рисунок вплетён в полотно, тон в тон.'],
+  ['foam', 'Мягкий ППУ', 'Повторяет изгибы тела и снимает давление с плеч и бёдер. Чем толще слой, тем мягче первое касание.'],
+  ['coir', 'Кокосовая койра', 'Волокно кокосового ореха на латексе. Делает поверхность ровной, упругой и хорошо пропускает воздух.'],
+  ['felt', 'Термовойлок', 'Плотная прослойка над пружинами: не даёт им продавливать мягкие слои.'],
+  ['springs', 'Пружинный блок', 'Сотни стальных пружин в рамке из ППУ. Держат вес и не дают краям проседать.'],
+];
+export function explodeSection(p) {
+  return `<section class="xp" id="inside" aria-labelledby="xp-h">
+      <div class="xp-pin">
+        <div class="xp-stage" aria-hidden="true"><img class="xp-fallback" src="${p}media/layers.jpg" alt="" width="1920" height="1080" loading="lazy" /><canvas class="xp-canvas"></canvas></div>
+        <svg class="xp-line" aria-hidden="true"><line x1="0" y1="0" x2="0" y2="0" /><circle r="5" cx="0" cy="0" /></svg>
+        <div class="wrap xp-ui">
+          <div class="xp-intro">
+            <p class="eyebrow">Что внутри</p>
+            <h2 id="xp-h">Девять слоёв, которые вы&nbsp;не&nbsp;видите</h2>
+            <p class="xp-lead">Листайте вниз, и матрас разберётся на слои.</p>
+          </div>
+          <ol class="xp-caps">
+            ${XP.map(([t, n, d], i) => `<li data-type="${t}"><span class="xp-n">0${i + 1} / 0${XP.length}</span><h3>${n}</h3><p>${d}</p></li>`).join('\n            ')}
+          </ol>
+          <div class="xp-foot"><span class="xp-bar"><i></i></span><a class="link link-light" href="${p}inside.html">Материалы и производство</a></div>
+        </div>
+      </div>
+    </section>`;
+}
+
+// Главная: ткань крупным планом, свет идёт за курсором
+export function fabricSection(p) {
+  return `<section class="sec fab" id="fabric" aria-labelledby="fab-h">
+        <div class="wrap fab-wrap">
+          <div class="fab-text">
+            <p class="eyebrow eyebrow-ink">Ткань вблизи</p>
+            <h2 id="fab-h">Проведите рукой по&nbsp;жаккарду</h2>
+            <p class="sec-lead">Стёжка, рельеф рисунка и витой кант. Наведите курсор или проведите пальцем: свет скользит по ткани, как днём у окна.</p>
+            <div class="fab-opts">
+              <p class="fab-label">Рисунок <b data-out="pattern">Қошқар мүйіз</b></p>
+              <div class="chips" data-group="pattern"></div>
+              <p class="fab-label">Цвет ткани <b data-out="color">Жемчуг</b></p>
+              <div class="swatches" data-group="color"></div>
+            </div>
+            <a class="btn btn-dark" href="${p}configurator.html">Собрать свой в 3D</a>
+          </div>
+          <div class="fab-view"><canvas class="fab-canvas" aria-label="Крупный план стёганой ткани матраса"></canvas><span class="fab-hint">Наведите курсор</span></div>
+        </div>
+      </section>`;
+}
+
 const STEPS = [
   ['Собираете в 3D', 'Или присылаете размеры, и менеджер подберёт модель.'],
   ['Подтверждаем', 'Проверяем размер и состав, фиксируем цену и срок.'],
@@ -68,7 +117,7 @@ const finalSection = (p, title = 'Хорошая ночь начинается �
       </section>`;
 
 const modelCard = (p, m, { lazy = true } = {}) => `<article class="mcard" data-slug="${m.slug}" data-base="${m.base}">
-            <a class="mcard-img" href="${p}models/${m.slug}.html" tabindex="-1" aria-hidden="true"><img src="${p}media/models/${m.slug}.jpg" alt="" width="960" height="680"${lazy ? ' loading="lazy"' : ''} /></a>
+            <a class="mcard-img" href="${p}models/${m.slug}.html" tabindex="-1" aria-hidden="true"><img src="${p}media/models/${m.slug}.jpg" alt="" width="960" height="680" style="view-transition-name:m-${m.slug}"${lazy ? ' loading="lazy"' : ''} /></a>
             <div class="mcard-meta"><h3><a href="${p}models/${m.slug}.html">${m.name}</a></h3><span class="mcard-h">${m.heights.length > 1 ? `${m.heights[0]}–${m.heights.at(-1)}` : m.heights[0]} см</span></div>
             <p class="mcard-kind">${m.kind}<span data-firm></span></p>
             <p>${esc(m.short)}</p>
@@ -108,7 +157,7 @@ export function pages() {
       </ul>
     </section>
 
-    ${insideSection(p)}
+    ${explodeSection(p)}
 
     <div class="paper">
       <section class="sec collection" aria-labelledby="collection-h">
@@ -122,6 +171,8 @@ export function pages() {
           </div>
         </div>
       </section>
+
+      ${fabricSection(p)}
 
       <section class="sec ways" aria-labelledby="ways-h">
         <div class="wrap">
@@ -190,7 +241,7 @@ export function pages() {
       <div class="wrap">
         <nav class="crumbs" aria-label="Вы здесь"><a href="${p}index.html">Главная</a><span aria-hidden="true">/</span><a href="${p}catalog.html">Каталог</a><span aria-hidden="true">/</span><span aria-current="page">${m.name}</span></nav>
         <div class="model-grid">
-          <figure class="model-img"><img src="${p}media/models/${m.slug}.jpg" alt="${m.name}, снимок 3D-модели" width="960" height="680" fetchpriority="high" /></figure>
+          <figure class="model-img"><img src="${p}media/models/${m.slug}.jpg" alt="${m.name}, снимок 3D-модели" width="960" height="680" fetchpriority="high" style="view-transition-name:m-${m.slug}" /></figure>
           <div class="model-buy" id="buy">
             <p class="eyebrow eyebrow-ink">${m.kind}</p>
             <h1>${m.name}</h1>
