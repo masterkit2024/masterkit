@@ -1,0 +1,5 @@
+media/
+out/
+ГОТОВО/*.mp4
+__pycache__/
+node_modules/
