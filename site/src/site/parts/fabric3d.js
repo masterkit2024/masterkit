@@ -26,7 +26,7 @@ export function mountFabric(root) {
   const cfg = { pattern: 'ornament', color: 'pearl' };
   const m = new Mattress({ quality: 'high' });
   const apply = () => {
-    m.set(mattressState({ base: 'spr', model: 'elite', height: 30, piping: 'gold', ...cfg }).state);
+    m.set(mattressState({ base: 'spr', model: 'elit', height: 30, a: null, b: null, piping: 'gold', ...cfg }).state);
   };
   apply();
   m.rotation.y = -0.35;

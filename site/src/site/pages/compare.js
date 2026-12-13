@@ -5,7 +5,7 @@ import { compareTable, allVariants } from '../../compare.js';
 initLayout();
 const w = $('#cmp-w');
 w.innerHTML = SIZES.widths.map((x) => `<option value="${x}" ${x === 160 ? 'selected' : ''}>${x} см</option>`).join('');
-const ids = ['spr-elite-30', 'spr-therapy-20', 'ppu-20-2'];
+const ids = ['elit', 'terapia', 'ppuk2'];
 const render = () => { $('#cmp').innerHTML = compareTable(ids, +w.value, { onPickLabel: 'Открыть в 3D' }); };
 w.addEventListener('change', render);
 $('#cmp').addEventListener('change', (e) => { const s = e.target.closest('[data-cmp]'); if (s) { ids[+s.dataset.cmp] = s.value; render(); } });

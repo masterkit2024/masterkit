@@ -1,13 +1,13 @@
 // Подбор матраса за 4 вопроса
 import { $, cfgLink } from '../layout.js';
-import { SPRING_MODELS, PPU_MATRIX, DEFAULT_CONFIG, resolve } from '../../catalog.js';
-import { basePrice, minPrice, fmt } from '../../pricing.js';
+import { PRESETS, DEFAULT_CONFIG, resolve } from '../../catalog.js';
+import { basePrice, fmt } from '../../pricing.js';
 import { esc, stackSVG, firmMeter } from '../../ui.js';
 import { MODELS } from '../../models.js';
 import { P } from '../layout.js';
 
 // страница модели для рекомендации
-const slugFor = (c) => MODELS.find((m) => m.base === c.base && (c.base === 'spr' ? m.patch.model === c.model : c.base === 'ppu' ? m.patch.coir === c.coir : m.patch.topper === c.topper))?.slug;
+const slugFor = (c) => MODELS.find((m) => m.preset === c.model)?.slug;
 
 const Q = [
   { id: 'pose', q: 'Как вы чаще спите?', a: [['side', 'На боку'], ['back', 'На спине'], ['belly', 'На животе'], ['mixed', 'По-разному']] },
@@ -17,17 +17,18 @@ const Q = [
 ];
 
 function candidates() {
-  const list = [];
-  for (const m of SPRING_MODELS) for (const [h, v] of Object.entries(m.heights)) list.push({ patch: { base: 'spr', model: m.id, height: +h }, v, two: v.firm[0] !== v.firm[1], h: +h });
-  for (const [h, row] of Object.entries(PPU_MATRIX)) for (const [c, v] of Object.entries(row)) list.push({ patch: { base: 'ppu', height: +h, coir: +c }, v, two: v.firm[0] !== v.firm[1], h: +h });
-  return list;
+  return PRESETS.filter((p) => p.base !== 'top').map((p) => {
+    const patch = { base: p.base, model: p.id, height: p.H, a: null, b: null, firmFoam: null };
+    const v = resolve({ ...DEFAULT_CONFIG, ...patch });
+    return { patch, v, two: v.twoSided, h: p.H };
+  });
 }
 
 function recommend(a) {
   const w = a.who === 'two' ? 160 : a.who === 'kid' ? 80 : 90;
   if (a.who === 'refresh') {
-    const topper = a.prio === 'support' || a.pose === 'belly' ? 'coir5' : a.prio === 'price' ? 'foam5' : 'foam8';
-    return { patch: { base: 'top', topper, w: 160 }, why: 'Топпер обновит спальное место без покупки нового матраса.' };
+    const model = a.prio === 'support' || a.pose === 'belly' ? 'tkok' : a.prio === 'price' ? 'tppu' : a.pose === 'side' ? 'tmem' : 'tlat';
+    return { patch: { base: 'top', model, height: PRESETS.find((p) => p.id === model).H, a: null, b: null, w: 160 }, why: 'Топпер обновит спальное место без покупки нового матраса.' };
   }
   let target = { side: 4, back: 6, belly: 8, mixed: 6 }[a.pose];
   target += { light: -1, mid: 0, heavy: 1 }[a.weight];
@@ -38,7 +39,7 @@ function recommend(a) {
   if (a.prio === 'two') list = list.filter((c) => c.two);
   if (a.weight === 'heavy') list = list.filter((c) => c.patch.base === 'spr');
   if (a.weight === 'light' && a.who !== 'kid' && a.prio !== 'two') list = list.filter((c) => c.h <= 25);
-  const score = (c) => Math.abs(c.v.firm[0] - target) * 10 + (a.prio === 'price' ? minPrice(c.v.group) / 10000 : 0) - (a.weight === 'heavy' ? c.h / 10 : 0);
+  const score = (c) => Math.abs(c.v.firm[0] - target) * 10 + (a.prio === 'price' ? c.v.price / 10000 : 0) - (a.weight === 'heavy' ? c.h / 10 : 0);
   list.sort((x, y) => score(x) - score(y));
   const best = list[0];
   const why = [];

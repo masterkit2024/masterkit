@@ -193,6 +193,8 @@ export class Mattress extends THREE.Group {
       coir: () => new THREE.MeshStandardMaterial({ ...coirSet(), roughness: 1 }),
       foam: () => new THREE.MeshStandardMaterial({ ...foamSet(), roughness: 0.95 }),
       felt: () => new THREE.MeshStandardMaterial({ ...feltSet(), roughness: 1 }),
+      memory: () => new THREE.MeshStandardMaterial({ ...foamSet(), roughness: 0.9, color: 0xf2f4f7 }),
+      latex: () => new THREE.MeshStandardMaterial({ ...foamSet(), roughness: 0.75, color: 0xf0d999 }),
       frame: () => new THREE.MeshStandardMaterial({ ...foamSet(), roughness: 0.95, color: 0xdfe3ea }),
     };
     this.target = { fabric: new THREE.Color(), pipe: new THREE.Color() };
@@ -347,7 +349,7 @@ export class Mattress extends THREE.Group {
         g.userData.mats = [fm];
       } else {
         const mat = this.layerMat[layer.type]();
-        if (layer.type === 'foam' && layer.density === 18) mat.color.set(0xf3f0e4);
+        if (layer.type === 'foam' && layer.density === 30) mat.color.set(0xd9c27e);
         const mesh = new THREE.Mesh(slab(w, l, y, y + t, cut), mat);
         mesh.receiveShadow = true; mesh.castShadow = true;
         g.add(mesh);

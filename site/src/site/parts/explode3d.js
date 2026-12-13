@@ -32,7 +32,7 @@ export function mountExplode(root) {
   stage.scene.add(rim);
 
   const m = new Mattress({ quality: stage.low ? 'low' : 'high' });
-  const { state } = mattressState({ base: 'spr', model: 'elite', height: 30, color: 'pearl', piping: 'gold', pattern: 'ornament' });
+  const { state } = mattressState({ base: 'spr', model: 'elit', height: 30, a: null, b: null, color: 'pearl', piping: 'gold', pattern: 'ornament' });
   m.set(state);
   m.rotation.y = -0.42;
   stage.scene.add(m);

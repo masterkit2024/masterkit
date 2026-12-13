@@ -7,8 +7,8 @@ import { MODELS } from '../../models.js';
 
 initLayout();
 const f = $('#opt-form');
-f.model.innerHTML = MODELS.map((m) => `<option value="${m.slug}">${m.name}${m.heights.length > 1 ? `, ${m.heights.join('/')} см` : `, ${m.heights[0]} см`}</option>`).join('');
-f.model.value = 'standard';
+f.model.innerHTML = MODELS.map((m) => `<option value="${m.slug}">${m.name}, ${m.H} см</option>`).join('');
+f.model.value = 'standart';
 
 function calc() {
   const m = MODELS.find((x) => x.slug === f.model.value);

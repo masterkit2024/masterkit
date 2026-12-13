@@ -13,14 +13,16 @@ import { Bedroom } from './three/room.js';
 import { openAR } from './ar.js';
 import { compareTable, allVariants, idOf } from './compare.js';
 import { BRAND, SIZES, FABRICS, PATTERNS, COLORS, PIPING, OPTIONS, DELIVERY, INSTALLMENT } from './config.js';
-import { BASES, SPRING_MODELS, PPU_MATRIX, TOPPERS, MATERIALS, DEFAULT_CONFIG, normalize, resolve, heightsFor, heightRange, coirOptions, encodeConfig, decodeConfig, firmnessLabel } from './catalog.js';
+import { BASES, PRESETS, presetsOf, presetById, MATERIALS, DEFAULT_CONFIG, FIRM, SPR, LIM, normalize, resolve, heightRange, encodeConfig, decodeConfig, firmnessLabel, sideOf, parseSide, composition } from './catalog.js';
 import { quote, fmt, basePrice, minPrice } from './pricing.js';
+import { addToCart, cartCount } from './cart.js';
 import { esc, stackSVG, firmMeter, countTo, toast } from './ui.js';
 
 const $ = (s) => document.querySelector(s);
 const STEPS = [
   { id: 'base', name: 'Основа' },
   { id: 'model', name: 'Модель' },
+  { id: 'firm', name: 'Жёсткость' },
   { id: 'size', name: 'Размер' },
   { id: 'cover', name: 'Чехол' },
   { id: 'details', name: 'Детали' },
@@ -148,15 +150,15 @@ function syncMattress() {
     flipped: !!cfg.flipped && !!r.twoSided,
   });
   const flip = $('#t-flip');
-  const two = r.firm[0] !== r.firm[1];
+  const two = r.twoSided;
   flip.hidden = !two;
   flip.setAttribute('aria-pressed', String(!!cfg.flipped));
   $('#t-cut').disabled = r.layers.length === 0;
   applyRoom();
   const side = cfg.flipped && two ? 1 : 0;
-  $('#stage-firm').innerHTML = two
-    ? `<b>Сторона ${side ? 'Б' : 'А'}</b> ${firmnessLabel(r.firm[side])}`
-    : `<b>Жёсткость</b> ${firmnessLabel(r.firm[0])}`;
+  $('#stage-firm').innerHTML = (two
+    ? `<b>Сторона ${side ? 'Б' : 'А'}</b> ${r.firmNames[side].toLowerCase()}`
+    : `<b>Жёсткость</b> ${r.firmNames[0].toLowerCase()}`) + (r.spring ? `<br><b>Пружина</b> ${r.spring} см` : '');
 }
 
 // ---------- размеры на сцене ----------
@@ -215,7 +217,7 @@ function pick(e) {
     if (!o) continue;
     if (o.userData.part) return { ...PART_INFO[o.userData.part], part: o.userData.part };
     const t = o.userData.type;
-    return { label: `${MATERIALS[t].name} — подробнее`, step: 'model', focus: 'layers' };
+    return { label: `${MATERIALS[t].name} — подробнее`, step: 'firm', focus: 'layers' };
   }
   return null;
 }
@@ -249,10 +251,11 @@ function renderSteps() {
     <button type="button" data-step="${s.id}" aria-current="${s.id === step ? 'step' : 'false'}" class="${j < i ? 'done' : ''}">
       <span class="n">${j + 1}</span><span class="t">${s.name}</span>
     </button>`).join('');
-  $('#prev').style.visibility = i === 0 ? 'hidden' : 'visible';
+  $('#steps').querySelector('[aria-current="step"]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  $('#prev').disabled = i === 0;
   const next = $('#next');
-  next.textContent = i === STEPS.length - 1 ? 'Оформить заказ' : 'Далее';
-  next.setAttribute('aria-label', i === STEPS.length - 1 ? 'Оформить заказ' : `Далее: ${STEPS[i + 1].name.toLowerCase()}`);
+  next.innerHTML = i === STEPS.length - 1 ? 'В корзину' : `Далее<span class="nx">: ${STEPS[i + 1].name}</span>`;
+  next.setAttribute('aria-label', i === STEPS.length - 1 ? 'Добавить в корзину' : `Далее: ${STEPS[i + 1].name.toLowerCase()}`);
   next.className = i === STEPS.length - 1 ? 'btn btn-bordo' : 'btn btn-dark';
 }
 
@@ -263,92 +266,110 @@ function renderBase() {
   return `<h2 class="step-h">С чего начнём</h2>
   <p class="step-p">Основа определяет высоту, жёсткость и то, как матрас держит вес.</p>
   <div class="cards">${BASES.map((b) => {
-    const sample = b.id === 'spr' ? SPRING_MODELS[0].heights[20] : b.id === 'ppu' ? PPU_MATRIX[20][1] : TOPPERS[3];
-    const groups = b.id === 'spr' ? SPRING_MODELS.flatMap((m) => Object.values(m.heights).map((h) => h.group)) : b.id === 'ppu' ? Object.values(PPU_MATRIX).flatMap((h) => Object.values(h).map((x) => x.group)) : TOPPERS.map((t) => t.group);
-    const from = Math.min(...groups.map(minPrice));
+    const list = presetsOf(b.id);
+    const sample = resolve({ ...DEFAULT_CONFIG, base: b.id, model: list[b.id === 'top' ? 1 : 2].id, a: null, b: null, firmFoam: null, height: list[b.id === 'top' ? 1 : 2].H });
+    const from = Math.min(...list.map((p) => minPrice(p.id)));
     return `<button type="button" class="card" data-base="${b.id}" aria-pressed="${cfg.base === b.id}">
       ${stackSVG(sample.layers, { w: 120, h: b.id === 'top' ? 16 : 46, label: b.name })}
-      <span class="card-t">${b.name}</span><span class="card-n">${b.note}</span><span class="card-p">от ${fmt(from)}</span>
+      <span class="card-t">${b.name}</span><span class="card-n">${b.note} · ${list.length} моделей</span><span class="card-p">от ${fmt(from)}</span>
     </button>`;
   }).join('')}</div>`;
 }
 
 function layerList(r) {
-  const rows = [...r.layers].reverse().map((l) => `<li><i style="background:${l.type === 'springs' ? '#b8bec7' : MATERIALS[l.type].color}"></i><span><b>${MATERIALS[l.type].name}${l.type === 'foam' && l.density ? `, плотность ${l.density}` : ''}</b> · ${l.cm} см<br><small>${MATERIALS[l.type].text}</small></span></li>`);
-  rows.unshift(`<li><i style="background:${COLORS.find((c) => c.id === cfg.color).hex}"></i><span><b>Стёганый чехол</b><br><small>${MATERIALS.cover.text}</small></span></li>`);
+  const rows = [...r.layers].reverse().map((l) => `<li><i style="background:${l.type === 'springs' ? '#b8bec7' : MATERIALS[l.type].color}"></i><span><b>${MATERIALS[l.type].name}${l.type === 'foam' && l.density ? ', повышенной жёсткости' : ''}</b> · ${l.type === 'springs' ? r.spring : l.cm} см<br><small>${MATERIALS[l.type].text}</small></span></li>`);
+  rows.unshift(`<li><i style="background:${COLORS.find((c) => c.id === cfg.color).hex}"></i><span><b>Стёганый чехол</b> · 1 см с каждой стороны<br><small>${MATERIALS.cover.text}</small></span></li>`);
   return `<details class="layers" id="layers"><summary>Состав сверху вниз</summary><ol>${rows.join('')}</ol></details>`;
 }
 
 function firmBlock(r) {
-  const two = r.firm[0] !== r.firm[1];
-  return `<div class="firm-wrap">${two ? firmMeter(r.firm[0], 'Сторона А') + firmMeter(r.firm[1], 'Сторона Б') : firmMeter(r.firm[0], 'Жёсткость')}</div>
-  ${two ? '<p class="step-note">У матраса две стороны разной жёсткости. Кнопка «Перевернуть» на сцене покажет вторую.</p>' : ''}`;
+  const two = r.twoSided;
+  return `<div class="firm-wrap">${two ? firmMeter(r.firm[0], `Сторона А — ${r.firmNames[0].toLowerCase()}`) + firmMeter(r.firm[1], `Сторона Б — ${r.firmNames[1].toLowerCase()}`) : firmMeter(r.firm[0], `Жёсткость — ${r.firmNames[0].toLowerCase()}`)}</div>
+  ${two ? '<p class="step-note">Стороны разные. Кнопка «Перевернуть» на сцене покажет вторую сторону.</p>' : ''}`;
 }
 
-// Высота: быстрые кнопки для высот из прайса и ползунок на любую высоту до 35 см
-function heightControl() {
+const springNote = (r) => r.spring ? `<p class="spring-note"><b>Пружинный блок ${r.spring} см</b> — подобран по высоте ${r.height} см (${SPR[r.spring].note}).${r.foam > 0.05 ? ` Поролон добирает ${String(r.foam).replace('.', ',')} см.` : ''}</p>` : (r.foam > 0.05 ? `<p class="spring-note">Поролон (ППУ) — ${String(r.foam).replace('.', ',')} см, добирает высоту.</p>` : '');
+const warnBox = (r) => r.warn.length ? `<p class="warn">${r.warn.map(esc).join('<br>')}</p>` : '';
+
+// Высота: быстрые кнопки из прайс-листа и ползунок на любую высоту
+function heightControl(r) {
   const range = heightRange(cfg);
+  const quick = (cfg.base === 'top' ? [3, 5, 8, 10] : [16, 19, 20, 23, 25, 30]).filter((h) => h >= range.min && h <= range.max);
   return `<h3 class="step-sub">Высота</h3>
-    <div class="chips">${heightsFor(cfg).map((h) => chip('height', h, `${h} см`, cfg.height === h)).join('')}</div>
+    <div class="chips">${quick.map((h) => chip('height', h, `${h} см`, cfg.height === h)).join('')}</div>
     <label class="range"><span>Своя высота <output id="oh">${cfg.height} см</output></span>
       <input type="range" id="rh" min="${range.min}" max="${range.max}" step="1" value="${cfg.height}" /></label>
-    <p class="step-note">От ${range.min} до ${range.max} см. Меняется толщина ППУ, цена считается по расходу материалов.</p>`;
+    <p class="step-note">От ${range.min} до ${range.max} см${cfg.base === 'spr' ? ', обычно 20–25 см' : ''}. Ткань, кокос, мемори и латекс — фиксированной толщины, остальное добирает поролон.</p>
+    ${springNote(r)}`;
 }
 
 function renderModel() {
   const r = resolve(cfg);
-  let html = '';
-  if (cfg.base === 'spr') {
-    html += `<h2 class="step-h">Модель</h2><div class="list">${SPRING_MODELS.map((m) => {
-      const h = m.heights[Object.keys(m.heights)[0]];
-      return `<button type="button" class="row" data-model="${m.id}" aria-pressed="${cfg.model === m.id}">
-        ${stackSVG(h.layers, { w: 64, h: 30, label: m.name })}
-        <span><span class="row-t">${m.name}</span><span class="row-n">${m.note}</span></span>
-        <span class="row-p">от ${fmt(Math.min(...Object.values(m.heights).map((x) => minPrice(x.group))))}</span>
-      </button>`;
-    }).join('')}</div>
-    ${heightControl()}`;
-  } else if (cfg.base === 'ppu') {
-    html += `<h2 class="step-h">Наполнение</h2>
-    ${heightControl()}
-    <h3 class="step-sub">Кокосовая койра</h3><div class="chips">${coirOptions(cfg).map((k) => chip('coir', k, ['Без кокоса', 'С одной стороны', 'С двух сторон'][k], cfg.coir === k)).join('')}</div>
-    <p class="step-note">Кокос делает поверхность ровной и жёсткой. Без кокоса матрас мягче и легче.</p>`;
-  } else {
-    html += `<h2 class="step-h">Наполнитель топпера</h2><div class="list">${TOPPERS.map((t) => `
-      <button type="button" class="row" data-topper="${t.id}" aria-pressed="${cfg.topper === t.id}">
-        ${stackSVG(t.layers, { w: 64, h: 14, label: t.name })}
-        <span><span class="row-t">${t.name}, ${t.height} см</span><span class="row-n">${t.note}</span></span>
-        <span class="row-p">от ${fmt(minPrice(t.group))}</span>
-      </button>`).join('')}</div>`;
-  }
-  html += `<div class="model-info">${firmBlock(r)}${r.layers.length ? layerList(r) : ''}</div>`;
-  return html;
+  return `<h2 class="step-h">Модель</h2>
+  <p class="step-p">${{ spr: 'Пружинные', ppu: 'Беспружинные', top: 'Топперы' }[cfg.base]} — по карточкам нашего производства. Состав каждой можно изменить на следующем шаге.</p>
+  <div class="list">${presetsOf(cfg.base).map((p) => {
+    const x = resolve({ ...DEFAULT_CONFIG, base: p.base, model: p.id, height: p.H, a: null, b: null, firmFoam: null });
+    return `<button type="button" class="row" data-model="${p.id}" aria-pressed="${cfg.model === p.id}">
+      ${stackSVG(x.layers, { w: 64, h: p.base === 'top' ? 14 : 30, label: p.name })}
+      <span><span class="row-t">${p.name}<small> · ${p.H} см</small></span><span class="row-n">${p.note}${p.kg ? ` · до ${p.kg.split('–')[1]} кг` : ''}</span></span>
+      <span class="row-p">от ${fmt(minPrice(p.id))}</span>
+    </button>`;
+  }).join('')}</div>
+  ${heightControl(r)}
+  <div class="model-info">${firmBlock(r)}${layerList(r)}</div>`;
+}
+
+// Одна сторона: кокос 0–3 (жёсткость), мемори, латекс, поролон под тканью
+function sideEditor(key, title) {
+  const x = parseSide(cfg[key]);
+  const t = (k, label, on, hint) => `<button type="button" class="chip chk" data-lay="${key}:${k}" aria-pressed="${on}" title="${esc(hint)}">${label}</button>`;
+  return `<div class="side-ed">
+    <h3 class="step-sub">${title}</h3>
+    <div class="firm-pick" role="radiogroup" aria-label="${esc(title)}">${FIRM.map((n, i) => `<button type="button" role="radio" class="fp" data-coco="${key}:${i}" aria-checked="${x.k === i}">
+      <span class="fp-coco" aria-hidden="true">${i ? '<i></i>'.repeat(i) : '<em>—</em>'}</span><b>${n}</b><small>${i ? `кокос ${i} сл.` : 'без кокоса'}</small></button>`).join('')}</div>
+    <div class="chips">${t('m', 'Мемори 3 см', x.m, MATERIALS.memory.text)}${t('l', 'Латекс 2 см', x.l, MATERIALS.latex.text)}${t('p', 'Поролон под тканью', x.p, MATERIALS.foam.text)}</div>
+    ${x.m ? `<p class="mat-note"><b>Мемори.</b> ${MATERIALS.memory.text}</p>` : ''}${x.l ? `<p class="mat-note"><b>Латекс.</b> ${MATERIALS.latex.text}</p>` : ''}
+  </div>`;
+}
+
+function renderFirm() {
+  const r = resolve(cfg);
+  const top = cfg.base === 'top';
+  return `<h2 class="step-h">Жёсткость и состав</h2>
+  <p class="step-p">Жёсткость задаёт кокосовая койра: без кокоса — низкая, 1 слой — средняя, 2 — выше средней, 3 — жёсткая. Мемори и латекс — премиальные слои под тканью.</p>
+  ${top ? '' : `<div class="seg2" role="radiogroup" aria-label="Стороны">
+    <button type="button" role="radio" data-same="1" aria-checked="${cfg.same}"><b>Стороны одинаковые</b><small>Матрас можно переворачивать</small></button>
+    <button type="button" role="radio" data-same="0" aria-checked="${!cfg.same}"><b>Стороны разные</b><small>Как «Зима-лето»: жёстче и мягче</small></button>
+  </div>`}
+  ${sideEditor('a', top ? 'Топпер' : cfg.same ? 'Обе стороны' : 'Сторона А (верх)')}
+  ${!top && !cfg.same ? sideEditor('b', 'Сторона Б (низ)') : ''}
+  ${cfg.base === 'ppu' ? `<h3 class="step-sub">Поролон</h3><div class="chips">${chip('foamh', 0, 'Обычный', !cfg.firmFoam)}${chip('foamh', 1, 'Повышенной жёсткости', cfg.firmFoam)}</div>` : ''}
+  <div class="model-info">${firmBlock(r)}${springNote(r)}${layerList(r)}</div>
+  ${r.custom ? `<button type="button" class="link" data-reset>Вернуть состав модели «${esc(r.preset.name)}»</button>` : ''}`;
 }
 
 function renderSize() {
   const r = resolve(cfg);
   return `<h2 class="step-h">Размер</h2>
-  <p class="step-p">Длина спального места — ваш рост плюс 15–20 см. Ширина на одного — от 80 см, на двоих — от 160 см.</p>
-  <div class="sizes">${SIZES.widths.map((w) => {
-    const p = basePrice(r, w, SIZES.length).price;
-    return `<button type="button" class="size" data-w="${w}" aria-pressed="${!customSize && cfg.w === w}">
+  <p class="step-p">Длина — ваш рост плюс 15–20 см. Ширина на одного — от 80 см, на двоих — от 160 см.</p>
+  <div class="sizes">${SIZES.widths.map((w) => `<button type="button" class="size" data-w="${w}" aria-pressed="${!customSize && cfg.w === w && cfg.l === 200}">
       <span class="size-box" style="--w:${w / 200}"></span>
-      <span class="size-t">${w}×200</span><span class="size-n">${SIZES.names[w]}</span><span class="size-p">${fmt(p)}</span>
-    </button>`;
-  }).join('')}</div>
+      <span class="size-t">${w}×200</span><span class="size-n">${SIZES.names[w]}</span><span class="size-p">${fmt(basePrice(r, w, 200).price)}</span>
+    </button>`).join('')}</div>
   <button type="button" class="chip custom-toggle" id="custom-toggle" aria-pressed="${customSize}">Свой размер</button>
   <div class="custom" ${customSize ? '' : 'hidden'}>
     <div class="size-inputs">
-      <label>Ширина, см<input type="number" inputmode="numeric" id="nw" min="${SIZES.custom.minW}" max="${SIZES.custom.maxW}" value="${cfg.w}" /></label>
-      <span aria-hidden="true">×</span>
-      <label>Длина, см<input type="number" inputmode="numeric" id="nl" min="${SIZES.custom.minL}" max="${SIZES.custom.maxL}" value="${cfg.l}" /></label>
+      <label>Ширина, см<input type="number" inputmode="numeric" id="nw" min="${LIM.W[0]}" max="${LIM.W[1]}" value="${cfg.w}" /></label>
+      <button type="button" class="swap" id="swap" aria-label="Поменять ширину и длину местами" title="Поменять местами">⇄</button>
+      <label>Длина, см<input type="number" inputmode="numeric" id="nl" min="${LIM.L[0]}" max="${LIM.L[1]}" value="${cfg.l}" /></label>
     </div>
     <label class="range"><span>Ширина <output id="ow">${cfg.w} см</output></span>
-      <input type="range" id="rw" min="${SIZES.custom.minW}" max="${SIZES.custom.maxW}" step="${SIZES.custom.step}" value="${cfg.w}" /></label>
+      <input type="range" id="rw" min="${LIM.W[0]}" max="${LIM.W[1]}" step="1" value="${cfg.w}" /></label>
     <label class="range"><span>Длина <output id="ol">${cfg.l} см</output></span>
-      <input type="range" id="rl" min="${SIZES.custom.minL}" max="${SIZES.custom.maxL}" step="${SIZES.custom.step}" value="${cfg.l}" /></label>
-    <p class="step-note">Любой размер от ${SIZES.custom.minW}×${SIZES.custom.minL} до ${SIZES.custom.maxW}×${SIZES.custom.maxL} см. Шьём под заказ, цена считается по расходу материалов${SIZES.customSurcharge ? ` плюс ${Math.round(SIZES.customSurcharge * 100)}%` : ''}.</p>
-  </div>`;
+      <input type="range" id="rl" min="${LIM.L[0]}" max="${LIM.L[1]}" step="1" value="${cfg.l}" /></label>
+    <p class="step-note">Ширина от ${LIM.W[0]} до ${LIM.W[1]} см, длина от ${LIM.L[0]} до ${LIM.L[1]} см — детские и нестандартные тоже. Обычно до 200×200 см; больше — под заказ.</p>
+  </div>
+  <div id="size-warn">${warnBox(r)}</div>`;
 }
 
 function swatches(list, key, name) {
@@ -365,20 +386,24 @@ function patternThumb(id) {
 
 function renderCover() {
   const col = COLORS.find((c) => c.id === cfg.color).hex;
+  const r = resolve(cfg);
   return `<h2 class="step-h">Чехол</h2>
   <h3 class="step-sub">Ткань</h3>
-  <div class="list">${FABRICS.map((f) => `
-    <button type="button" class="row row-compact" data-fabric="${f.id}" aria-pressed="${cfg.fabric === f.id}">
-      <span><span class="row-t">${f.name}</span><span class="row-n">${f.note}</span></span>
-      <span class="row-p">${f.k ? `+${Math.round(f.k * 100)}%` : 'включено'}</span>
-    </button>`).join('')}</div>
-  <h3 class="step-sub">Рисунок жаккарда</h3>
+  <div class="list">${FABRICS.map((f) => {
+    const x = resolve({ ...cfg, fabric: f.id });
+    const d = x.price - r.price;
+    return `<button type="button" class="row row-compact" data-fabric="${f.id}" aria-pressed="${cfg.fabric === f.id}">
+      <span><span class="row-t">${f.name}${f.top ? ' <small class="tag">популярная</small>' : ''}</span><span class="row-n">${f.d}</span></span>
+      <span class="row-p">${d ? `${d > 0 ? '+' : '−'}${fmt(Math.abs(d))}` : 'выбрано'}</span>
+    </button>`;
+  }).join('')}</div>
+  <h3 class="step-sub">Узор стёжки</h3>
   <div class="patterns">${PATTERNS.map((p) => `
     <button type="button" class="pat" data-pattern="${p.id}" aria-pressed="${cfg.pattern === p.id}">
       <span class="pat-img" style="background-image:url(${patternThumb(p.id)});background-color:${col}"></span>
       <span class="pat-t">${p.name}</span>
     </button>`).join('')}</div>
-  <p class="step-note">${PATTERNS.find((p) => p.id === cfg.pattern).note}</p>
+  <p class="step-note">${PATTERNS.find((p) => p.id === cfg.pattern)?.note || ''}. Фото тканей пришлём в WhatsApp перед пошивом.</p>
   <h3 class="step-sub">Цвет ткани</h3>${swatches(COLORS, 'color', 'Цвет ткани')}
   <h3 class="step-sub" id="piping">Цвет канта</h3>${swatches(PIPING, 'piping', 'Цвет канта')}`;
 }
@@ -410,10 +435,12 @@ function renderDetails() {
 function renderSummary() {
   const q = quote(cfg);
   const fabric = FABRICS.find((f) => f.id === cfg.fabric);
-  return `<h2 class="step-h">Ваш матрас</h2>
+  return `<h2 class="step-h">Ваш матрас</h2>${warnBox(q.r)}
   <ul class="spec">
     <li><span>Модель</span><b>${esc(q.r.title)}, ${esc(q.r.sub.toLowerCase())}</b></li>
     <li><span>Размер</span><b>${cfg.w}×${cfg.l} см</b></li>
+    <li><span>Жёсткость</span><b>${q.r.twoSided ? `${q.r.firmNames[0].toLowerCase()} / ${q.r.firmNames[1].toLowerCase()}` : q.r.firmNames[0].toLowerCase()}${q.r.spring ? `, пружина ${q.r.spring} см` : ''}</b></li>
+    <li><span>Состав</span><b>${esc(composition(q.r))}</b></li>
     <li><span>Чехол</span><b>${fabric.name}, ${PATTERNS.find((p) => p.id === cfg.pattern).name.toLowerCase()}, ${COLORS.find((c) => c.id === cfg.color).name.toLowerCase()}</b></li>
     <li><span>Кант</span><b>${PIPING.find((c) => c.id === cfg.piping).name.toLowerCase()}</b></li>
   </ul>
@@ -432,12 +459,13 @@ function renderSummary() {
     <div><span>В рассрочку на ${q.term} мес</span><b>${fmt(q.monthly)} / мес</b></div>
   </div>
   <div class="sum-actions">
+    <button type="button" class="btn btn-dark btn-sm" id="order-now">Оформить сразу</button>
     <button type="button" class="btn btn-line btn-sm" id="copy-link">Скопировать ссылку</button>
     <a class="btn btn-line btn-sm" href="https://wa.me/${BRAND.whatsapp}" target="_blank" rel="noopener">Задать вопрос</a>
   </div>`;
 }
 
-const RENDER = { base: renderBase, model: renderModel, size: renderSize, cover: renderCover, details: renderDetails, summary: renderSummary };
+const RENDER = { base: renderBase, model: renderModel, firm: renderFirm, size: renderSize, cover: renderCover, details: renderDetails, summary: renderSummary };
 
 function render(keepScroll = true) {
   const top = body.scrollTop;
@@ -455,6 +483,7 @@ function updatePrice() {
   const r = q.r;
   $('#model-title').textContent = r.title;
   $('#model-sub').textContent = `${r.sub} · ${cfg.w}×${cfg.l}`;
+  const sw = $('#size-warn'); if (sw) sw.innerHTML = warnBox(r);
 }
 
 function setStep(id, focus) {
@@ -492,10 +521,24 @@ document.addEventListener('click', (e) => {
   const d = b.dataset;
   if (d.step) return setStep(d.step);
   if (d.base) return update({ base: d.base, flipped: false });
-  if (d.model) return update({ model: d.model, flipped: false });
+  if (d.model) { const p = presetById(d.model); return update({ model: d.model, a: null, b: null, firmFoam: null, height: p.H, flipped: false }); }
   if (d.height) return update({ height: +d.height });
-  if (d.coir !== undefined) return update({ coir: +d.coir, flipped: false });
-  if (d.topper) return update({ topper: d.topper });
+  if (d.same !== undefined) return update(d.same === '1' ? { b: cfg.a, flipped: false } : { b: cfg.b === cfg.a ? (cfg.a.includes('k') ? cfg.a.replace('k', '') || 'p' : `${cfg.a}k`) : cfg.b });
+  if (d.coco || d.lay) {
+    const [key, v] = (d.coco || d.lay).split(':');
+    const x = parseSide(cfg[key]);
+    if (d.coco) x.k = +v; else x[v] = !x[v];
+    if (d.lay && v === 'm' && x.m) x.l = false;
+    if (d.lay && v === 'l' && x.l) x.m = false;
+    const side = sideOf(x);
+    const patch = { [key]: side, height: cfg.height };
+    if (key === 'a' && cfg.same) patch.b = side;
+    const lo = heightRange({ ...cfg, ...patch }).min;
+    if (lo > cfg.height) { patch.height = lo; toast(`Высота увеличена до ${lo} см — слои должны поместиться`); }
+    return update(patch);
+  }
+  if (d.foamh !== undefined) return update({ firmFoam: d.foamh === '1' });
+  if ('reset' in d) return update({ a: null, b: null, firmFoam: null });
   if (d.w) { customSize = false; return update({ w: +d.w, l: SIZES.length }); }
   if (d.fabric) return update({ fabric: d.fabric });
   if (d.pattern) return update({ pattern: d.pattern });
@@ -506,6 +549,9 @@ document.addEventListener('click', (e) => {
   if (d.view) { view.spin = false; $('#t-spin').setAttribute('aria-pressed', 'false'); return goView(d.view); }
   if (b.id === 'custom-toggle') { customSize = !customSize; return render(); }
   if (b.id === 'copy-link' || b.id === 'share') return share();
+  if (b.id === 'swap') return update({ w: cfg.l, l: cfg.w });
+  if (b.id === 'order-now') return openOrder();
+  if (b.dataset.zoom) return zoom(+b.dataset.zoom);
 });
 
 body.addEventListener('input', (e) => {
@@ -538,7 +584,7 @@ $('#prev').addEventListener('click', () => {
 $('#next').addEventListener('click', () => {
   const i = STEPS.findIndex((s) => s.id === step);
   if (i < STEPS.length - 1) setStep(STEPS[i + 1].id);
-  else openOrder();
+  else toCart();
 });
 
 $('#t-cut').addEventListener('click', (e) => {
@@ -572,7 +618,7 @@ function renderCompare() {
 function openCompare() {
   const cur = idOf(cfg);
   const all = allVariants().map((v) => v.id);
-  const pref = ['spr-elite-20', 'spr-therapy-20', 'ppu-20-1', 'spr-standard-18', 'ppu-16-1'];
+  const pref = ['elit', 'terapia', 'ppuk2', 'standart', 'zimaleto'];
   cmpIds = [cur, ...pref.filter((id) => id !== cur && all.includes(id))].slice(0, 3);
   while (cmpIds.length < 3) cmpIds.push(all.find((id) => !cmpIds.includes(id)));
   renderCompare();
@@ -649,6 +695,27 @@ $('#order-form').addEventListener('submit', (e) => {
   window.open(`https://wa.me/${BRAND.whatsapp}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
   toast('Открываем WhatsApp');
 });
+
+// ---------- корзина ----------
+function paintCart() { document.querySelectorAll('[data-cart-count]').forEach((el) => { const n = cartCount(); el.textContent = n || ''; el.hidden = !n; }); }
+addEventListener('uyqy:cart', paintCart);
+paintCart();
+function toCart() {
+  addToCart(cfg);
+  const r = resolve(cfg);
+  toast(`${r.title} ${cfg.w}×${cfg.l} — в корзине`);
+  $('#cart-sheet-t').textContent = `${r.title}, ${cfg.w}×${cfg.l}×${r.height} см`;
+  $('#cart-sheet').showModal();
+}
+$('#cart-sheet').addEventListener('click', (e) => { if (e.target === e.currentTarget || e.target.closest('[data-close]')) e.currentTarget.close(); });
+
+// приблизить / отдалить камеру кнопками
+function zoom(k) {
+  camAnim = null;
+  const dir = stage.camera.position.clone().sub(controls.target);
+  const len = Math.min(controls.maxDistance, Math.max(controls.minDistance, dir.length() * (k > 0 ? 0.8 : 1.25)));
+  camAnim = { from: stage.camera.position.clone(), fromT: controls.target.clone(), to: controls.target.clone().add(dir.setLength(len)), toT: controls.target.clone(), t: 0 };
+}
 
 // ---------- старт ----------
 syncMattress();

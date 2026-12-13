@@ -7,7 +7,9 @@ const grid = $('#mgrid');
 const cards = $$('.mcard', grid);
 const state = { base: 'all', firm: 'all', sort: 'pop' };
 // фильтры можно передать ссылкой: catalog.html#base=spr
-for (const [k, v] of new URLSearchParams(location.hash.slice(1))) if (k in state) state[k] = v;
+const fromHash = () => { for (const [k, v] of new URLSearchParams(location.hash.slice(1))) if (k in state) state[k] = v; };
+fromHash();
+addEventListener('hashchange', () => { fromHash(); apply(); });
 
 function apply() {
   $$('#filters [data-f]').forEach((g) => $$('.chip', g).forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.v === state[g.dataset.f]))));

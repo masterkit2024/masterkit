@@ -1,73 +1,36 @@
-// Собирает из data/costs.json (себестоимость, рецепты из прайс-калькулятора) данные для браузера:
-//   src/data/prices.json — розничные цены стандартных размеров (как раньше);
-//   src/data/engine.json — розничная стоимость каждой статьи рецепта по ширинам.
-// По engine.json сайт считает цену любого размера и высоты (см. src/engine.js).
-// Наценка уже вшита в каждую статью, поэтому себестоимость и цены сырья в браузер не попадают.
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+// Собирает из data/costs.json (цены сырья из калькулятора, коммерческая тайна) и data/pricing.json
+// розничные цены единиц для сайта: src/data/shop.json (вшивается в сборку) и public/data/shop.json
+// (его сайт подгружает при открытии и его же правит админка). Себестоимость в браузер не попадает:
+// каждая цена уже умножена на наценку.
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 const root = new URL('..', import.meta.url);
-if (!existsSync(new URL('data/costs.json', root))) {
-  console.log('data/costs.json нет — используем готовые src/data/prices.json и engine.json');
+const out = [new URL('src/data/shop.json', root), new URL('public/data/shop.json', root)];
+if (!existsSync(new URL('data/costs.json', root)) || !existsSync(new URL('data/pricing.json', root))) {
+  console.log('Нет data/costs.json или data/pricing.json — используем готовый src/data/shop.json');
+  mkdirSync(new URL('public/data/', root), { recursive: true });
+  writeFileSync(out[1], readFileSync(out[0]));
   process.exit(0);
 }
 const costs = JSON.parse(readFileSync(new URL('data/costs.json', root)));
-const rulesFile = existsSync(new URL('data/pricing.json', root)) ? 'data/pricing.json' : 'data/pricing.example.json';
-const rules = JSON.parse(readFileSync(new URL(rulesFile, root)));
-const roundRetail = (n) => {
-  const step = rules.roundTo || 100;
-  const r = Math.ceil(n / step) * step;
-  return rules.endWith ? r - (step - rules.endWith) : r; // e.g. 49 900
+const rules = JSON.parse(readFileSync(new URL('data/pricing.json', root)));
+const raw = Object.fromEntries(costs.raw.map((r) => [r.id, r.price]));
+Object.assign(raw, rules.extra);
+
+// единица сайта ← позиция сырья
+const MAP = {
+  spring12: 'X_S12', spring14: 'B11', spring17: 'B12', felt: 'B13', frame: 'B31', coco: 'B1',
+  foam: 'X_PPU', foamHard: 'X_PPUH', memory: 'X_MEM', latex: 'X_LAT',
+  fabSyn: 'X_FS', fabJac: 'B5', fabVis: 'X_FV', band: 'B8', piping: 'B14', glue: 'B32', elastic: 'B4', pack: 'B3',
+  workMat: 'B18', workTop: 'B15', prodMat: 'B19', prodTop: 'B16',
 };
-const markup = (group, cat) => rules.markupByGroup?.[group] ?? rules.markupByCategory[cat] ?? rules.markup;
-
-const out = {};
-for (const [group, g] of Object.entries(costs.groups)) {
-  const k = markup(group, g.cat);
-  out[group] = {};
-  for (const [size, cost] of Object.entries(g.sizes)) out[group][size] = roundRetail(cost * k);
+const units = {};
+for (const [k, id] of Object.entries(MAP)) {
+  if (!(id in raw)) throw new Error(`Нет цены сырья ${id} для ${k}`);
+  units[k] = Math.round(raw[id] * rules.factor);
 }
-writeFileSync(new URL('src/data/prices.json', root), JSON.stringify(out, null, 1));
-console.log(`prices.json: ${Object.keys(out).length} groups`);
-
-if (!costs.raw || !costs.variants) {
-  console.log('В data/costs.json нет рецептов — перезапустите npm run import, engine.json не обновлён');
-  process.exit(0);
-}
-
-// Как статья меняется с длиной матраса (по ширине — интерполяция по рецептам калькулятора)
-const AREA = new Set(['B1', 'B2', 'B23', 'B24', 'B25', 'B26', 'B27', 'B28', 'B29', 'B30']);
-function kindOf(comp) {
-  const ids = Object.keys(comp.t);
-  if (/бок мата/i.test(comp.name) || ids.includes('B8')) return 'band';
-  if (ids.includes('B31')) return 'strip';
-  if (ids.includes('B11') || ids.includes('B12')) return 'spring';
-  if (ids.includes('B13') || ids.includes('B5')) return 'roll';
-  if (ids.some((id) => AREA.has(id))) return 'area';
-  return 'fixed';
-}
-const rawPrice = Object.fromEntries(costs.raw.map((r) => [r.id, r.price]));
-const compCost = (c) => c.c + Object.entries(c.t).reduce((a, [id, q]) => a + q * rawPrice[id], 0);
-
-// 1 см ППУ (плотность 20) по ширине: лист 8 см 1,5×2 м и типовой расход листа на ширину
-const FOAM_SHEET = { 80: 0.6, 90: 0.7, 120: 0.9, 140: 1.0, 160: 1.2, 180: 1.3, 200: 1.4 };
-const foamPerCm = rawPrice.B30 / 8;
-
-const engine = { roundTo: rules.roundTo || 100, endWith: rules.endWith || 0, groups: {} };
-const byGroup = {};
-for (const v of costs.variants) (byGroup[v.group] ||= []).push(v);
-for (const [group, vs] of Object.entries(byGroup)) {
-  const k = markup(group, vs[0].cat);
-  vs.sort((a, b) => parseInt(a.size) - parseInt(b.size));
-  const widths = vs.map((v) => parseInt(v.size));
-  const comps = vs[0].comps.map((c, i) => ({
-    kind: kindOf(c),
-    v: vs.map((v) => Math.round(compCost(v.comps[i] || { c: 0, t: {} }) * k * 100) / 100),
-  }));
-  // проверка: рецепты всех размеров группы должны совпадать по составу статей
-  for (const v of vs) if (v.comps.length !== vs[0].comps.length) console.warn(`! ${group} ${v.size}: другой состав статей`);
-  engine.groups[group] = {
-    cat: vs[0].cat, widths, comps,
-    foamCm: widths.map((w) => Math.round(foamPerCm * (FOAM_SHEET[w] ?? w / 100 * 0.72) * k * 100) / 100),
-  };
-}
-writeFileSync(new URL('src/data/engine.json', root), JSON.stringify(engine));
-console.log(`engine.json: ${Object.keys(engine.groups).length} groups`);
+const prev = existsSync(out[0]) ? JSON.parse(readFileSync(out[0])) : {};
+const shop = { ...prev, units, cat: rules.cat, roundTo: rules.roundTo, endWith: rules.endWith };
+const json = JSON.stringify(shop, null, 1);
+mkdirSync(new URL('public/data/', root), { recursive: true });
+for (const f of out) writeFileSync(f, json);
+console.log('shop.json: розничные цены единиц обновлены');

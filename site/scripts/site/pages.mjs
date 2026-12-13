@@ -44,7 +44,7 @@ export function insideSection(p, { id = 'inside', eyebrow = 'Что внутри
 const XP = [
   ['cover', 'Стёганый жаккард', 'Плотная ткань, простёганная вместе с тонким слоем ППУ. Рисунок вплетён в полотно, тон в тон.'],
   ['foam', 'Мягкий ППУ', 'Повторяет изгибы тела и снимает давление с плеч и бёдер. Чем толще слой, тем мягче первое касание.'],
-  ['coir', 'Кокосовая койра', 'Волокно кокосового ореха на латексе. Делает поверхность ровной, упругой и хорошо пропускает воздух.'],
+  ['coir', 'Кокосовая койра', 'Волокно кокосового ореха. Задаёт жёсткость: один слой — средняя, два — выше средней, три — жёсткая.'],
   ['felt', 'Термовойлок', 'Плотная прослойка над пружинами: не даёт им продавливать мягкие слои.'],
   ['springs', 'Пружинный блок', 'Сотни стальных пружин в рамке из ППУ. Держат вес и не дают краям проседать.'],
 ];
@@ -118,10 +118,10 @@ const finalSection = (p, title = 'Хорошая ночь начинается �
 
 const modelCard = (p, m, { lazy = true } = {}) => `<article class="mcard" data-slug="${m.slug}" data-base="${m.base}">
             <a class="mcard-img" href="${p}models/${m.slug}.html" tabindex="-1" aria-hidden="true"><img src="${p}media/models/${m.slug}.jpg" alt="" width="960" height="680" style="view-transition-name:m-${m.slug}"${lazy ? ' loading="lazy"' : ''} /></a>
-            <div class="mcard-meta"><h3><a href="${p}models/${m.slug}.html">${m.name}</a></h3><span class="mcard-h">${m.heights.length > 1 ? `${m.heights[0]}–${m.heights.at(-1)}` : m.heights[0]} см</span></div>
+            <div class="mcard-meta"><h3><a href="${p}models/${m.slug}.html">${m.name}</a></h3><span class="mcard-h">${m.H} см</span></div>
             <p class="mcard-kind">${m.kind}<span data-firm></span></p>
             <p>${esc(m.short)}</p>
-            <div class="mcard-foot"><span data-price>&nbsp;</span><a class="link" href="${p}models/${m.slug}.html">Подробнее</a></div>
+            <div class="mcard-foot"><span data-price>&nbsp;</span><button type="button" class="btn btn-line btn-sm mcard-add" data-add="${m.slug}">В корзину</button></div>
           </article>`;
 
 const waBtn = (text = 'Написать в WhatsApp', cls = 'btn btn-line') => `<a class="${cls}" data-wa href="https://wa.me/${BRAND.whatsapp}" target="_blank" rel="noopener">${text}</a>`;
@@ -153,7 +153,7 @@ export function pages() {
         </div>
       </div>
       <ul class="hero-facts" aria-label="Коротко о нас">
-        <li>Шьём за ${BRAND.productionDays}</li><li>Гарантия ${BRAND.warrantyYears} года</li><li>Любой размер и высота до 35 см</li><li>Бесплатная доставка по Алматы</li>
+        <li>Шьём за ${BRAND.productionDays}</li><li>Гарантия ${BRAND.warrantyYears} года</li><li>Любой размер и высота от 8 до 40 см</li><li>Бесплатная доставка по Алматы</li>
       </ul>
     </section>
 
@@ -164,10 +164,10 @@ export function pages() {
         <div class="wrap">
           <header class="sec-head">
             <h2 id="collection-h">Популярные модели</h2>
-            <div class="sec-lead"><p>Четыре характера: от упругого Элит до лёгкого беспружинного Монолит. Всего в каталоге ${MODELS.length} моделей.</p><a class="link" href="${p}catalog.html">Весь каталог</a></div>
+            <div class="sec-lead"><p>Четыре характера: от упругого Элит до беспружинного Сникерс. Всего в каталоге ${MODELS.length} моделей.</p><a class="link" href="${p}catalog.html">Весь каталог</a></div>
           </header>
           <div class="mgrid mgrid-2">
-          ${['elite', 'terapiya', 'monolit-kokos-duo', 'topper-kokos-5'].map((s) => modelCard(p, MODELS.find((m) => m.slug === s))).join('\n          ')}
+          ${['elit', 'zima-leto', 'snikers', 'topper-memori'].map((s) => modelCard(p, MODELS.find((m) => m.slug === s))).join('\n          ')}
           </div>
         </div>
       </section>
@@ -180,7 +180,7 @@ export function pages() {
           <div class="ways-grid">
             <a class="way" href="${p}configurator.html"><span class="way-n">01</span><h3>3D-конструктор</h3><p>Основа, высота, размер, ткань и цвет. Матрас меняется на глазах, цена пересчитывается сразу.</p><span class="way-go">Собрать матрас</span></a>
             <a class="way" href="${p}podbor.html"><span class="way-n">02</span><h3>Подбор за 4 вопроса</h3><p>Поза сна, вес, для кого матрас и что важнее. В конце готовая модель с ценой.</p><span class="way-go">Пройти подбор</span></a>
-            <a class="way" href="${p}calculator.html"><span class="way-n">03</span><h3>Калькулятор цены</h3><p>Любая ширина, длина и высота до 35 см. Цена считается по расходу материалов.</p><span class="way-go">Посчитать</span></a>
+            <a class="way" href="${p}calculator.html"><span class="way-n">03</span><h3>Калькулятор цены</h3><p>Любая ширина, длина и высота от 8 до 40 см. Цена считается по расходу материалов.</p><span class="way-go">Посчитать</span></a>
           </div>
         </div>
       </section>
@@ -201,9 +201,9 @@ export function pages() {
   // Каталог
   add({
     id: 'catalog', file: 'catalog.html', entry: 'catalog',
-    title: 'Каталог матрасов и топперов — UYQY',
+    title: 'Магазин: матрасы и топперы — UYQY',
     description: 'Все модели UYQY: пружинные, беспружинные матрасы и топперы. Жёсткость, высота, состав и цена за любой размер.',
-    body: (p) => `${pageHead(p, { title: 'Каталог', lead: `${MODELS.length} моделей собственного производства. Цена указана за 160×200 — любой другой размер посчитаете на странице модели.` })}
+    body: (p) => `${pageHead(p, { title: 'Магазин', lead: `${MODELS.length} моделей собственного производства. Цена указана за 160×200 — любой размер, высоту и жёсткость настроите на странице модели или в 3D-конструкторе.` })}
     <section class="sec sec-tight">
       <div class="wrap">
         <div class="filters" id="filters" role="group" aria-label="Фильтры">
@@ -239,7 +239,7 @@ export function pages() {
       description: `${m.name}: ${m.short} Цены за все размеры, состав, жёсткость. Шьём в Алматы за ${BRAND.productionDays}.`,
       body: (p) => `<section class="model-hero">
       <div class="wrap">
-        <nav class="crumbs" aria-label="Вы здесь"><a href="${p}index.html">Главная</a><span aria-hidden="true">/</span><a href="${p}catalog.html">Каталог</a><span aria-hidden="true">/</span><span aria-current="page">${m.name}</span></nav>
+        <nav class="crumbs" aria-label="Вы здесь"><a href="${p}index.html">Главная</a><span aria-hidden="true">/</span><a href="${p}catalog.html">Магазин</a><span aria-hidden="true">/</span><a href="${p}catalog.html#base=${m.base}">${BASE_NAME[m.base]}</a><span aria-hidden="true">/</span><span aria-current="page">${m.name}</span></nav>
         <div class="model-grid">
           <figure class="model-img"><img src="${p}media/models/${m.slug}.jpg" alt="${m.name}, снимок 3D-модели" width="960" height="680" fetchpriority="high" style="view-transition-name:m-${m.slug}" /></figure>
           <div class="model-buy" id="buy">
@@ -250,7 +250,8 @@ export function pages() {
             <div class="model-opts" id="m-opts"></div>
             <div class="model-price"><span id="m-price" aria-live="polite">&nbsp;</span><small id="m-sub"></small></div>
             <div class="model-ctas">
-              <a class="btn btn-dark" id="m-3d" href="${p}configurator.html">Собрать в 3D</a>
+              <button class="btn btn-bordo" id="m-cart" type="button">В корзину</button>
+              <a class="btn btn-dark" id="m-3d" href="${p}configurator.html">Изменить в 3D</a>
               <a class="btn btn-line" id="m-wa" data-wa href="https://wa.me/${BRAND.whatsapp}" target="_blank" rel="noopener">Заказать в WhatsApp</a>
             </div>
             <ul class="model-facts"><li>Шьём за ${BRAND.productionDays}</li><li>Гарантия ${BRAND.warrantyYears} года</li><li>Доставка по Алматы бесплатно</li></ul>
@@ -267,7 +268,7 @@ export function pages() {
             <ul class="ticks">${m.forWho.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div>
         </div>
       </section>
-      ${m.base === 'top' && m.slug === 'topper-namatrasnik' ? '' : `<section class="sec">
+      ${`<section class="sec">
         <div class="wrap model-about">
           <div><h2>Состав</h2><p class="meta" id="m-comp-note"></p></div>
           <div class="model-comp" id="m-comp"></div>
@@ -275,7 +276,7 @@ export function pages() {
       </section>`}
       <section class="sec">
         <div class="wrap">
-          <header class="sec-head"><h2>Цены по размерам</h2><p class="sec-lead">Длина 200 см. Нестандартный размер и любую высоту посчитайте выше — в выборе размера.</p></header>
+          <header class="sec-head"><h2>Цены по размерам</h2><p class="sec-lead">Длина 200 см. Любой размер от 40×70 до 250×250 см и любую высоту посчитайте выше.</p></header>
           <div class="ptable-wrap"><table class="ptable" id="m-table"></table></div>
         </div>
       </section>
@@ -289,6 +290,39 @@ export function pages() {
     </div>`,
     });
   }
+
+  // Корзина
+  add({
+    id: 'cart', file: 'cart.html', entry: 'cart',
+    title: 'Корзина — UYQY',
+    description: 'Ваши матрасы и топперы: состав, размеры и цена. Заказ уходит менеджеру в WhatsApp.',
+    body: (p) => `${pageHead(p, { title: 'Корзина', lead: 'Цены пересчитываются по актуальному прайсу. Заказ уходит менеджеру в WhatsApp — он подтвердит размеры и срок изготовления.' })}
+    <section class="sec sec-tight">
+      <div class="wrap cart-grid">
+        <div id="cart-list" class="cart-list" aria-live="polite"></div>
+        <aside class="cart-side" id="cart-side">
+          <h2 class="cart-h">Оформление</h2>
+          <form id="cart-form" class="cart-form">
+            <label>Город доставки<select name="city">${DELIVERY.map((d) => `<option value="${d.id}">${d.name} — ${d.price === null ? 'по запросу' : d.price ? `${d.price.toLocaleString('ru-RU')} ₸` : 'бесплатно'}</option>`).join('')}</select></label>
+            <label>Имя<input name="name" required autocomplete="name" placeholder="Как к вам обращаться" /></label>
+            <label>Телефон<input name="phone" required type="tel" autocomplete="tel" inputmode="tel" placeholder="+7 7__ ___ __ __" pattern="[+0-9 ()\\-]{10,}" /></label>
+            <label>Комментарий<textarea name="note" rows="2" placeholder="Адрес, этаж, удобное время"></textarea></label>
+            <ul class="cart-sum" id="cart-sum"></ul>
+            <button class="btn btn-bordo cart-go" type="submit">Отправить заказ в WhatsApp</button>
+            <p class="meta">Оплата после согласования с менеджером. Изготовление — ${BRAND.productionDays}.</p>
+          </form>
+        </aside>
+      </div>
+    </section>`,
+  });
+
+  // Админка цен: служебная страница, в меню её нет
+  add({
+    id: 'admin', file: 'admin.html', entry: 'admin', noindex: true, bare: true, bodyClass: 'admin',
+    title: 'Цены сайта — управление',
+    description: 'Служебная страница.',
+    body: () => `<div class="adm" id="adm"></div>`,
+  });
 
   // Подбор
   add({
@@ -306,8 +340,8 @@ export function pages() {
   add({
     id: 'calculator', file: 'calculator.html', entry: 'calculator',
     title: 'Калькулятор цены матраса — любой размер и высота | UYQY',
-    description: 'Цена матраса для любой ширины, длины и высоты до 35 см. Считается по расходу материалов, как на производстве.',
-    body: (p) => `${pageHead(p, { title: 'Калькулятор цены', lead: 'Любой размер и любая высота до 35 см. Цена считается по расходу материалов, как на производстве.' })}
+    description: 'Цена матраса для любой ширины, длины и высоты от 8 до 40 см. Считается по расходу материалов, как на производстве.',
+    body: (p) => `${pageHead(p, { title: 'Калькулятор цены', lead: 'Любой размер и любая высота от 8 до 40 см. Цена считается по расходу материалов, как на производстве.' })}
     <section class="sec sec-tight calc-sec">
       <div class="wrap calc-wrap">
         <div>
@@ -324,7 +358,7 @@ export function pages() {
           <label>Модель<select name="variant"></select></label>
           <label>Ширина, см<input name="w" type="number" inputmode="numeric" min="${SIZES.custom.minW}" max="${SIZES.custom.maxW}" value="160" /></label>
           <label>Длина, см<input name="l" type="number" inputmode="numeric" min="${SIZES.custom.minL}" max="${SIZES.custom.maxL}" value="200" /></label>
-          <label>Высота, см<input name="h" type="number" inputmode="numeric" min="8" max="35" value="20" /><small class="qcalc-hint" id="qcalc-hint"></small></label>
+          <label>Высота, см<input name="h" type="number" inputmode="numeric" min="2" max="40" value="20" /><small class="qcalc-hint" id="qcalc-hint"></small></label>
           <label>Количество<select name="qty"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
           <div class="qcalc-out">
             <span class="qcalc-price" id="qcalc-price" aria-live="polite">—</span>
@@ -392,9 +426,9 @@ export function pages() {
           <article>
             <h3>Жёсткость по позе сна</h3>
             <dl class="pose">
-              <div><dt>На боку</dt><dd>Плечо и бедро должны немного утопать. Средний или средне-мягкий: <a href="${p}models/standard.html">Стандарт</a> 25–30, <a href="${p}models/elite.html">Элит</a> 30.</dd></div>
-              <div><dt>На спине</dt><dd>Ровная поддержка поясницы, средняя жёсткость: Стандарт, Элит, <a href="${p}models/monolit-kokos.html">Монолит Кокос</a>.</dd></div>
-              <div><dt>На животе</dt><dd>Поясница не должна проваливаться. Жёсткий матрас с кокосом: <a href="${p}models/terapiya.html">Терапия</a>, Элит 20.</dd></div>
+              <div><dt>На боку</dt><dd>Плечо и бедро должны немного утопать. Мягкая сторона без кокоса или с мемори: <a href="${p}models/standart.html">Стандарт</a> 25–30, <a href="${p}models/zima-leto-memori.html">Зима-лето Мемори</a>.</dd></div>
+              <div><dt>На спине</dt><dd>Ровная поддержка поясницы, средняя жёсткость: Стандарт, Элит, <a href="${p}models/miks-kokos.html">Микс Кокос</a>.</dd></div>
+              <div><dt>На животе</dt><dd>Поясница не должна проваливаться. Жёсткий матрас с кокосом: <a href="${p}models/terapiya-2.html">Терапия New II</a>, <a href="${p}models/snikers.html">Сникерс</a>.</dd></div>
             </dl>
           </article>
           <article>
@@ -512,7 +546,7 @@ export function pages() {
   const FAQ = [
     ['Цена на сайте окончательная?', 'Да. Цена считается по расходу материалов для вашего размера и высоты. Для нестандартного размера менеджер ещё раз проверит замеры, но цена без вашего согласия не вырастет.'],
     ['Можно сделать матрас под нестандартную кровать?', `Да, любая ширина от ${SIZES.custom.minW} до ${SIZES.custom.maxW} см и длина от ${SIZES.custom.minL} до ${SIZES.custom.maxL} см. Цену сразу покажут <a href="calculator.html">калькулятор</a> и конструктор.`],
-    ['А нестандартную высоту?', 'Да, до 35 см. Меняется толщина ППУ. Пружинный матрас бывает от 18 см, беспружинный — от 8 см.'],
+    ['А нестандартную высоту?', 'Да. Пружинный — от 14 до 40 см, беспружинный — от 8 до 40 см, топпер — от 2 до 10 см. Обычно 20–25 см. Пружинный блок подбираем по высоте: 12, 14 или 17 см.'],
     ['Сколько ждать?', `Шьём за ${BRAND.productionDays}, по Алматы привозим за 1–2 дня после изготовления. Сроки по другим городам — на странице <a href="delivery.html">доставки</a>.`],
     ['Как посмотреть матрас у себя в комнате?', 'В конструкторе нажмите «В вашей комнате». На iPhone и Android с поддержкой AR матрас встанет на пол в натуральную величину, вокруг него можно обойти.'],
     ['Чем пружинный матрас отличается от беспружинного?', 'Пружинный выше, лучше держит вес и края, хорошо вентилируется. Беспружинный — монолит из ППУ: легче, бесшумный, удобен для детей, дачи и раскладных кроватей.'],
@@ -610,7 +644,7 @@ export function pages() {
       <div class="wrap">
         <div class="opt-who">
           <article><h3>Гостиницы и апарт-отели</h3><p>Пружинные матрасы 20–30 см, двусторонние модели, которые можно переворачивать между заездами. Наматрасники в комплект.</p></article>
-          <article><h3>Хостелы и общежития</h3><p>Беспружинные Монолит 10–20 см: лёгкие, тихие, подходят для двухъярусных кроватей любого размера.</p></article>
+          <article><h3>Хостелы и общежития</h3><p>Беспружинные Микс и Микс Кокос 10–20 см: лёгкие, тихие, подходят для двухъярусных кроватей любого размера.</p></article>
           <article><h3>Арендные квартиры</h3><p>Стандарт и Элит под размеры ваших кроватей, топперы и наматрасники, чтобы матрас служил дольше.</p></article>
           <article><h3>Маркетплейсы</h3><p>Wildberries, Kaspi, Ozon и другие: шьём партиями ходовых размеров, упаковываем под требования площадки. Условия обсуждаем.</p></article>
         </div>

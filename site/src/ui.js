@@ -27,7 +27,7 @@ export function stackSVG(layers, { w = 132, h = 58, cover = true, label = '' } =
       }
       out += `<path d="${path}" stroke="#8b93a1" stroke-width="1.2" fill="none"/>`;
       y = top;
-    } else out += rect(l.cm, l.type === 'foam' && l.density === 18 ? '#f2ecd9' : MATERIALS[l.type].color);
+    } else out += rect(l.cm, l.type === 'foam' && l.density === 30 ? '#d9c27e' : MATERIALS[l.type].color);
   }
   if (cover) out += rect(1, 'var(--stack-cover, #2E3A6B)');
   return `<svg class="stack" viewBox="0 ${(h - H).toFixed(1)} ${w} ${H.toFixed(1)}" width="${w}" height="${H.toFixed(1)}" role="img" aria-label="${esc(label || 'Состав слоёв')}" preserveAspectRatio="none">${out}</svg>`;

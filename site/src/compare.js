@@ -1,26 +1,17 @@
-import { SPRING_MODELS, PPU_MATRIX, TOPPERS, DEFAULT_CONFIG, resolve, MATERIALS } from './catalog.js';
+import { PRESETS, DEFAULT_CONFIG, resolve, composition } from './catalog.js';
 import { basePrice, fmt } from './pricing.js';
 import { esc, stackSVG, firmMeter } from './ui.js';
 
-// Все варианты, которые можно сравнить
+// Все модели, которые можно сравнить (каждая — в своей высоте по умолчанию)
 export function allVariants() {
-  const list = [];
-  for (const m of SPRING_MODELS) for (const h of Object.keys(m.heights)) list.push({ id: `spr-${m.id}-${h}`, patch: { base: 'spr', model: m.id, height: +h } });
-  for (const [h, row] of Object.entries(PPU_MATRIX)) for (const c of Object.keys(row)) list.push({ id: `ppu-${h}-${c}`, patch: { base: 'ppu', height: +h, coir: +c } });
-  for (const t of TOPPERS) list.push({ id: `top-${t.id}`, patch: { base: 'top', topper: t.id } });
-  return list.map((v) => {
-    const r = resolve({ ...DEFAULT_CONFIG, ...v.patch });
-    return { ...v, r, label: `${r.title}, ${r.height} см` };
+  return PRESETS.map((p) => {
+    const patch = { base: p.base, model: p.id, height: p.H, a: null, b: null, firmFoam: null };
+    const r = resolve({ ...DEFAULT_CONFIG, ...patch });
+    return { id: p.id, patch, r, label: `${p.name}, ${p.H} см` };
   });
 }
 
-export function idOf(cfg) {
-  if (cfg.base === 'spr') return `spr-${cfg.model}-${cfg.height}`;
-  if (cfg.base === 'ppu') return `ppu-${cfg.height}-${cfg.coir}`;
-  return `top-${cfg.topper}`;
-}
-
-const composition = (r) => [...r.layers].reverse().map((l) => `${MATERIALS[l.type].short} ${l.cm}`).join(' · ') || 'только стёганый чехол';
+export function idOf(cfg) { return cfg.model; }
 
 // Таблица сравнения 2–3 моделей при выбранном размере
 export function compareTable(ids, w, { onPickLabel = 'Выбрать' } = {}) {

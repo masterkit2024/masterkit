@@ -1,87 +1,64 @@
-// firm: [сторона А (верхняя), сторона Б (нижняя)], шкала 1–10.
-// Модельный ряд. Каждая комбинация выбора указывает на строку прайс-калькулятора (group),
-// а слои описывают реальный состав из калькулятора (снизу вверх, толщина в см).
+// Модельный ряд и состав матраса. Модели — по карточкам производства (как в калькуляторе для сотрудников).
+// Состав стороны записан «снаружи внутрь»: k — кокос, p — поролон (ППУ), m — мемори, l — латекс.
+// Любую модель можно изменить: высоту, жёсткость каждой стороны, мемори и латекс, ткань.
+import { construct, minHeight, sideOf, parseSide, LIM, FIRM, SPR, CATS } from './engine.js';
+
+export { LIM, FIRM, SPR, CATS, sideOf, parseSide };
 
 export const MATERIALS = {
-  coir: { name: 'Кокосовая койра', short: 'Кокос', color: '#8A5A33', text: 'Волокно кокосового ореха, проклеенное латексом. Жёсткое, упругое и хорошо проветривается — не даёт матрасу прогибаться.' },
-  foam: { name: 'ППУ', short: 'ППУ', color: '#EBD9A3', text: 'Пенополиуретан. Принимает форму тела и распределяет нагрузку, отвечает за мягкость верхнего слоя.' },
-  felt: { name: 'Термовойлок', short: 'Войлок', color: '#9A9AA0', text: 'Плотный нетканый слой над пружинами. Не даёт пружинам продавливать мягкие слои и защищает чехол.' },
-  springs: { name: 'Пружинный блок', short: 'Пружины', color: '#B8BEC7', text: 'Стальные пружины в ППУ-боковине. Держат вес, возвращают форму и делают матрас «живым».' },
-  cover: { name: 'Стёганый чехол', short: 'Чехол', color: '#2E3A6B', text: 'Жаккард, простёганный с тонким слоем ППУ. Рисунок, цвет ткани и кант выбираете вы.' },
+  coir: { name: 'Кокосовая койра', short: 'Кокос', color: '#8A5A33', text: 'Волокно кокосового ореха, 1 см. Задаёт жёсткость: чем больше слоёв, тем твёрже сторона. Хорошо проветривается.' },
+  foam: { name: 'Поролон (ППУ)', short: 'ППУ', color: '#EBD9A3', text: 'Пенополиуретан. Добирает высоту матраса и отвечает за мягкость.' },
+  memory: { name: 'Мемори', short: 'Мемори', color: '#EEF0F3', text: 'Пена с памятью формы, 3 см. Медленно принимает форму тела и так же медленно возвращается — «обнимает» и снимает давление с плеч и бёдер.' },
+  latex: { name: 'Латекс', short: 'Латекс', color: '#E9D49B', text: 'Натуральный латекс, 2 см. Упругий, немного «резиновый» на ощупь: сразу пружинит обратно, хорошо проветривается и долго служит.' },
+  felt: { name: 'Термовойлок', short: 'Войлок', color: '#9A9AA0', text: 'Плотный слой над пружинами. Не даёт пружинам продавливать мягкие слои.' },
+  springs: { name: 'Пружинный блок', short: 'Пружины', color: '#B8BEC7', text: 'Стальные пружины в ППУ-каркасе. Высота блока подбирается по высоте матраса.' },
+  cover: { name: 'Стёганый чехол', short: 'Чехол', color: '#2E3A6B', text: 'Ткань, простёганная с тонким слоем ППУ. Ткань, узор и цвет выбираете вы.' },
 };
-
-const L = (type, cm, extra = {}) => ({ type, cm, ...extra });
-const foam = (cm, density) => L('foam', cm, { density });
+const TYPE = { k: 'coir', p: 'foam', m: 'memory', l: 'latex', f: 'felt', s: 'springs' };
 
 export const BASES = [
-  { id: 'spr', name: 'Пружинный', note: 'Высота 20–30 см, держит любой вес', icon: 'spr' },
-  { id: 'ppu', name: 'Беспружинный', note: 'Монолит ППУ 10–20 см, бесшумный', icon: 'ppu' },
-  { id: 'top', name: 'Топпер', note: '2–8 см поверх матраса или дивана', icon: 'top' },
+  { id: 'spr', name: 'Пружинный', note: 'Высота 14–40 см, держит любой вес', icon: 'spr' },
+  { id: 'ppu', name: 'Беспружинный', note: 'Цельный ППУ 8–40 см, бесшумный', icon: 'ppu' },
+  { id: 'top', name: 'Топпер', note: '2–10 см поверх матраса или дивана', icon: 'top' },
 ];
 
-// Пружинные модели
-export const SPRING_MODELS = [
-  {
-    id: 'standard', name: 'Стандарт', note: 'Сбалансированная средняя жёсткость',
-    heights: {
-      20: { group: 'Стандарт', layers: [L('felt', 1), L('springs', 14), L('felt', 1), foam(2, 20)], firm: [5, 6] },
-      25: { group: 'Стандарт 25 см', layers: [foam(2, 20), L('felt', 1), L('springs', 14), L('felt', 1), foam(8, 20)], firm: [4, 5] },
-      30: { group: 'Стандарт 30 см', layers: [foam(8, 20), L('felt', 1), L('springs', 14), L('felt', 1), foam(8, 20)], firm: [4, 4] },
-    },
-  },
-  {
-    id: 'zima', name: 'Зима-лето', note: 'Две стороны: кокос летом, ППУ зимой', twoSided: true,
-    heights: {
-      20: { group: 'Зима-лето', layers: [L('coir', 1.5), L('felt', 1), L('springs', 14), L('felt', 1), foam(2, 20)], firm: [5, 7] },
-      25: { group: 'Зима-лето 25 см', layers: [L('coir', 1.5), L('felt', 1), L('springs', 14), L('felt', 1), foam(8, 20)], firm: [4, 7] },
-    },
-  },
-  {
-    id: 'therapy', name: 'Терапия', note: 'Кокос с двух сторон — жёсткий и ровный',
-    heights: {
-      20: { group: 'Терапия', layers: [L('coir', 1.5), L('felt', 1), L('springs', 14), L('felt', 1), L('coir', 1.5)], firm: [8, 8] },
-    },
-  },
-  {
-    id: 'elite', name: 'Элит', note: 'Кокос плюс мягкий слой ППУ сверху',
-    heights: {
-      20: { group: 'Элит', layers: [L('coir', 1.5), L('felt', 1), L('springs', 14), L('felt', 1), L('coir', 1.5), foam(2, 20)], firm: [6, 8] },
-      30: { group: 'Элит 30 см', layers: [foam(8, 20), L('coir', 1.5), L('felt', 1), L('springs', 14), L('felt', 1), L('coir', 1.5), foam(8, 20)], firm: [6, 6] },
-    },
-  },
+// a — верхняя сторона, b — нижняя. kg — нагрузка на спальное место, life — срок службы, лет.
+export const PRESETS = [
+  { id: 'comfort', base: 'spr', name: 'Комфорт', a: '', b: '', H: 18, kg: '80–100', life: '3–5', note: 'Пружины и поролон, самый доступный' },
+  { id: 'standart', base: 'spr', name: 'Стандарт', a: 'p', b: 'p', H: 20, kg: '80–100', life: '3–5', note: 'Мягкий поролон с двух сторон' },
+  { id: 'zimaleto', base: 'spr', name: 'Зима-лето', a: 'k', b: 'p', H: 20, kg: '100–120', life: '3–5', note: 'Кокос с одной стороны, поролон с другой' },
+  { id: 'zimalat', base: 'spr', name: 'Зима-лето Латекс', a: 'k', b: 'l', H: 20, kg: '100–120', life: '5–7', note: 'Кокос с одной стороны, латекс с другой' },
+  { id: 'zimamem', base: 'spr', name: 'Зима-лето Мемори', a: 'm', b: 'k', H: 22, kg: '100–120', life: '5–7', note: 'Мемори с одной стороны, кокос с другой' },
+  { id: 'elit', base: 'spr', name: 'Элит', a: 'pk', b: 'pk', H: 23, kg: '120–140', life: '5–7', note: 'Кокос и поролон с двух сторон' },
+  { id: 'elitlat', base: 'spr', name: 'Элит Латекс', a: 'lk', b: 'lk', H: 23, kg: '120–140', life: '5–7', note: 'Кокос и латекс с двух сторон' },
+  { id: 'terapia', base: 'spr', name: 'Терапия', a: 'k', b: 'k', H: 20, kg: '120–140', life: '5–7', note: 'Кокос с двух сторон, ровный и жёсткий' },
+  { id: 'terapia2', base: 'spr', name: 'Терапия New II', a: 'kk', b: 'kk', H: 22, kg: '120–140', life: '5–7', note: 'Два слоя кокоса с каждой стороны' },
+  { id: 'mix', base: 'ppu', name: 'Микс', a: '', b: '', H: 20, kg: '80–100', life: '3–5', note: 'Цельный поролон, без пружин' },
+  { id: 'mixcoco', base: 'ppu', name: 'Микс Кокос', a: 'k', b: '', H: 20, kg: '80–100', life: '3–5', note: 'Поролон и кокос с одной стороны' },
+  { id: 'ppuk2', base: 'ppu', name: 'Микс Кокос Дуо', a: 'k', b: 'k', H: 20, kg: '100–120', life: '5–7', note: 'Поролон и кокос с двух сторон' },
+  { id: 'snickers', base: 'ppu', name: 'Сникерс', a: 'kpk', b: 'kpk', H: 21, kg: '100–120', life: '5–7', note: 'Слои кокоса и поролона, как в батончике' },
+  { id: 'ppuh', base: 'ppu', name: 'Микс Жёсткий', a: 'k', b: 'k', H: 20, firmFoam: true, kg: '120–140', life: '5–7', note: 'Поролон повышенной жёсткости и кокос' },
+  { id: 'tppu', base: 'top', name: 'Топпер ППУ', a: '', b: '', H: 5, note: 'Мягкость для жёсткого дивана' },
+  { id: 'tkok', base: 'top', name: 'Топпер Кокос', a: 'k', b: '', H: 5, note: 'Выровняет продавленный диван' },
+  { id: 'tmem', base: 'top', name: 'Топпер Мемори', a: 'mk', b: '', H: 8, note: 'Мемори и кокос, «обнимает» тело' },
+  { id: 'tlat', base: 'top', name: 'Топпер Латекс', a: 'lk', b: '', H: 5, note: 'Латекс и кокос, упругий' },
 ];
-
-// Беспружинные: высота × кокос
-export const PPU_MATRIX = {
-  10: {
-    0: { group: 'ППУ 10 см', layers: [foam(8, 20)], firm: [5, 5] },
-    1: { group: 'ППУ 1 ст. кокос 10 см', layers: [foam(8, 20), L('coir', 1.5)], firm: [7, 5] },
-  },
-  20: {
-    0: { group: 'ППУ 20 см', layers: [foam(15, 20), foam(2, 20)], firm: [5, 5] },
-    1: { group: 'ППУ 1 ст. кокос 20 см', layers: [foam(15, 20), L('coir', 1.5), foam(2, 20)], firm: [6, 5] },
-    2: { group: 'ППУ 2 ст. кокос 20 см', layers: [L('coir', 1.5), foam(15, 20), L('coir', 1.5), foam(2, 20)], firm: [6, 7] },
-  },
-};
-
-export const TOPPERS = [
-  { id: 'plain', title: 'Топпер-наматрасник', name: 'Без наполнителя', note: 'Стёганый наматрасник', height: 2, group: 'Топпер простой (без наполнителя)', layers: [], firm: [2, 2] },
-  { id: 'foam5', title: 'Топпер ППУ 5', name: 'ППУ 5 см', note: 'Мягкость для жёсткого дивана', height: 5, group: 'Топпер 5 см ППУ', layers: [foam(3, 18)], firm: [3, 3] },
-  { id: 'foam8', title: 'Топпер ППУ 8', name: 'ППУ 8 см', note: 'Обновит старый матрас', height: 8, group: 'Топпер 8 см ППУ', layers: [foam(1.5), foam(5, 18)], firm: [3, 3] },
-  { id: 'coir5', title: 'Топпер Кокос 5', name: 'Кокос 5 см', note: 'Выровняет продавленный диван', height: 5, group: 'Топпер кокос 5 см', layers: [foam(3, 18), L('coir', 1.5)], firm: [6, 6] },
-];
+export const presetById = (id) => PRESETS.find((p) => p.id === id);
+export const presetsOf = (base) => PRESETS.filter((p) => p.base === base);
 
 export const DEFAULT_CONFIG = {
   base: 'spr',
-  model: 'elite',
-  height: 20,
-  coir: 1,
-  topper: 'coir5',
+  model: 'elit',
+  height: 23,
+  a: null, // состав сторон; null — как у модели
+  b: null,
+  same: true, // стороны одинаковые
+  firmFoam: null, // поролон повышенной жёсткости; null — как у модели
   w: 160,
   l: 200,
-  fabric: 'jacquard',
+  fabric: 'jac',
   pattern: 'ornament',
-  color: 'indigo',
+  color: 'pearl',
   piping: 'gold',
   zipper: false,
   handles: true,
@@ -92,113 +69,81 @@ export const DEFAULT_CONFIG = {
   term: 12,
 };
 
-// Высоты, для которых в прайсе есть точный рецепт (их показываем быстрыми кнопками)
-export function heightsFor(cfg) {
-  if (cfg.base === 'spr') return Object.keys(SPRING_MODELS.find((m) => m.id === cfg.model).heights).map(Number);
-  if (cfg.base === 'ppu') return Object.keys(PPU_MATRIX).filter((h) => PPU_MATRIX[h][cfg.coir]).map(Number);
-  return [];
-}
-
-export const MAX_H = 35;
-export const coirOptions = () => [0, 1, 2];
-const foamCm = (layers) => layers.filter((l) => l.type === 'foam').reduce((s, l) => s + l.cm, 0);
-
-// Рецепты модели по высотам: [{ h, group, layers, firm }]
-export function lineOf(cfg) {
-  if (cfg.base === 'spr') {
-    const m = SPRING_MODELS.find((x) => x.id === cfg.model);
-    return Object.entries(m.heights).map(([h, v]) => ({ h: +h, ...v }));
-  }
-  if (cfg.base === 'ppu') return Object.entries(PPU_MATRIX).filter(([, row]) => row[cfg.coir]).map(([h, row]) => ({ h: +h, ...row[cfg.coir] }));
-  return [];
-}
-
-// Любая высота: от самой низкой, которую можно собрать без ППУ-наполнителя, до 35 см
-export function heightRange(cfg) {
-  const line = lineOf(cfg);
-  if (!line.length) return null;
-  const min = Math.min(...line.map((v) => v.h - foamCm(v.layers)));
-  return { min: Math.max(cfg.base === 'ppu' ? 8 : 18, Math.ceil(min)), max: MAX_H };
-}
-
-// Состав при произвольной высоте: берём ближайший рецепт снизу и меняем толщину ППУ
-function layersAt(line, h) {
-  const sorted = [...line].sort((a, b) => a.h - b.h);
-  const base = sorted.filter((v) => v.h <= h).at(-1) || sorted[0];
-  let d = h - base.h;
-  const layers = base.layers.map((l) => ({ ...l }));
-  if (d > 0) {
-    const foams = layers.filter((l) => l.type === 'foam').sort((a, b) => b.cm - a.cm);
-    if (foams.length) foams[0].cm += d; else layers.push(foam(d, 20));
-  }
-  while (d < 0) {
-    const f = layers.filter((l) => l.type === 'foam').sort((a, b) => b.cm - a.cm)[0];
-    if (!f) break;
-    const take = Math.min(f.cm, -d);
-    f.cm -= take; d += take;
-    if (f.cm < 0.5) layers.splice(layers.indexOf(f), 1);
-  }
-  const near = sorted.reduce((a, b) => (Math.abs(b.h - h) < Math.abs(a.h - h) ? b : a));
-  const hit = sorted.find((v) => v.h === h);
-  return { layers, firm: near.firm, exact: !!hit, group: hit?.group ?? null };
-}
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 // Приводит конфигурацию в допустимое состояние после любого изменения
 export function normalize(cfg) {
   const c = { ...DEFAULT_CONFIG, ...cfg };
-  if (!BASES.some((b) => b.id === c.base)) c.base = 'spr';
-  if (c.base === 'spr') {
-    if (!SPRING_MODELS.some((m) => m.id === c.model)) c.model = 'standard';
-  } else if (c.base === 'ppu') {
-    if (![0, 1, 2].includes(+c.coir)) c.coir = 1;
-  } else if (!TOPPERS.some((t) => t.id === c.topper)) c.topper = 'coir5';
-  c.coir = +c.coir;
-  const range = heightRange(c);
-  if (range) c.height = Math.max(range.min, Math.min(range.max, Math.round(+c.height) || 20));
-  c.w = Math.max(60, Math.min(200, Math.round(+c.w) || 160));
-  c.l = Math.max(160, Math.min(220, Math.round(+c.l) || 200));
-  c.qty = Math.max(1, Math.min(20, +c.qty || 1));
+  if (!CATS[c.base]) c.base = 'spr';
+  let p = presetById(c.model);
+  if (!p || p.base !== c.base) { p = presetsOf(c.base)[0]; c.model = p.id; c.a = null; c.b = null; c.height = p.H; c.firmFoam = !!p.firmFoam; }
+  if (c.a == null) c.a = p.a;
+  if (c.b == null) c.b = p.b;
+  c.a = String(c.a).replace(/[^kpml]/g, '');
+  c.b = c.base === 'top' ? '' : String(c.b).replace(/[^kpml]/g, '');
+  c.firmFoam = c.base === 'spr' ? false : c.firmFoam == null ? !!p.firmFoam : !!c.firmFoam;
+  c.same = c.base !== 'top' && c.a === c.b;
+  c.w = clamp(Math.round(+c.w) || 160, LIM.W[0], LIM.W[1]);
+  c.l = clamp(Math.round(+c.l) || 200, LIM.L[0], LIM.L[1]);
+  const lo = minHeight(c.base, c.a, c.b);
+  c.height = clamp(Math.round(+c.height) || p.H, lo, LIM.H[c.base][1]);
+  c.qty = clamp(+c.qty || 1, 1, 50);
   c.embroidery = String(c.embroidery || '').slice(0, 14);
   if (c.base === 'top') { c.zipper = false; c.handles = false; }
+  if (!['syn', 'jac', 'vis'].includes(c.fabric)) c.fabric = 'jac';
   return c;
 }
 
-// Всё, что нужно 3D-сцене и калькулятору о выбранном варианте
+export function heightRange(cfg) {
+  const c = normalize(cfg);
+  return { min: minHeight(c.base, c.a, c.b), max: LIM.H[c.base][1] };
+}
+
+// Жёсткость стороны по шкале 1–10 и её название по количеству кокоса
+function sideFirm(base, s, firmFoam) {
+  const x = parseSide(s);
+  let n = (base === 'top' ? 3 : 4) + x.k * 2 + (firmFoam ? 1.5 : 0) - (x.m ? 1.5 : 0) - (x.l ? 0.5 : 0);
+  return clamp(Math.round(n), 1, 10);
+}
+export const firmName = (s) => FIRM[Math.min(3, parseSide(s).k)];
+
+// Всё, что нужно 3D-сцене, калькулятору и страницам о выбранном варианте
 export function resolve(cfg) {
   const c = normalize(cfg);
-  let v, title, sub;
-  if (c.base === 'spr') {
-    const m = SPRING_MODELS.find((x) => x.id === c.model);
-    const line = lineOf(c);
-    v = { ...layersAt(line, c.height), line, height: c.height, twoSided: !!m.twoSided };
-    title = m.name; sub = `Пружинный, ${c.height} см`;
-  } else if (c.base === 'ppu') {
-    const line = lineOf(c);
-    v = { ...layersAt(line, c.height), line, height: c.height };
-    title = ['Монолит', 'Монолит Кокос', 'Монолит Кокос Дуо'][c.coir];
-    sub = `Беспружинный, ${c.height} см`;
-  } else {
-    const t = TOPPERS.find((x) => x.id === c.topper);
-    v = { ...t, line: [{ h: t.height, group: t.group }], exact: true };
-    title = t.title; sub = `Топпер, ${t.height} см`;
-  }
-  return { cfg: c, ...v, title, sub };
+  const p = presetById(c.model);
+  const k = construct({ cat: c.base, W: c.w, L: c.l, H: c.height, top: c.a, bot: c.b, fab: c.fabric, firmFoam: c.firmFoam });
+  const layers = (k.down || []).slice().reverse().map(([t, cm]) => ({ type: TYPE[t], cm: Math.round(cm * 10) / 10, ...(t === 'p' && c.firmFoam ? { density: 30 } : {}) }));
+  const firm = [sideFirm(c.base, c.a, c.firmFoam), c.base === 'top' ? sideFirm(c.base, c.a, c.firmFoam) : sideFirm(c.base, c.b, c.firmFoam)];
+  const custom = c.a !== p.a || c.b !== p.b || c.firmFoam !== !!p.firmFoam;
+  const title = custom ? `${p.name} (свой состав)` : p.name;
+  const sub = `${CATS[c.base]}, ${c.height} см`;
+  return {
+    cfg: c, preset: p, layers, firm, firmNames: [firmName(c.a), firmName(c.b)], twoSided: c.base !== 'top' && c.a !== c.b,
+    height: c.height, spring: k.spring, foam: k.foam, warn: k.warn || [], err: k.err, price: k.price, title, sub, custom, exact: true,
+  };
 }
 
 export function firmnessLabel(n) {
-  if (n <= 3) return 'мягкий';
-  if (n <= 5) return 'средне-мягкий';
-  if (n <= 6) return 'средний';
-  if (n <= 7) return 'средне-жёсткий';
-  return 'жёсткий';
+  if (n <= 3) return 'мягкая';
+  if (n <= 5) return 'низкая';
+  if (n <= 7) return 'средняя';
+  if (n <= 8) return 'выше средней';
+  return 'жёсткая';
 }
 
+// Состав словами: «кокос 1 · ППУ 5 · пружины 14 …» сверху вниз
+export const composition = (r) => [...r.layers].reverse().map((l) => `${MATERIALS[l.type].short} ${l.type === 'springs' ? r.spring : l.cm}`).join(' · ');
+
 // Конфигурация ⇄ короткая строка для ссылки «поделиться»
-const KEYS = ['base', 'model', 'height', 'coir', 'topper', 'w', 'l', 'fabric', 'pattern', 'color', 'piping', 'zipper', 'handles', 'embroidery', 'city', 'qty', 'term'];
+const KEYS = ['base', 'model', 'height', 'a', 'b', 'firmFoam', 'w', 'l', 'fabric', 'pattern', 'color', 'piping', 'zipper', 'handles', 'embroidery', 'city', 'qty', 'term'];
 export function encodeConfig(c) {
   const p = new URLSearchParams();
+  const pr = presetById(c.model);
   for (const k of KEYS) {
     const v = c[k];
+    if (v == null) continue;
+    if ((k === 'a' || k === 'b') && pr && v === pr[k]) continue;
+    if (k === 'firmFoam' && pr && v === !!pr.firmFoam) continue;
     if (v === DEFAULT_CONFIG[k]) continue;
     p.set(k, typeof v === 'boolean' ? (v ? '1' : '0') : String(v));
   }
@@ -210,7 +155,8 @@ export function decodeConfig(str) {
   for (const k of KEYS) {
     if (!p.has(k)) continue;
     const v = p.get(k);
-    c[k] = typeof DEFAULT_CONFIG[k] === 'boolean' ? v === '1' : typeof DEFAULT_CONFIG[k] === 'number' ? Number(v) : v;
+    const d = DEFAULT_CONFIG[k];
+    c[k] = typeof d === 'boolean' || k === 'firmFoam' ? v === '1' : typeof d === 'number' ? Number(v) : v;
   }
   return c;
 }

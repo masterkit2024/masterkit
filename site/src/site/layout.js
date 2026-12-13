@@ -6,7 +6,9 @@ import '../styles/base.css';
 import '../styles/home.css';
 import '../styles/pages.css';
 import Lenis from 'lenis';
+import '../styles/nav.css';
 import { DEFAULT_CONFIG, encodeConfig } from '../catalog.js';
+import { cartCount } from '../cart.js';
 
 export const $ = (s, el = document) => el.querySelector(s);
 export const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -30,17 +32,25 @@ export function initLayout() {
     lenis ? lenis.scrollTo(el, { offset: -70 }) : scrollTo(0, el.getBoundingClientRect().top + scrollY - 70);
   }));
 
-  // шапка: на тёмном верху страницы прозрачная, дальше — светлая
+  // шапка: тень после прокрутки
   const top = $('#top');
-  const darkTop = document.body.classList.contains('home') || document.body.classList.contains('dark-top');
-  const paper = $('.paper');
-  const onScroll = () => {
-    const past = !darkTop || (paper ? paper.getBoundingClientRect().top < 70 : true);
-    document.body.classList.toggle('on-paper', past);
-    top.classList.toggle('scrolled', scrollY > 40);
-  };
+  const onScroll = () => top.classList.toggle('scrolled', scrollY > 10);
   addEventListener('scroll', onScroll, { passive: true });
   onScroll();
+
+  // счётчик корзины
+  const paintCart = () => $$('[data-cart-count]').forEach((el) => { const n = cartCount(); el.textContent = n || ''; el.hidden = !n; });
+  addEventListener('uyqy:cart', paintCart);
+  addEventListener('storage', paintCart);
+  paintCart();
+
+  // «Магазин»: категории и модели
+  const shopBtn = $('#shop-btn'), mega = $('#mega');
+  const setMega = (open) => { shopBtn.setAttribute('aria-expanded', String(open)); mega.hidden = !open; document.body.classList.toggle('mega-open', open); };
+  shopBtn.addEventListener('click', () => setMega(mega.hidden));
+  document.addEventListener('click', (e) => { if (!mega.hidden && !e.target.closest('.shop-dd')) setMega(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !mega.hidden) { setMega(false); shopBtn.focus(); } });
+  mega.addEventListener('click', (e) => { if (e.target.closest('a')) setMega(false); });
 
   // выпадающее меню «О матрасах»
   $$('.dd').forEach((dd) => {
@@ -62,6 +72,7 @@ export function initLayout() {
     else { menu.classList.remove('on'); lenis?.start(); setTimeout(() => { if (!menu.classList.contains('on')) menu.hidden = true; }, 350); }
   };
   burger.addEventListener('click', () => setMenu(burger.getAttribute('aria-expanded') !== 'true'));
+  $('[data-menu]')?.addEventListener('click', () => setMenu(burger.getAttribute('aria-expanded') !== 'true'));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('menu-open')) { setMenu(false); burger.focus(); } });
   menu.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
 
