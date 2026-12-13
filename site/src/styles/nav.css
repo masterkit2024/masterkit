@@ -1,6 +1,6 @@
 /* Шапка как у больших магазинов: всегда видна, кнопка «Магазин» с каталогом, корзина, «Собрать матрас».
    На телефоне снизу — панель вкладок. Подключается после home.css и pages.css. */
-:root { --hdr: 68px; --head: #4a1824; }
+:root { --hdr: 68px; --head: #5e0617; }
 
 /* заголовки — бордовые на светлом фоне */
 .paper h2, .page-head h1, .model-buy h1, .inner main > .sec h2, .step-h, .sec-head h2 { color: var(--head); }
@@ -34,7 +34,7 @@
 .mega-in { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.4rem; padding: 1.6rem 1.8rem 1.8rem; }
 .mega-col { display: grid; align-content: start; gap: 0.1rem; }
 .mega-col a { text-decoration: none; padding: 0.42rem 0.6rem; margin: 0 -0.6rem; border-radius: 8px; font-size: 0.95rem; display: flex; justify-content: space-between; gap: 0.6rem; }
-.mega-col a:hover { background: rgba(91, 30, 42, 0.08); color: var(--bordo); }
+.mega-col a:hover { background: rgba(116, 7, 29, 0.08); color: var(--bordo); }
 .mega-col a small { color: var(--ink-3); }
 .mega-col .mega-cap { font-weight: 700; font-size: 1rem; color: var(--head); margin-bottom: 0.3rem; }
 .mega-side { border-left: 1px solid var(--line); padding-left: 1.4rem; }
@@ -92,7 +92,7 @@
   .tabbar a, .tabbar button { position: relative; display: grid; justify-items: center; align-content: center; gap: 2px; font-size: 0.7rem; font-weight: 500; text-decoration: none; background: none; border: 0; color: inherit; cursor: pointer; padding: 0; }
   .tabbar [aria-current='page'] { color: var(--bordo); }
   .tabbar .tab-main { color: #fff; }
-  .tabbar .tab-main svg { width: 48px; height: 48px; padding: 11px; border-radius: 50%; background: var(--bordo); margin-top: -22px; box-shadow: 0 6px 16px rgba(91, 30, 42, 0.35); }
+  .tabbar .tab-main svg { width: 48px; height: 48px; padding: 11px; border-radius: 50%; background: var(--bordo); margin-top: -22px; box-shadow: 0 6px 16px rgba(116, 7, 29, 0.35); }
   .tabbar .tab-main span { color: var(--bordo); }
   .tabbar .cart-n { top: 6px; right: calc(50% - 22px); }
   .menu { z-index: 25; }

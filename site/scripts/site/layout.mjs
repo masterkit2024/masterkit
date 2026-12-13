@@ -59,7 +59,7 @@ function header(p, current) {
     </div></div>
   <header class="hdr" id="top">
     <div class="hdr-main"><div class="hdr-row">
-      <a class="wordmark" href="${p}index.html" aria-label="${esc(BRAND.name)} — на главную">${esc(BRAND.name)}</a>
+      <a class="logo" href="${p}index.html" aria-label="${esc(BRAND.name)} — на главную"><img class="logo-mark" src="${p}brand/mark.png" alt="" width="70" height="64" /><img class="logo-word" src="${p}brand/word.png" alt="BALUYA" width="382" height="64" /></a>
       <div class="shop-dd">
         <button type="button" class="shop-btn" id="shop-btn" aria-expanded="false" aria-controls="mega"${current === 'catalog' ? ' data-current' : ''}>${I.shop}<span>Магазин</span></button>
         <div class="mega" id="mega" hidden>
@@ -98,8 +98,8 @@ function footer(p) {
     <div class="wrap">
       <div class="foot-grid">
         <div class="foot-brand">
-          <a class="wordmark" href="${p}index.html">UYQY</a>
-          <p class="foot-meaning">${esc(BRAND.name)} — ${esc(BRAND.meaning)}. ${esc(BRAND.tagline)}.</p>
+          <a class="logo logo-light" href="${p}index.html" aria-label="${esc(BRAND.name)}"><img class="logo-mark" src="${p}brand/mark-light.png" alt="" width="70" height="64" /><img class="logo-word" src="${p}brand/word-light.png" alt="BALUYA" width="382" height="64" /></a>
+          <p class="foot-meaning">${esc(BRAND.tagline)}. Собственное производство, ${esc(BRAND.city)}.</p>
           <a class="btn btn-line btn-sm" data-wa href="https://wa.me/${BRAND.whatsapp}" target="_blank" rel="noopener">Написать в WhatsApp</a>
         </div>
         ${FOOT.map(([cap, links]) => `<nav class="foot-col" aria-label="${cap}"><p class="foot-cap">${cap}</p>${links.map(([h, t]) => `<a href="${p}${h}">${t}</a>`).join('')}</nav>`).join('')}
@@ -108,7 +108,7 @@ function footer(p) {
           <a href="tel:${phone}">${esc(BRAND.phone)}</a>
           <span>${esc(BRAND.address)}</span>
           <span>${esc(BRAND.hours)}</span>
-          <a href="https://instagram.com/${esc(BRAND.instagram)}" target="_blank" rel="noopener">Instagram @${esc(BRAND.instagram)}</a>
+          ${BRAND.instagram ? `<a href="https://instagram.com/${esc(BRAND.instagram)}" target="_blank" rel="noopener">Instagram @${esc(BRAND.instagram)}</a>` : ''}
         </address>
       </div>
       <p class="foot-legal">© ${new Date().getFullYear()} ${esc(BRAND.name)}. Матрасы собственного производства, ${esc(BRAND.city)}.</p>
@@ -144,7 +144,8 @@ export function layout({ p = '', id, title, description, entry, bodyClass = 'inn
   <meta property="og:description" content="${esc(description)}" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="ru_RU" />
-  <link rel="icon" href="${p}logo.svg" type="image/svg+xml" />${noindex ? '\n  <meta name="robots" content="noindex, nofollow" />' : ''}
+  <link rel="icon" href="${p}brand/icon.png" type="image/png" />
+  <link rel="apple-touch-icon" href="${p}brand/icon.png" />${noindex ? '\n  <meta name="robots" content="noindex, nofollow" />' : ''}
 </head>
 <body class="${bodyClass}" data-page="${id}"${data}>
   ${bare ? '' : header(p, id)}

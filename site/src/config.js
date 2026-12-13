@@ -3,14 +3,13 @@
 // Цены самих матрасов считаются из себестоимости: data/costs.json + data/pricing.json.
 
 export const BRAND = {
-  name: 'UYQY',
-  meaning: 'ұйқы — «сон» по-казахски',
+  name: 'BALUYA',
   tagline: 'Матрасы, собранные под вас',
   city: 'Астана',
   address: 'г. Астана, адрес шоурума уточняется',
   phone: '+7 700 000 00 00',
   whatsapp: '77000000000', // номер без «+», для ссылки wa.me
-  instagram: 'uyqy.kz',
+  instagram: '', // ник в Instagram без @; пусто — ссылка не показывается
   hours: 'Ежедневно 10:00–20:00',
   productionDays: '3–5 рабочих дней',
   warrantyYears: 3,

@@ -134,13 +134,13 @@ export function pages() {
   // Главная
   add({
     id: 'home', file: 'index.html', entry: 'home', bodyClass: 'home',
-    title: 'UYQY — матрасы, сшитые под вас. Астана',
+    title: 'BALUYA — матрасы, сшитые под вас. Астана',
     description: 'Пружинные и беспружинные матрасы и топперы собственного производства в Астане. Любой размер и высота, 3D-конструктор и цена сразу.',
     body: (p) => `
     <section class="hero" id="hero" aria-labelledby="hero-h">
       <picture class="hero-img">
         <source media="(max-width: 820px)" srcset="${p}media/hero-960.jpg" />
-        <img src="${p}media/hero.jpg" alt="Матрас UYQY в утренней спальне" width="1920" height="1080" fetchpriority="high" />
+        <img src="${p}media/hero.jpg" alt="Матрас BALUYA в утренней спальне" width="1920" height="1080" fetchpriority="high" />
       </picture>
       <div class="hero-copy" id="hero-copy">
         <h1 id="hero-h"><span class="ln"><span>Матрас, сшитый</span></span><span class="ln"><span>под вашу ночь</span></span></h1>
@@ -201,8 +201,8 @@ export function pages() {
   // Каталог
   add({
     id: 'catalog', file: 'catalog.html', entry: 'catalog',
-    title: 'Магазин: матрасы и топперы — UYQY',
-    description: 'Все модели UYQY: пружинные, беспружинные матрасы и топперы. Жёсткость, высота, состав и цена за любой размер.',
+    title: 'Магазин: матрасы и топперы — BALUYA',
+    description: 'Все модели BALUYA: пружинные, беспружинные матрасы и топперы. Жёсткость, высота, состав и цена за любой размер.',
     body: (p) => `${pageHead(p, { title: 'Магазин', lead: `${MODELS.length} моделей собственного производства. Цена указана за 160×200 — любой размер, высоту и жёсткость настроите на странице модели или в 3D-конструкторе.` })}
     <section class="sec sec-tight">
       <div class="wrap">
@@ -235,7 +235,7 @@ export function pages() {
     const rel = others.length < 3 ? [...others, ...MODELS.filter((x) => x.base !== m.base).slice(0, 3 - others.length)] : others;
     add({
       id: 'catalog', file: `models/${m.slug}.html`, entry: 'model', p: '../', dataset: { model: m.slug },
-      title: `${m.name} — ${m.kind.toLowerCase()}${m.base === 'top' ? '' : ' матрас'}, любой размер | UYQY Астана`,
+      title: `${m.name} — ${m.kind.toLowerCase()}${m.base === 'top' ? '' : ' матрас'}, любой размер | BALUYA Астана`,
       description: `${m.name}: ${m.short} Цены за все размеры, состав, жёсткость. Шьём в Астане за ${BRAND.productionDays}.`,
       body: (p) => `<section class="model-hero">
       <div class="wrap">
@@ -294,7 +294,7 @@ export function pages() {
   // Корзина
   add({
     id: 'cart', file: 'cart.html', entry: 'cart',
-    title: 'Корзина — UYQY',
+    title: 'Корзина — BALUYA',
     description: 'Ваши матрасы и топперы: состав, размеры и цена. Заказ уходит менеджеру в WhatsApp.',
     body: (p) => `${pageHead(p, { title: 'Корзина', lead: 'Цены пересчитываются по актуальному прайсу. Заказ уходит менеджеру в WhatsApp — он подтвердит размеры и срок изготовления.' })}
     <section class="sec sec-tight">
@@ -316,18 +316,10 @@ export function pages() {
     </section>`,
   });
 
-  // Админка цен: служебная страница, в меню её нет
-  add({
-    id: 'admin', file: 'admin.html', entry: 'admin', noindex: true, bare: true, bodyClass: 'admin',
-    title: 'Цены сайта — управление',
-    description: 'Служебная страница.',
-    body: () => `<div class="adm" id="adm"></div>`,
-  });
-
   // Подбор
   add({
     id: 'podbor', file: 'podbor.html', entry: 'podbor',
-    title: 'Подбор матраса за 4 вопроса — UYQY',
+    title: 'Подбор матраса за 4 вопроса — BALUYA',
     description: 'Ответьте на 4 вопроса о том, как вы спите, и получите подходящую модель матраса с ценой.',
     body: (p) => `${pageHead(p, { title: 'Подбор матраса', lead: 'Четыре вопроса о том, как вы спите. В конце будет готовая конфигурация с ценой, её можно открыть в конструкторе.' })}
     <section class="sec sec-tight match">
@@ -339,7 +331,7 @@ export function pages() {
   // Калькулятор
   add({
     id: 'calculator', file: 'calculator.html', entry: 'calculator',
-    title: 'Калькулятор цены матраса — любой размер и высота | UYQY',
+    title: 'Калькулятор цены матраса — любой размер и высота | BALUYA',
     description: 'Цена матраса для любой ширины, длины и высоты от 8 до 40 см. Считается по расходу материалов, как на производстве.',
     body: (p) => `${pageHead(p, { title: 'Калькулятор цены', lead: 'Любой размер и любая высота от 8 до 40 см. Цена считается по расходу материалов, как на производстве.' })}
     <section class="sec sec-tight calc-sec">
@@ -373,7 +365,7 @@ export function pages() {
   // Сравнение
   add({
     id: 'compare', file: 'compare.html', entry: 'compare',
-    title: 'Сравнение матрасов — UYQY',
+    title: 'Сравнение матрасов — BALUYA',
     description: 'Сравните модели матрасов рядом: слои, жёсткость каждой стороны, состав и цена в выбранной ширине.',
     body: (p) => `${pageHead(p, { title: 'Сравнение моделей', lead: 'Поставьте модели рядом: слои, жёсткость каждой стороны, состав и цена в выбранной ширине.', aside: '<label class="cmp-w">Ширина <select id="cmp-w"></select></label>' })}
     <section class="sec sec-tight compare"><div class="wrap"><div id="cmp"></div></div></section>`,
@@ -382,8 +374,8 @@ export function pages() {
   // Что внутри и производство
   add({
     id: 'inside', file: 'inside.html', entry: 'inside', bodyClass: 'inner dark-top',
-    title: 'Что внутри матраса и как мы его шьём — UYQY',
-    description: 'Из чего состоит матрас UYQY: стёганый жаккард, ППУ, кокосовая койра, термовойлок, пружинный блок. Как шьём в цехе в Астане.',
+    title: 'Что внутри матраса и как мы его шьём — BALUYA',
+    description: 'Из чего состоит матрас BALUYA: стёганый жаккард, ППУ, кокосовая койра, термовойлок, пружинный блок. Как шьём в цехе в Астане.',
     body: (p) => `<div class="inside-top">${pageHead(p, { title: 'Что внутри', lead: 'Материалы, из которых собраны наши матрасы, и как мы их шьём.' })}</div>
     ${insideSection(p, { id: 'layers', eyebrow: 'Разрез', title: 'Девять слоёв пружинного матраса', more: false })}
     <div class="paper">
@@ -417,7 +409,7 @@ export function pages() {
   // Как выбрать
   add({
     id: 'guide', file: 'guide.html', entry: 'info',
-    title: 'Как выбрать матрас: жёсткость, высота, размер — UYQY',
+    title: 'Как выбрать матрас: жёсткость, высота, размер — BALUYA',
     description: 'Памятка по выбору матраса: жёсткость по позе сна, высота по весу, размер под кровать.',
     body: (p) => `${pageHead(p, { crumbs: [], title: 'Как выбрать матрас', lead: 'Короткая памятка, которую мы проговариваем в шоуруме. Если остались сомнения, пройдите подбор или напишите нам.', aside: `<a class="btn btn-dark" href="${p}podbor.html">Пройти подбор</a>` })}
     <section class="sec sec-tight guide">
@@ -467,7 +459,7 @@ export function pages() {
   // Доставка и оплата
   add({
     id: 'delivery', file: 'delivery.html', entry: 'info',
-    title: 'Доставка и оплата матрасов — UYQY',
+    title: 'Доставка и оплата матрасов — BALUYA',
     description: `Доставка матрасов по Астане бесплатно, по Казахстану — транспортной компанией. Рассрочка на ${INSTALLMENT.terms.join(', ')} месяцев.`,
     body: (p) => `${pageHead(p, { title: 'Доставка и оплата', lead: `Шьём под заказ за ${BRAND.productionDays}, затем привозим. По Астане — бесплатно.` })}
     <section class="sec sec-tight">
@@ -506,7 +498,7 @@ export function pages() {
   // Гарантия и уход
   add({
     id: 'warranty', file: 'warranty.html', entry: 'info',
-    title: 'Гарантия и уход за матрасом — UYQY',
+    title: 'Гарантия и уход за матрасом — BALUYA',
     description: `Гарантия ${BRAND.warrantyYears} года на пружинный блок и швы. Как ухаживать за матрасом, чтобы он служил дольше.`,
     body: (p) => `${pageHead(p, { title: 'Гарантия и уход', lead: `Гарантия ${BRAND.warrantyYears} года на пружинный блок и швы. И несколько простых правил, чтобы матрас служил дольше.` })}
     <section class="sec sec-tight">
@@ -558,7 +550,7 @@ export function pages() {
   ];
   add({
     id: 'faq', file: 'faq.html', entry: 'info',
-    title: 'Вопросы и ответы о матрасах — UYQY',
+    title: 'Вопросы и ответы о матрасах — BALUYA',
     description: 'Ответы на частые вопросы: цена, нестандартные размеры, сроки, доставка, рассрочка, гарантия.',
     body: (p) => `${pageHead(p, { title: 'Вопросы и ответы', lead: 'Не нашли ответ? Напишите нам — ответим в течение рабочего дня.', aside: waBtn() })}
     <section class="sec sec-tight faq">
@@ -569,8 +561,8 @@ export function pages() {
   // Отзывы
   add({
     id: 'reviews', file: 'reviews.html', entry: 'reviews',
-    title: 'Отзывы покупателей — UYQY',
-    description: 'Отзывы покупателей матрасов UYQY.',
+    title: 'Отзывы покупателей — BALUYA',
+    description: 'Отзывы покупателей матрасов BALUYA.',
     body: (p) => `${pageHead(p, { title: 'Отзывы' })}
     <section class="sec sec-tight">
       <div class="wrap">
@@ -587,14 +579,14 @@ export function pages() {
   // О нас
   add({
     id: 'about', file: 'about.html', entry: 'info', bodyClass: 'inner dark-top',
-    title: 'О нас — UYQY, матрасы из Астаны',
-    description: 'UYQY — матрасное ателье в Астане. Шьём пружинные и беспружинные матрасы под заказ.',
+    title: 'О нас — BALUYA, матрасы из Астаны',
+    description: 'BALUYA — матрасное ателье в Астане. Шьём пружинные и беспружинные матрасы под заказ.',
     body: (p) => `<section class="about-hero">
       <img src="${p}media/hero.jpg" alt="" width="1920" height="1080" />
       <div class="wrap about-hero-in">
         <nav class="crumbs" aria-label="Вы здесь"><a href="${p}index.html">Главная</a><span aria-hidden="true">/</span><span aria-current="page">О нас</span></nav>
-        <h1>ұйқы — «сон»</h1>
-        <p class="sec-lead">UYQY — матрасное ателье в ${esc(BRAND.city === 'Астана' ? 'Астане' : BRAND.city)}. Мы шьём матрасы под заказ: под вашу кровать, ваш вес и привычки.</p>
+        <h1>Матрасы BALUYA</h1>
+        <p class="sec-lead">BALUYA — матрасное ателье в ${esc(BRAND.city === 'Астана' ? 'Астане' : BRAND.city)}. Мы шьём матрасы под заказ: под вашу кровать, ваш вес и привычки.</p>
       </div>
     </section>
     <div class="paper">
@@ -614,15 +606,15 @@ export function pages() {
   // Контакты
   add({
     id: 'contacts', file: 'contacts.html', entry: 'info',
-    title: 'Контакты и шоурум — UYQY Астана',
-    description: `Шоурум UYQY в Астане: адрес, телефон, WhatsApp, часы работы.`,
+    title: 'Контакты и шоурум — BALUYA Астана',
+    description: `Шоурум BALUYA в Астане: адрес, телефон, WhatsApp, часы работы.`,
     body: (p) => `${pageHead(p, { title: 'Контакты', lead: 'Приходите в шоурум полежать на матрасах или напишите — подберём модель по фото кровати.' })}
     <section class="sec sec-tight">
       <div class="wrap contacts-grid">
         <dl class="contacts">
           <div><dt>Телефон</dt><dd><a href="tel:${BRAND.phone.replace(/\s/g, '')}">${esc(BRAND.phone)}</a></dd></div>
           <div><dt>WhatsApp</dt><dd><a data-wa href="https://wa.me/${BRAND.whatsapp}" target="_blank" rel="noopener">Написать</a></dd></div>
-          <div><dt>Instagram</dt><dd><a href="https://instagram.com/${esc(BRAND.instagram)}" target="_blank" rel="noopener">@${esc(BRAND.instagram)}</a></dd></div>
+          ${BRAND.instagram ? `<div><dt>Instagram</dt><dd><a href="https://instagram.com/${esc(BRAND.instagram)}" target="_blank" rel="noopener">@${esc(BRAND.instagram)}</a></dd></div>` : ''}
           <div><dt>Шоурум</dt><dd>${esc(BRAND.address)}</dd></div>
           <div><dt>Часы работы</dt><dd>${esc(BRAND.hours)}</dd></div>
         </dl>
@@ -637,7 +629,7 @@ export function pages() {
   // Оптом
   add({
     id: 'opt', file: 'opt.html', entry: 'opt',
-    title: 'Матрасы оптом для гостиниц, хостелов и маркетплейсов — UYQY',
+    title: 'Матрасы оптом для гостиниц, хостелов и маркетплейсов — BALUYA',
     description: 'Матрасы и топперы оптом от производителя в Астане: для гостиниц, хостелов, арендных квартир, общежитий и продавцов на маркетплейсах.',
     body: (p) => `${pageHead(p, { title: 'Оптом и для бизнеса', lead: 'Шьём партии матрасов и топперов под ваши размеры: для гостиниц, хостелов, арендных квартир, общежитий и продавцов на маркетплейсах.' })}
     <section class="sec sec-tight">

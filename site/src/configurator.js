@@ -661,7 +661,7 @@ $('#snap').addEventListener('click', () => {
   const was = view.dims; view.dims = false; drawDims();
   a.href = stage.snapshot();
   view.dims = was;
-  a.download = `uyqy-${resolve(cfg).title.toLowerCase().replace(/\s+/g, '-')}-${cfg.w}x${cfg.l}.png`;
+  a.download = `baluya-${resolve(cfg).title.toLowerCase().replace(/\s+/g, '-')}-${cfg.w}x${cfg.l}.png`;
   a.click();
   toast('Картинка сохранена');
 });

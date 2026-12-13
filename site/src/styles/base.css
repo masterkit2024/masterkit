@@ -13,8 +13,8 @@
   --ink-3: #8f8b84;
   --line: rgba(22, 22, 22, 0.14);
   --line-2: rgba(22, 22, 22, 0.08);
-  --bordo: #5b1e2a;
-  --bordo-2: #7a2a39;
+  --bordo: #74071d;
+  --bordo-2: #8f1530;
   --night: #101113;
   --on-dark: #f1efea;
   --on-dark-2: rgba(241, 239, 234, 0.66);
@@ -136,3 +136,12 @@ small, .meta { font-size: 0.82rem; color: var(--ink-3); letter-spacing: 0.01em; 
 .btn { border-radius: 10px; }
 .chip { border-radius: 10px; }
 
+
+/* логотип BALUYA: знак и надпись */
+.logo { display: inline-flex; align-items: center; gap: 0.55rem; text-decoration: none; flex: none; }
+.logo img { display: block; width: auto; }
+.logo-mark { height: 40px; }
+.logo-word { height: 17px; }
+.foot .logo-mark { height: 48px; }
+.foot .logo-word { height: 20px; }
+@media (max-width: 760px) { .hdr .logo-mark { height: 34px; } .hdr .logo-word { height: 14px; } }
