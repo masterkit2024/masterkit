@@ -27,7 +27,7 @@ canvas#c { display: block; width: 540px; height: 960px; }
 <script src="fx_base.js"></script>
 
 <script src="nh.js"></script>
-<script>if (location.search.includes("test")) document.write("<script src=\"test.js\"><\/script>"); else document.write("<script src=\"clip.js\"><\/script><script src=\"main.js\"><\/script>");</script>
+<script>if (location.search.includes("thumb")) document.write("<script src=\"thumb.js\"><\/script>"); else if (location.search.includes("test")) document.write("<script src=\"test.js\"><\/script>"); else document.write("<script src=\"clip.js\"><\/script><script src=\"main.js\"><\/script>");</script>
 <script>
 const q = new URLSearchParams(location.search);
 READY.then(() => {
