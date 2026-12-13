@@ -356,3 +356,18 @@ input[type='range'] { width: 100%; accent-color: var(--bordo); height: 28px; }
 .cfg-head .logo-mark { height: 34px; }
 .cfg-head .logo-word { height: 14px; }
 @media (max-width: 900px) { .cfg-head .logo { display: none; } }
+
+/* телефон: шаги — кружки с номерами, название только у текущего шага (не налезают друг на друга) */
+@media (max-width: 900px) {
+  .steps { display: flex; justify-content: space-between; align-items: center; gap: 0.25rem; padding: 0.55rem 0.7rem; overflow: hidden; }
+  .steps button { flex-direction: row; flex: none; gap: 0.4rem; padding: 0.4rem; font-size: 0.86rem; }
+  .steps button:not([aria-current='step']) .t { display: none; }
+  .steps [aria-current='step'] { padding: 0.4rem 0.75rem 0.4rem 0.45rem; }
+  .steps .n { width: 28px; height: 28px; font-size: 0.8rem; }
+}
+@media (max-width: 900px) {
+  .steps { padding: 0.5rem 0.5rem; gap: 0.1rem; }
+  .steps button { padding: 0.3rem 0.2rem; min-width: 0; }
+  .steps [aria-current='step'] { padding: 0.3rem 0.6rem 0.3rem 0.3rem; font-size: 0.82rem; }
+  .steps .n { width: 26px; height: 26px; }
+}
