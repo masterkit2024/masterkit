@@ -8,26 +8,31 @@
   <meta name="description" content="Соберите матрас в 3D: основа, жёсткость, размер, ткань, цвет канта и вышивка. Цена считается сразу." />
   <meta name="theme-color" content="#efeeea" />
   <link rel="icon" href="./logo.svg" type="image/svg+xml" />
-  <script type="module" crossorigin src="./assets/configurator-sScuuLcP.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/catalog-4-hPPAAD.js">
-  <link rel="modulepreload" crossorigin href="./assets/mattress-B4htF1Dd.js">
-  <link rel="modulepreload" crossorigin href="./assets/ui-EwOSSPa7.js">
+  <script type="module" crossorigin src="./assets/configurator-CbA8Jm6G.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-P2Xu9kJm.js">
+  <link rel="modulepreload" crossorigin href="./assets/pricing-BEWZrQwB.js">
+  <link rel="modulepreload" crossorigin href="./assets/cart-CZWl_Iky.js">
+  <link rel="modulepreload" crossorigin href="./assets/mattress-0DjB--Nh.js">
+  <link rel="modulepreload" crossorigin href="./assets/ui-uPMLgBry.js">
   <link rel="modulepreload" crossorigin href="./assets/preload-helper-DUTjbZNf.js">
-  <link rel="modulepreload" crossorigin href="./assets/config-D1VPqPbk.js">
-  <link rel="modulepreload" crossorigin href="./assets/pricing-amIMFWFE.js">
-  <link rel="modulepreload" crossorigin href="./assets/compare-WSeu0Rx4.js">
-  <link rel="stylesheet" crossorigin href="./assets/catalog-BVjK81gx.css">
-  <link rel="stylesheet" crossorigin href="./assets/configurator-CxGehIFa.css">
+  <link rel="modulepreload" crossorigin href="./assets/compare-BjYxGtBQ.js">
+  <link rel="stylesheet" crossorigin href="./assets/pricing-DI3IEUPs.css">
+  <link rel="stylesheet" crossorigin href="./assets/cart-Ba7W-usB.css">
+  <link rel="stylesheet" crossorigin href="./assets/configurator-D551iGzj.css">
 </head>
 <body class="cfg-page">
   <header class="cfg-head">
-    <a class="wordmark" href="./" aria-label="UYQY — на главную">UYQY</a>
+    <div class="cfg-home">
+      <a class="cfg-back" href="./catalog.html" aria-label="Назад в каталог"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Каталог</span></a>
+      <a class="wordmark" href="./index.html" aria-label="UYQY — на главную">UYQY</a>
+    </div>
     <div class="cfg-title"><strong id="model-title">Элит</strong><span id="model-sub">Пружинный, 20 см</span></div>
     <div class="cfg-actions">
       <button class="link" id="t-compare" type="button">Сравнить модели</button>
       <button class="link" id="share" type="button">Поделиться</button>
       <button class="link" id="snap" type="button">Снимок</button>
-      <button class="btn btn-dark btn-sm" data-ar type="button"><span class="ar-long">В вашей комнате</span> <span class="ar-tag">AR</span></button>
+      <button class="btn btn-line btn-sm" data-ar type="button"><span class="ar-long">В вашей комнате</span> <span class="ar-tag">AR</span></button>
+      <a class="cart-link" href="./cart.html" aria-label="Корзина"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 4h2l2.2 11h11.3L21 7H7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="9" cy="19.5" r="1.5" fill="currentColor"/><circle cx="17" cy="19.5" r="1.5" fill="currentColor"/></svg><span class="cart-n" data-cart-count hidden></span></a>
     </div>
   </header>
 
@@ -43,6 +48,10 @@
       <p class="stage-hint" id="hint">Нажмите на ткань, кант или ручки, чтобы изменить их. Перетащите, чтобы повернуть.</p>
       <p class="stage-cap" id="stage-cap" aria-hidden="true"></p>
       <div class="loader" id="loader"><span></span>Собираем матрас</div>
+      <div class="zoom" role="group" aria-label="Масштаб">
+        <button type="button" data-zoom="1" aria-label="Приблизить">+</button>
+        <button type="button" data-zoom="-1" aria-label="Отдалить">−</button>
+      </div>
       <div class="toolbar" role="toolbar" aria-label="Вид">
         <button type="button" data-view="hero" aria-pressed="true">3/4</button>
         <button type="button" data-view="top" aria-pressed="false">Сверху</button>
@@ -67,7 +76,7 @@
           <span class="price-sub" id="price-sub"></span>
         </div>
         <div class="foot-btns">
-          <button class="btn btn-line btn-sm" id="prev" type="button">Назад</button>
+          <button class="btn btn-line" id="prev" type="button" aria-label="Назад"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Назад</span></button>
           <button class="btn btn-dark" id="next" type="button">Далее</button>
         </div>
       </footer>
@@ -86,6 +95,18 @@
       <button class="btn btn-bordo" value="send" type="submit">Отправить заказ в WhatsApp</button>
       <p class="order-fine">Оплата после согласования с менеджером. Доступна рассрочка.</p>
     </form>
+  </dialog>
+
+  <dialog class="order cart-sheet" id="cart-sheet" aria-labelledby="cart-sheet-h">
+    <div class="cart-sheet-in">
+      <button class="order-x" type="button" data-close aria-label="Закрыть">×</button>
+      <h2 id="cart-sheet-h">Добавлено в корзину</h2>
+      <p class="order-lead" id="cart-sheet-t"></p>
+      <div class="sum-actions">
+        <a class="btn btn-bordo" href="./cart.html">Перейти в корзину</a>
+        <button class="btn btn-line" type="button" data-close>Собрать ещё один</button>
+      </div>
+    </div>
   </dialog>
 
   <dialog class="sheet" id="compare" aria-labelledby="compare-h">

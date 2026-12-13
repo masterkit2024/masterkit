@@ -1,0 +1,39 @@
+{
+ "th": {
+  "fab": 1,
+  "coco": 1,
+  "mem": 3,
+  "lat": 2
+ },
+ "units": {
+  "spring12": 12480,
+  "spring14": 12480,
+  "spring17": 14040,
+  "felt": 962,
+  "frame": 2106,
+  "coco": 6240,
+  "foam": 78000,
+  "foamHard": 78000,
+  "memory": 234000,
+  "latex": 156000,
+  "fabSyn": 2028,
+  "fabJac": 2699,
+  "fabVis": 3588,
+  "band": 390,
+  "piping": 312,
+  "glue": 2340,
+  "elastic": 312,
+  "pack": 1950,
+  "workMat": 7800,
+  "workTop": 3900,
+  "prodMat": 6240,
+  "prodTop": 4680
+ },
+ "cat": {
+  "spr": 1,
+  "ppu": 1,
+  "top": 1.15
+ },
+ "roundTo": 1000,
+ "endWith": 900
+}
