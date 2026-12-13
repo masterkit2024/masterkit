@@ -64,7 +64,7 @@ export const DEFAULT_CONFIG = {
   handles: true,
   embroidery: '',
   flipped: false,
-  city: 'almaty',
+  city: 'astana',
   qty: 1,
   term: 12,
 };

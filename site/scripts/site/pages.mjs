@@ -93,7 +93,7 @@ const STEPS = [
   ['Собираете в 3D', 'Или присылаете размеры, и менеджер подберёт модель.'],
   ['Подтверждаем', 'Проверяем размер и состав, фиксируем цену и срок.'],
   ['Шьём', `Раскрой, сборка слоёв, стёжка чехла — ${BRAND.productionDays}.`],
-  ['Привозим', 'По Алматы бесплатно, по Казахстану транспортной компанией.'],
+  ['Привозим', 'По Астане бесплатно, по Казахстану транспортной компанией.'],
   ['Спите', `Гарантия ${BRAND.warrantyYears} года на пружинный блок и швы.`],
 ];
 const stepsSection = (title = 'От заказа до спальни') => `<section class="sec process" aria-labelledby="process-h">
@@ -134,8 +134,8 @@ export function pages() {
   // Главная
   add({
     id: 'home', file: 'index.html', entry: 'home', bodyClass: 'home',
-    title: 'UYQY — матрасы, сшитые под вас. Алматы',
-    description: 'Пружинные и беспружинные матрасы и топперы собственного производства в Алматы. Любой размер и высота, 3D-конструктор и цена сразу.',
+    title: 'UYQY — матрасы, сшитые под вас. Астана',
+    description: 'Пружинные и беспружинные матрасы и топперы собственного производства в Астане. Любой размер и высота, 3D-конструктор и цена сразу.',
     body: (p) => `
     <section class="hero" id="hero" aria-labelledby="hero-h">
       <picture class="hero-img">
@@ -145,7 +145,7 @@ export function pages() {
       <div class="hero-copy" id="hero-copy">
         <h1 id="hero-h"><span class="ln"><span>Матрас, сшитый</span></span><span class="ln"><span>под вашу ночь</span></span></h1>
         <div class="hero-foot">
-          <p class="hero-lead">Пружины, кокос и стёганый жаккард из нашего цеха в Алматы. Любой размер и высота: соберите матрас в 3D и сразу увидите цену.</p>
+          <p class="hero-lead">Пружины, кокос и стёганый жаккард из нашего цеха в Астане. Любой размер и высота: соберите матрас в 3D и сразу увидите цену.</p>
           <div class="hero-cta">
             <a class="btn btn-light" href="${p}configurator.html">Собрать в 3D</a>
             <a class="link link-light" href="${p}catalog.html">Смотреть каталог</a>
@@ -153,7 +153,7 @@ export function pages() {
         </div>
       </div>
       <ul class="hero-facts" aria-label="Коротко о нас">
-        <li>Шьём за ${BRAND.productionDays}</li><li>Гарантия ${BRAND.warrantyYears} года</li><li>Любой размер и высота от 8 до 40 см</li><li>Бесплатная доставка по Алматы</li>
+        <li>Шьём за ${BRAND.productionDays}</li><li>Гарантия ${BRAND.warrantyYears} года</li><li>Любой размер и высота от 8 до 40 см</li><li>Бесплатная доставка по Астане</li>
       </ul>
     </section>
 
@@ -235,8 +235,8 @@ export function pages() {
     const rel = others.length < 3 ? [...others, ...MODELS.filter((x) => x.base !== m.base).slice(0, 3 - others.length)] : others;
     add({
       id: 'catalog', file: `models/${m.slug}.html`, entry: 'model', p: '../', dataset: { model: m.slug },
-      title: `${m.name} — ${m.kind.toLowerCase()}${m.base === 'top' ? '' : ' матрас'}, любой размер | UYQY Алматы`,
-      description: `${m.name}: ${m.short} Цены за все размеры, состав, жёсткость. Шьём в Алматы за ${BRAND.productionDays}.`,
+      title: `${m.name} — ${m.kind.toLowerCase()}${m.base === 'top' ? '' : ' матрас'}, любой размер | UYQY Астана`,
+      description: `${m.name}: ${m.short} Цены за все размеры, состав, жёсткость. Шьём в Астане за ${BRAND.productionDays}.`,
       body: (p) => `<section class="model-hero">
       <div class="wrap">
         <nav class="crumbs" aria-label="Вы здесь"><a href="${p}index.html">Главная</a><span aria-hidden="true">/</span><a href="${p}catalog.html">Магазин</a><span aria-hidden="true">/</span><a href="${p}catalog.html#base=${m.base}">${BASE_NAME[m.base]}</a><span aria-hidden="true">/</span><span aria-current="page">${m.name}</span></nav>
@@ -254,7 +254,7 @@ export function pages() {
               <a class="btn btn-dark" id="m-3d" href="${p}configurator.html">Изменить в 3D</a>
               <a class="btn btn-line" id="m-wa" data-wa href="https://wa.me/${BRAND.whatsapp}" target="_blank" rel="noopener">Заказать в WhatsApp</a>
             </div>
-            <ul class="model-facts"><li>Шьём за ${BRAND.productionDays}</li><li>Гарантия ${BRAND.warrantyYears} года</li><li>Доставка по Алматы бесплатно</li></ul>
+            <ul class="model-facts"><li>Шьём за ${BRAND.productionDays}</li><li>Гарантия ${BRAND.warrantyYears} года</li><li>Доставка по Астане бесплатно</li></ul>
           </div>
         </div>
       </div>
@@ -383,7 +383,7 @@ export function pages() {
   add({
     id: 'inside', file: 'inside.html', entry: 'inside', bodyClass: 'inner dark-top',
     title: 'Что внутри матраса и как мы его шьём — UYQY',
-    description: 'Из чего состоит матрас UYQY: стёганый жаккард, ППУ, кокосовая койра, термовойлок, пружинный блок. Как шьём в цехе в Алматы.',
+    description: 'Из чего состоит матрас UYQY: стёганый жаккард, ППУ, кокосовая койра, термовойлок, пружинный блок. Как шьём в цехе в Астане.',
     body: (p) => `<div class="inside-top">${pageHead(p, { title: 'Что внутри', lead: 'Материалы, из которых собраны наши матрасы, и как мы их шьём.' })}</div>
     ${insideSection(p, { id: 'layers', eyebrow: 'Разрез', title: 'Девять слоёв пружинного матраса', more: false })}
     <div class="paper">
@@ -397,7 +397,7 @@ export function pages() {
       </section>
       <section class="sec">
         <div class="wrap">
-          <header class="sec-head"><h2>Как мы шьём</h2><p class="sec-lead">Каждый матрас делаем под заказ в нашем цехе в Алматы.</p></header>
+          <header class="sec-head"><h2>Как мы шьём</h2><p class="sec-lead">Каждый матрас делаем под заказ в нашем цехе в Астане.</p></header>
           <ol class="steps-line">
             <li><h3>Раскрой</h3><p>Режем ППУ, кокос и войлок точно под ваш размер.</p></li>
             <li><h3>Сборка</h3><p>Склеиваем слои вокруг пружинного блока или ППУ-основы.</p></li>
@@ -468,8 +468,8 @@ export function pages() {
   add({
     id: 'delivery', file: 'delivery.html', entry: 'info',
     title: 'Доставка и оплата матрасов — UYQY',
-    description: `Доставка матрасов по Алматы бесплатно, по Казахстану — транспортной компанией. Рассрочка на ${INSTALLMENT.terms.join(', ')} месяцев.`,
-    body: (p) => `${pageHead(p, { title: 'Доставка и оплата', lead: `Шьём под заказ за ${BRAND.productionDays}, затем привозим. По Алматы — бесплатно.` })}
+    description: `Доставка матрасов по Астане бесплатно, по Казахстану — транспортной компанией. Рассрочка на ${INSTALLMENT.terms.join(', ')} месяцев.`,
+    body: (p) => `${pageHead(p, { title: 'Доставка и оплата', lead: `Шьём под заказ за ${BRAND.productionDays}, затем привозим. По Астане — бесплатно.` })}
     <section class="sec sec-tight">
       <div class="wrap info-grid">
         <div><h2 class="h-sm">Доставка</h2></div>
@@ -547,7 +547,7 @@ export function pages() {
     ['Цена на сайте окончательная?', 'Да. Цена считается по расходу материалов для вашего размера и высоты. Для нестандартного размера менеджер ещё раз проверит замеры, но цена без вашего согласия не вырастет.'],
     ['Можно сделать матрас под нестандартную кровать?', `Да, любая ширина от ${SIZES.custom.minW} до ${SIZES.custom.maxW} см и длина от ${SIZES.custom.minL} до ${SIZES.custom.maxL} см. Цену сразу покажут <a href="calculator.html">калькулятор</a> и конструктор.`],
     ['А нестандартную высоту?', 'Да. Пружинный — от 14 до 40 см, беспружинный — от 8 до 40 см, топпер — от 2 до 10 см. Обычно 20–25 см. Пружинный блок подбираем по высоте: 12, 14 или 17 см.'],
-    ['Сколько ждать?', `Шьём за ${BRAND.productionDays}, по Алматы привозим за 1–2 дня после изготовления. Сроки по другим городам — на странице <a href="delivery.html">доставки</a>.`],
+    ['Сколько ждать?', `Шьём за ${BRAND.productionDays}, по Астане привозим за 1–2 дня после изготовления. Сроки по другим городам — на странице <a href="delivery.html">доставки</a>.`],
     ['Как посмотреть матрас у себя в комнате?', 'В конструкторе нажмите «В вашей комнате». На iPhone и Android с поддержкой AR матрас встанет на пол в натуральную величину, вокруг него можно обойти.'],
     ['Чем пружинный матрас отличается от беспружинного?', 'Пружинный выше, лучше держит вес и края, хорошо вентилируется. Беспружинный — монолит из ППУ: легче, бесшумный, удобен для детей, дачи и раскладных кроватей.'],
     ['Зачем нужен топпер?', 'Топпер — тонкий матрас 2–8 см поверх основного. Он делает жёсткий матрас мягче, выравнивает продавленный диван и продлевает жизнь старого матраса.'],
@@ -587,14 +587,14 @@ export function pages() {
   // О нас
   add({
     id: 'about', file: 'about.html', entry: 'info', bodyClass: 'inner dark-top',
-    title: 'О нас — UYQY, матрасы из Алматы',
-    description: 'UYQY — матрасное ателье в Алматы. Шьём пружинные и беспружинные матрасы под заказ.',
+    title: 'О нас — UYQY, матрасы из Астаны',
+    description: 'UYQY — матрасное ателье в Астане. Шьём пружинные и беспружинные матрасы под заказ.',
     body: (p) => `<section class="about-hero">
       <img src="${p}media/hero.jpg" alt="" width="1920" height="1080" />
       <div class="wrap about-hero-in">
         <nav class="crumbs" aria-label="Вы здесь"><a href="${p}index.html">Главная</a><span aria-hidden="true">/</span><span aria-current="page">О нас</span></nav>
         <h1>ұйқы — «сон»</h1>
-        <p class="sec-lead">UYQY — матрасное ателье в ${esc(BRAND.city === 'Алматы' ? 'Алматы' : BRAND.city)}. Мы шьём матрасы под заказ: под вашу кровать, ваш вес и привычки.</p>
+        <p class="sec-lead">UYQY — матрасное ателье в ${esc(BRAND.city === 'Астана' ? 'Астане' : BRAND.city)}. Мы шьём матрасы под заказ: под вашу кровать, ваш вес и привычки.</p>
       </div>
     </section>
     <div class="paper">
@@ -614,8 +614,8 @@ export function pages() {
   // Контакты
   add({
     id: 'contacts', file: 'contacts.html', entry: 'info',
-    title: 'Контакты и шоурум — UYQY Алматы',
-    description: `Шоурум UYQY в ${BRAND.city}: адрес, телефон, WhatsApp, часы работы.`,
+    title: 'Контакты и шоурум — UYQY Астана',
+    description: `Шоурум UYQY в Астане: адрес, телефон, WhatsApp, часы работы.`,
     body: (p) => `${pageHead(p, { title: 'Контакты', lead: 'Приходите в шоурум полежать на матрасах или напишите — подберём модель по фото кровати.' })}
     <section class="sec sec-tight">
       <div class="wrap contacts-grid">
@@ -638,7 +638,7 @@ export function pages() {
   add({
     id: 'opt', file: 'opt.html', entry: 'opt',
     title: 'Матрасы оптом для гостиниц, хостелов и маркетплейсов — UYQY',
-    description: 'Матрасы и топперы оптом от производителя в Алматы: для гостиниц, хостелов, арендных квартир, общежитий и продавцов на маркетплейсах.',
+    description: 'Матрасы и топперы оптом от производителя в Астане: для гостиниц, хостелов, арендных квартир, общежитий и продавцов на маркетплейсах.',
     body: (p) => `${pageHead(p, { title: 'Оптом и для бизнеса', lead: 'Шьём партии матрасов и топперов под ваши размеры: для гостиниц, хостелов, арендных квартир, общежитий и продавцов на маркетплейсах.' })}
     <section class="sec sec-tight">
       <div class="wrap">
@@ -654,7 +654,7 @@ export function pages() {
       <div class="wrap info-grid">
         <div><h2 class="h-sm">Почему с нами удобно</h2></div>
         <ul class="ticks ticks-big">
-          <li>Своё производство в Алматы — любые размеры и высоты, без наценки посредников.</li>
+          <li>Своё производство в Астане — любые размеры и высоты, без наценки посредников.</li>
           <li>Цена считается по расходу материалов, расчёт партии — за один день.</li>
           <li>Модели можно посмотреть и проверить в шоуруме до заказа партии.</li>
           <li>Оплату, документы и график поставок обсуждаем индивидуально.</li>

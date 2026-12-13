@@ -6,8 +6,8 @@ export const BRAND = {
   name: 'UYQY',
   meaning: 'ұйқы — «сон» по-казахски',
   tagline: 'Матрасы, собранные под вас',
-  city: 'Алматы',
-  address: 'г. Алматы, адрес шоурума уточняется',
+  city: 'Астана',
+  address: 'г. Астана, адрес шоурума уточняется',
   phone: '+7 700 000 00 00',
   whatsapp: '77000000000', // номер без «+», для ссылки wa.me
   instagram: 'uyqy.kz',
@@ -74,18 +74,18 @@ export const OPTIONS = {
 };
 
 export const DELIVERY = [
-  { id: 'almaty', name: 'Алматы', price: 0, note: 'Бесплатно, 1–2 дня после изготовления' },
-  { id: 'astana', name: 'Астана', price: 7000, note: '3–5 дней' },
+  { id: 'astana', name: 'Астана', price: 0, note: 'Бесплатно, 1–2 дня после изготовления' },
+  { id: 'almaty', name: 'Алматы', price: 7000, note: '3–5 дней' },
   { id: 'shymkent', name: 'Шымкент', price: 7000, note: '3–5 дней' },
   { id: 'karaganda', name: 'Караганда', price: 8000, note: '3–6 дней' },
   { id: 'other', name: 'Другой город', price: null, note: 'Стоимость рассчитает менеджер' },
-  { id: 'pickup', name: 'Самовывоз', price: 0, note: 'Со склада в Алматы' },
+  { id: 'pickup', name: 'Самовывоз', price: 0, note: 'Со склада в Астане' },
 ];
 
 export const INSTALLMENT = { terms: [3, 6, 12, 24], rate: { 3: 0, 6: 0, 12: 0, 24: 0.09 } };
 
 // Отзывы покупателей. Раздел на главной появится, когда здесь будут реальные отзывы.
-// Пример: { name: 'Айгерим, Алматы', model: 'Элит 30', text: 'Спим третий месяц…', date: '2026-11' }
+// Пример: { name: 'Айгерим, Астана', model: 'Элит 30', text: 'Спим третий месяц…', date: '2026-11' }
 export const REVIEWS = [];
 
 // Фото производства и шоурума: положите файлы в public/photos и перечислите здесь.

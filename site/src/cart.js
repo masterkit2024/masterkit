@@ -15,7 +15,7 @@ export const cartCount = () => cartItems().reduce((s, x) => s + x.qty, 0);
 
 // Позиция корзины: конфигурация и её описание. Цена пересчитывается при каждом открытии корзины.
 export function addToCart(cfg, qty = cfg.qty || 1) {
-  const c = { ...resolve(cfg).cfg, qty: 1, city: 'almaty', term: 12 };
+  const c = { ...resolve(cfg).cfg, qty: 1, city: 'astana', term: 12 };
   const id = encodeConfig(c);
   const list = cartItems();
   const hit = list.find((x) => x.id === id);

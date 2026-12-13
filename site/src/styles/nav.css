@@ -141,3 +141,7 @@
   .cart-side { position: static; }
 }
 .hdr .shop-btn svg { width: 20px; height: 20px; } @media (max-width: 760px) { .hdr .burger { display: none; } }
+/* «Магазин» не наезжает на соседний пункт меню */
+.hdr .hdr-main .hdr-row { gap: 1.1rem; }
+.shop-btn { height: 42px; padding: 0 1rem 0 0.85rem; font-size: 0.94rem; }
+.hdr .top-nav { justify-content: flex-start; margin-left: 0.8rem; }
