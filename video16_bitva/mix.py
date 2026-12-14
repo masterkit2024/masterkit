@@ -38,8 +38,11 @@ for lid, (a, b) in SP.items():
 sf.write(os.path.join(ST, 'vox.wav'), vox.astype(np.float32), SR)
 
 # ---------- music ----------
-song = load(os.path.join(D, '..', 'video13_voyna', 'media', 'music.mp3'))
-SONG_DROP = 22.215; MIN = MK['HUDDLE'] + .3; GL = MK['GLITCH']
+song = load(os.path.join(M, 'music2', 'track.mp3'))
+old = load(os.path.join(D, '..', 'video13_voyna', 'media', 'music.mp3'))
+rms = lambda x: np.sqrt(np.mean(x ** 2))
+song *= rms(old[:, T(22.3):T(40)]) / rms(song[:, T(46.5):T(64)])
+SONG_DROP = 46.39; MIN = DROP - 10.75; GL = MK['GLITCH']
 ofs = SONG_DROP - (DROP - MIN)
 mus = np.zeros((2, N)); seg = song[:, T(ofs):T(ofs) + (N - T(MIN))]; mus[:, T(MIN):T(MIN) + seg.shape[1]] = seg
 low = lpf(mus, 380, 4)
