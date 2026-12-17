@@ -16,7 +16,7 @@ import { BRAND, SIZES, FABRICS, PATTERNS, COLORS, PIPING, OPTIONS, DELIVERY, INS
 import { BASES, PRESETS, presetsOf, presetById, MATERIALS, DEFAULT_CONFIG, FIRM, SPR, LIM, normalize, resolve, heightRange, encodeConfig, decodeConfig, firmnessLabel, sideOf, parseSide, composition } from './catalog.js';
 import { quote, fmt, basePrice, minPrice } from './pricing.js';
 import { addToCart, cartCount } from './cart.js';
-import { esc, stackSVG, firmMeter, countTo, toast } from './ui.js';
+import { esc, stackSVG, layerCut, firmMeter, countTo, toast } from './ui.js';
 
 const $ = (s) => document.querySelector(s);
 const STEPS = [
@@ -310,7 +310,7 @@ function renderModel() {
   <div class="list">${presetsOf(cfg.base).map((p) => {
     const x = resolve({ ...DEFAULT_CONFIG, base: p.base, model: p.id, height: p.H, a: null, b: null, firmFoam: null });
     return `<button type="button" class="row" data-model="${p.id}" aria-pressed="${cfg.model === p.id}">
-      ${stackSVG(x.layers, { w: 64, h: p.base === 'top' ? 14 : 30, label: p.name })}
+      ${layerCut(x, { labels: false })}
       <span><span class="row-t">${p.name}<small> · ${p.H} см</small></span><span class="row-n">${p.note}${p.kg ? ` · до ${p.kg.split('–')[1]} кг` : ''}</span></span>
       <span class="row-p">от ${fmt(minPrice(p.id))}</span>
     </button>`;

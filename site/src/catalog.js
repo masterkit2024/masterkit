@@ -102,7 +102,7 @@ export function heightRange(cfg) {
 // Жёсткость стороны по шкале 1–10 и её название по количеству кокоса
 function sideFirm(base, s, firmFoam) {
   const x = parseSide(s);
-  let n = (base === 'top' ? 3 : 4) + x.k * 2 + (firmFoam ? 1.5 : 0) - (x.m ? 1.5 : 0) - (x.l ? 0.5 : 0);
+  let n = (base === 'top' ? 3 : 4) + x.k * 2 + (firmFoam ? 1.5 : 0) - (x.p ? 1 : 0) - (x.m ? 1.5 : 0) - (x.l ? 0.5 : 0);
   return clamp(Math.round(n), 1, 10);
 }
 export const firmName = (s) => FIRM[Math.min(3, parseSide(s).k)];
@@ -125,10 +125,11 @@ export function resolve(cfg) {
 
 export function firmnessLabel(n) {
   if (n <= 3) return 'мягкая';
-  if (n <= 5) return 'низкая';
-  if (n <= 7) return 'средняя';
-  if (n <= 8) return 'выше средней';
-  return 'жёсткая';
+  if (n <= 4) return 'средне-мягкая';
+  if (n <= 5) return 'средняя';
+  if (n <= 6) return 'выше средней';
+  if (n <= 7) return 'жёсткая';
+  return 'очень жёсткая';
 }
 
 // Состав словами: «кокос 1 · ППУ 5 · пружины 14 …» сверху вниз

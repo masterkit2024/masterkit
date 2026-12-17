@@ -367,7 +367,7 @@ export function pages() {
     id: 'compare', file: 'compare.html', entry: 'compare',
     title: 'Сравнение матрасов — BALUYA',
     description: 'Сравните модели матрасов рядом: слои, жёсткость каждой стороны, состав и цена в выбранной ширине.',
-    body: (p) => `${pageHead(p, { title: 'Сравнение моделей', lead: 'Поставьте модели рядом: слои, жёсткость каждой стороны, состав и цена в выбранной ширине.', aside: '<label class="cmp-w">Ширина <select id="cmp-w"></select></label>' })}
+    body: (p) => `${pageHead(p, { title: 'Сравнение моделей', lead: 'Поставьте модели рядом: какой жёстче, кому подойдёт, плюсы и минусы, что внутри и цена в выбранной ширине.', aside: '<label class="cmp-w">Ширина <select id="cmp-w"></select></label>' })}
     <section class="sec sec-tight compare"><div class="wrap"><div id="cmp"></div></div></section>`,
   });
 

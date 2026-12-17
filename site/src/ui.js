@@ -33,6 +33,20 @@ export function stackSVG(layers, { w = 132, h = 58, cover = true, label = '' } =
   return `<svg class="stack" viewBox="0 ${(h - H).toFixed(1)} ${w} ${H.toFixed(1)}" width="${w}" height="${H.toFixed(1)}" role="img" aria-label="${esc(label || 'Состав слоёв')}" preserveAspectRatio="none">${out}</svg>`;
 }
 
+// Разрез матраса: полосы слоёв с понятными подписями (сверху вниз)
+const LY_NAME = { coir: 'Кокос', foam: 'Поролон', memory: 'Мемори', latex: 'Латекс', felt: 'Войлок', springs: 'Пружины' };
+export function layerCut(r, { labels = true } = {}) {
+  const rows = [{ type: 'cover', cm: 1, name: 'Чехол' }];
+  for (const l of [...r.layers].reverse()) {
+    if (l.cm < 0.05) continue;
+    rows.push({ type: l.type, cm: l.type === 'springs' ? (r.spring || l.cm) : l.cm, name: l.type === 'foam' && l.density ? 'Жёсткий поролон' : LY_NAME[l.type] });
+  }
+  if (r.cfg.base !== 'top') rows.push({ type: 'cover', cm: 1, name: 'Чехол' });
+  const cm = (x) => String(Math.round(x * 10) / 10).replace('.', ',');
+  return `<div class="lcut${labels ? '' : ' lcut-mini'}" role="img" aria-label="Слои сверху вниз: ${esc(rows.map((x) => `${x.name} ${cm(x.cm)} см`).join(', '))}">${rows.map((x) =>
+    `<div class="lc-row" style="--cm:${x.cm}"><span class="lc-b ly-${x.type}${x.type === 'foam' && x.name !== 'Поролон' ? ' ly-hard' : ''}"></span>${labels ? `<span class="lc-t">${x.name}<small>${cm(x.cm)} см</small></span>` : ''}</div>`).join('')}</div>`;
+}
+
 export function firmMeter(n, caption) {
   return `<div class="firm" role="img" aria-label="${esc(caption)}: ${n} из 10, ${firmnessLabel(n)}">
     <span class="firm-cap">${esc(caption)}</span>
