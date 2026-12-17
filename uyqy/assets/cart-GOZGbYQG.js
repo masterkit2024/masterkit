@@ -1,17 +1,17 @@
-import"./modulepreload-polyfill-P2Xu9kJm.js";import{a as e,i as t,t as n}from"./layout-BPGwbzkh.js";import{a as r,f as i,i as a,l as o,m as s,o as c,r as l,s as u}from"./cart-DLYyvEHA.js";import{a as d,i as f,n as p}from"./ui-DnMSNjZL.js";import{r as m}from"./models-iskt0Mrq.js";e();var h=n(`#cart-list`),g=n(`#cart-form`);function _(){let e=l();n(`#cart-side`).hidden=!e.length,e.length?(h.innerHTML=e.map(e=>{let n=r(e),i=m(e.cfg.model);return`<article class="cart-item">
-      <a class="cart-art" href="${t(e.cfg)}" aria-label="Открыть в конструкторе">${i?`<img src="media/models/${i.slug}.jpg" alt="" width="240" height="170" loading="lazy" />`:f(n.r.layers,{w:120,h:50})}</a>
+import"./modulepreload-polyfill-P2Xu9kJm.js";import{a as e,i as t,t as n}from"./layout-CxaRUMEY.js";import{a as r,f as i,i as a,l as o,m as s,o as c,r as l,s as u}from"./cart-C7SmPydj.js";import{a as d,n as f,o as p}from"./ui-CceDgGaq.js";import{r as m}from"./models-BOo3_GFv.js";e();var h=n(`#cart-list`),g=n(`#cart-form`);function _(){let e=l();n(`#cart-side`).hidden=!e.length,e.length?(h.innerHTML=e.map(e=>{let n=r(e),i=m(e.cfg.model);return`<article class="cart-item">
+      <a class="cart-art" href="${t(e.cfg)}" aria-label="Открыть в конструкторе">${i?`<img src="media/models/${i.slug}.jpg" alt="" width="240" height="170" loading="lazy" />`:d(n.r.layers,{w:120,h:50})}</a>
       <div class="cart-info">
-        <h3>${p(n.title)}</h3>
-        <p class="cart-sub">${p(n.sub)}</p>
-        <p class="cart-desc">${p(n.text)}</p>
-        <div class="cart-acts"><a class="link" href="${t(e.cfg)}">Изменить в 3D</a><button type="button" class="link" data-del="${p(e.id)}">Удалить</button></div>
+        <h3>${f(n.title)}</h3>
+        <p class="cart-sub">${f(n.sub)}</p>
+        <p class="cart-desc">${f(n.text)}</p>
+        <div class="cart-acts"><a class="link" href="${t(e.cfg)}">Изменить в 3D</a><button type="button" class="link" data-del="${f(e.id)}">Удалить</button></div>
       </div>
       <div class="cart-qty">
-        <span class="stepper"><button type="button" data-q="${p(e.id)}" data-d="-1" aria-label="Меньше">−</button><output>${e.qty}</output><button type="button" data-q="${p(e.id)}" data-d="1" aria-label="Больше">+</button></span>
+        <span class="stepper"><button type="button" data-q="${f(e.id)}" data-d="-1" aria-label="Меньше">−</button><output>${e.qty}</output><button type="button" data-q="${f(e.id)}" data-d="1" aria-label="Больше">+</button></span>
         <b class="cart-price">${o(n.unit*e.qty)}</b>${e.qty>1?`<small>${o(n.unit)} за шт</small>`:``}
       </div>
     </article>`}).join(``)+`<button type="button" class="link cart-clear" data-clear>Очистить корзину</button>`,y()):h.innerHTML=`<div class="cart-empty"><h2>В корзине пока пусто</h2><p>Выберите модель в магазине или соберите свой матрас в 3D.</p>
       <div class="hero-cta"><a class="btn btn-bordo" href="catalog.html">В магазин</a><a class="btn btn-line" href="configurator.html">Собрать в 3D</a></div></div>`}function v(){let e=l(),t=e.reduce((e,t)=>e+r(t).unit*t.qty,0),n=s.find(e=>e.id===g.city.value)||s[0];return{items:e,goods:t,city:n,total:t+(n.price||0),n:e.reduce((e,t)=>e+t.qty,0)}}function y(){let e=v();n(`#cart-sum`).innerHTML=`<li><span>Товары, ${e.n} шт</span><b>${o(e.goods)}</b></li>
-    <li><span>Доставка: ${p(e.city.name)}</span><b>${e.city.price===null?`по запросу`:e.city.price?o(e.city.price):`бесплатно`}</b></li>
+    <li><span>Доставка: ${f(e.city.name)}</span><b>${e.city.price===null?`по запросу`:e.city.price?o(e.city.price):`бесплатно`}</b></li>
     <li class="cart-total"><span>Итого</span><b>${o(e.total)}</b></li>`}h.addEventListener(`click`,e=>{let t=e.target.closest(`button`);if(t){if(t.dataset.q){let e=l().find(e=>e.id===t.dataset.q);u(e.id,e.qty+ +t.dataset.d)}t.dataset.del&&c(t.dataset.del),`clear`in t.dataset&&confirm(`Очистить корзину?`)&&a(),_()}}),g.city.addEventListener(`change`,y),g.addEventListener(`submit`,e=>{e.preventDefault();let t=v(),n=[`Здравствуйте! Хочу оформить заказ с сайта:`,...t.items.map((e,t)=>{let n=r(e);return`${t+1}. ${n.title} — ${n.text}. ${e.qty} шт × ${o(n.unit)} = ${o(n.unit*e.qty)}`}),`Товары: ${o(t.goods)}`,`Доставка: ${t.city.name}${t.city.price?` — ${o(t.city.price)}`:t.city.price===0?` — бесплатно`:` — по запросу`}`,`Итого: ${o(t.total)}`,``,`Имя: ${g.name.value}`,`Телефон: ${g.phone.value}`,g.note.value?`Комментарий: ${g.note.value}`:``].filter(e=>e!==``).join(`
-`);window.open(`https://wa.me/${i.whatsapp}?text=${encodeURIComponent(n)}`,`_blank`,`noopener`),d(`Открываем WhatsApp`)}),_();
+`);window.open(`https://wa.me/${i.whatsapp}?text=${encodeURIComponent(n)}`,`_blank`,`noopener`),p(`Открываем WhatsApp`)}),_();
