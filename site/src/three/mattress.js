@@ -296,34 +296,27 @@ export class Mattress extends THREE.Group {
       this.shell.add(zip, pull);
     }
     if (s.handles && !thin) {
-      // ручки для переворота: лента 4 см вдоль обеих длинных сторон,
-      // пришита в трёх местах — между ними две петли под руку
-      const len = Math.max(0.4, L - 0.36), hw = 0.02, n = 80;
+      // ручки для переворота: вертикальные ленты 4 см на боковине,
+      // по две на каждой длинной стороне; в середине лента отходит — под руку
+      const hw = 0.02, y0 = 0.012, y1 = H - 0.012, n = 40;
       const pos = [], uv = [], idx = [];
       for (let i = 0; i <= n; i++) {
-        const t = i / n, z = -len / 2 + t * len;
-        const out = 0.0015 + 0.011 * Math.pow(Math.sin(2 * Math.PI * t), 2);
-        pos.push(out, -hw, z, out, hw, z);
-        uv.push(t * len * 12, 0, t * len * 12, 1);
-        if (i < n) { const k = i * 2; idx.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); }
+        const t = i / n, y = y0 + t * (y1 - y0);
+        const out = BULGE * Math.sin(Math.PI * (y / H)) + 0.0015 + 0.012 * Math.pow(Math.sin(Math.PI * t), 1.5);
+        pos.push(out, y, -hw, out, y, hw);
+        uv.push(0, t * (y1 - y0) * 12, 1, t * (y1 - y0) * 12);
+        if (i < n) { const k = i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
       }
       const strap = new THREE.BufferGeometry();
       strap.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
       strap.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
       strap.setIndex(idx);
       strap.computeVertexNormals();
-      const tack = new THREE.BoxGeometry(0.004, hw * 2 + 0.002, 0.018);
-      for (const sx of [-1, 1]) {
-        const g = new THREE.Group();
-        g.add(part(new THREE.Mesh(strap, this.m.strap), 'handles'));
-        for (const t of [0, 0.5, 1]) {
-          const bt = part(new THREE.Mesh(tack, this.m.strap), 'handles', false);
-          bt.position.set(0.001, 0, -len / 2 + t * len + (t === 0 ? 0.009 : t === 1 ? -0.009 : 0));
-          g.add(bt);
-        }
-        g.position.set(sx * (W / 2 + BULGE - 0.0005), H * 0.5, 0);
-        if (sx < 0) g.rotation.y = Math.PI;
-        this.shell.add(g);
+      for (const sx of [-1, 1]) for (const z of [-L * 0.25, L * 0.25]) {
+        const h = part(new THREE.Mesh(strap, this.m.strap), 'handles');
+        h.position.set(sx * (W / 2 - 0.0005), 0, z);
+        if (sx < 0) h.rotation.y = Math.PI;
+        this.shell.add(h);
       }
     }
     if (s.embroidery) {
