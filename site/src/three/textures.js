@@ -338,22 +338,38 @@ export function contactShadow(aspect = 1) {
   });
 }
 
-export function embroideryTexture(text, color = '#c9a24e') {
-  const [c, ctx] = canvas(1024, 160);
+export function embroideryTexture(text, color = '#c9a24e', aspect = 5) {
+  // этикетка: тканая основа, строчка по краю, вышитый текст
+  const W = 1024, H = Math.max(120, Math.round(W / aspect));
+  const [c, ctx] = canvas(W, H);
+  const rgb = new THREE.Color(color);
+  const dark = rgb.r * 0.3 + rgb.g * 0.59 + rgb.b * 0.11 < 0.45;
+  const bg = dark ? '#f2eee5' : '#25262c';
+  const r = H * 0.14;
+  ctx.fillStyle = bg;
+  ctx.beginPath(); ctx.roundRect(2, 2, W - 4, H - 4, r); ctx.fill();
+  // фактура ткани
+  ctx.globalAlpha = 0.07; ctx.strokeStyle = dark ? '#000' : '#fff'; ctx.lineWidth = 1;
+  for (let y = 4; y < H; y += 3) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+  ctx.globalAlpha = 1;
+  // строчка по краю
+  const m = H * 0.12;
+  ctx.setLineDash([H * 0.06, H * 0.04]); ctx.lineWidth = Math.max(2, H * 0.018); ctx.strokeStyle = color;
+  ctx.beginPath(); ctx.roundRect(m, m, W - 2 * m, H - 2 * m, r * 0.6); ctx.stroke(); ctx.setLineDash([]);
   if (text) {
-    ctx.font = '500 92px "Noto Serif Display Variable", "Noto Serif Display", Georgia, serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.strokeStyle = 'rgba(0,0,0,0.35)';
-    ctx.lineWidth = 5;
-    ctx.strokeText(text, 512, 86);
-    ctx.fillStyle = color;
-    ctx.fillText(text, 512, 82);
-    ctx.globalCompositeOperation = 'source-atop';
-    ctx.strokeStyle = 'rgba(255,255,255,0.25)';
-    ctx.lineWidth = 2;
-    for (let x = -160; x < 1024; x += 6) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 160, 160); ctx.stroke(); }
-    ctx.globalCompositeOperation = 'source-over';
+    let fs = H * 0.5;
+    ctx.font = `500 ${fs}px "Noto Serif Display Variable", "Noto Serif Display", Georgia, serif`;
+    const tw = ctx.measureText(text).width, max = W - 4 * m;
+    if (tw > max) { fs *= max / tw; ctx.font = `500 ${fs}px "Noto Serif Display Variable", "Noto Serif Display", Georgia, serif`; }
+    const [tc, tx] = canvas(W, H);
+    tx.font = ctx.font; tx.textAlign = 'center'; tx.textBaseline = 'middle';
+    tx.fillStyle = color; tx.fillText(text, W / 2, H / 2 + 2);
+    tx.globalCompositeOperation = 'source-atop';
+    tx.strokeStyle = 'rgba(255,255,255,0.22)'; tx.lineWidth = 2;
+    for (let x = -H; x < W; x += 5) { tx.beginPath(); tx.moveTo(x, 0); tx.lineTo(x + H, H); tx.stroke(); }
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillText(text, W / 2 + 2, H / 2 + 4);
+    ctx.drawImage(tc, 0, 0);
   }
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;

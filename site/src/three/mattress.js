@@ -187,6 +187,7 @@ export class Mattress extends THREE.Group {
       pipe: new THREE.MeshPhysicalMaterial({ roughness: 0.55, sheen: 0.6, sheenRoughness: 0.4, normalMap: pipingNormal(), normalScale: new THREE.Vector2(0.8, 0.8) }),
       zip: new THREE.MeshStandardMaterial({ color: 0x2a2c31, roughness: 0.35, metalness: 0.6 }),
       emb: new THREE.MeshStandardMaterial({ transparent: true, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2 }),
+      strap: new THREE.MeshPhysicalMaterial({ roughness: 0.7, sheen: 0.5, sheenRoughness: 0.5, normalMap: pipingNormal(), normalScale: new THREE.Vector2(0.5, 0.5), side: THREE.DoubleSide }),
       metal: new THREE.MeshStandardMaterial({ color: 0xc3c8d0, roughness: 0.32, metalness: 1 }),
     };
     this.layerMat = {
@@ -200,14 +201,14 @@ export class Mattress extends THREE.Group {
     this.target = { fabric: new THREE.Color(), pipe: new THREE.Color() };
     this.clipLocal = [new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0), new THREE.Plane(new THREE.Vector3(0, 0, -1), 0)];
     this.clipWorld = this.clipLocal.map((p) => p.clone());
-    for (const k of ['fabric', 'side', 'pipe', 'zip', 'emb']) { this.m[k].clippingPlanes = this.clipWorld; this.m[k].clipIntersection = true; }
+    for (const k of ['fabric', 'side', 'pipe', 'zip', 'emb', 'strap']) { this.m[k].clippingPlanes = this.clipWorld; this.m[k].clipIntersection = true; }
   }
 
   // state: { w, l, h (см), layers, color, piping, fabric:{sheen, rough}, pattern, zipper, handles, embroidery, cut, flipped, thin }
   set(s) {
     const prev = this.state;
     this.state = s;
-    const geomKey = JSON.stringify([s.w, s.l, s.h, s.layers, s.zipper, s.handles, s.cut, !!s.embroidery]);
+    const geomKey = JSON.stringify([s.w, s.l, s.h, s.layers, s.zipper, s.handles, s.cut, s.embroidery || '']);
     if (!prev || prev.geomKey !== geomKey) {
       s.geomKey = geomKey;
       const sizeChanged = prev && (prev.w !== s.w || prev.l !== s.l || prev.h !== s.h);
@@ -230,11 +231,12 @@ export class Mattress extends THREE.Group {
     this.m.fabric.roughness = s.fabric?.rough ?? 0.82;
     this.m.fabric.sheenColor = new THREE.Color(s.color).lerp(new THREE.Color(0xffffff), 0.55);
     this.m.side.sheenColor = this.m.fabric.sheenColor;
-    if (!prev || prev.embroidery !== s.embroidery || prev.piping !== s.piping) {
-      this.m.emb.map?.dispose();
-      this.m.emb.map = embroideryTexture(s.embroidery, s.piping);
+    if (prev && prev.piping !== s.piping && s.embroidery && this.m.emb.map) {
+      this.m.emb.map.dispose();
+      this.m.emb.map = embroideryTexture(s.embroidery, s.piping, this.m.emb.map.image.width / this.m.emb.map.image.height);
       this.m.emb.needsUpdate = true;
     }
+    this.m.strap.color.set(s.piping);
     this.flipTarget = s.flipped ? 1 : 0;
   }
 
@@ -294,21 +296,45 @@ export class Mattress extends THREE.Group {
       this.shell.add(zip, pull);
     }
     if (s.handles && !thin) {
-      const loop = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
-        new THREE.Vector3(0, 0, -0.07), new THREE.Vector3(0.02, 0, -0.05), new THREE.Vector3(0.028, 0, 0),
-        new THREE.Vector3(0.02, 0, 0.05), new THREE.Vector3(0, 0, 0.07)]), 24, 0.009, 8, false);
-      loop.scale(1, 0.4, 1);
-      for (const sx of [-1, 1]) for (const z of [-L * 0.24, L * 0.24]) {
-        const h = part(new THREE.Mesh(loop, this.m.pipe), 'handles');
-        h.position.set(sx * (W / 2 + BULGE - 0.002), H * 0.5, z);
-        if (sx < 0) h.rotation.y = Math.PI;
-        this.shell.add(h);
+      // ручки для переворота: лента 4 см вдоль обеих длинных сторон,
+      // пришита в трёх местах — между ними две петли под руку
+      const len = Math.max(0.4, L - 0.36), hw = 0.02, n = 80;
+      const pos = [], uv = [], idx = [];
+      for (let i = 0; i <= n; i++) {
+        const t = i / n, z = -len / 2 + t * len;
+        const out = 0.0015 + 0.011 * Math.pow(Math.sin(2 * Math.PI * t), 2);
+        pos.push(out, -hw, z, out, hw, z);
+        uv.push(t * len * 12, 0, t * len * 12, 1);
+        if (i < n) { const k = i * 2; idx.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); }
+      }
+      const strap = new THREE.BufferGeometry();
+      strap.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      strap.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+      strap.setIndex(idx);
+      strap.computeVertexNormals();
+      const tack = new THREE.BoxGeometry(0.004, hw * 2 + 0.002, 0.018);
+      for (const sx of [-1, 1]) {
+        const g = new THREE.Group();
+        g.add(part(new THREE.Mesh(strap, this.m.strap), 'handles'));
+        for (const t of [0, 0.5, 1]) {
+          const bt = part(new THREE.Mesh(tack, this.m.strap), 'handles', false);
+          bt.position.set(0.001, 0, -len / 2 + t * len + (t === 0 ? 0.009 : t === 1 ? -0.009 : 0));
+          g.add(bt);
+        }
+        g.position.set(sx * (W / 2 + BULGE - 0.0005), H * 0.5, 0);
+        if (sx < 0) g.rotation.y = Math.PI;
+        this.shell.add(g);
       }
     }
     if (s.embroidery) {
-      const eh = Math.min(0.056, H * 0.5), ew = eh * 6.4;
+      // вышивка — на нашитой этикетке на торце в ногах
+      const eh = Math.min(0.075, H * 0.55);
+      const ew = Math.min(0.5, Math.max(0.2, eh * (1.4 + 0.42 * [...s.embroidery].length)), W * 0.7);
+      this.m.emb.map?.dispose();
+      this.m.emb.map = embroideryTexture(s.embroidery, s.piping, ew / eh);
+      this.m.emb.needsUpdate = true;
       const emb = part(new THREE.Mesh(new THREE.PlaneGeometry(ew, eh), this.m.emb), 'embroidery', false);
-      emb.position.set(0, H * 0.5, L / 2 + BULGE + 0.0012);
+      emb.position.set(0, H * 0.5, L / 2 + BULGE + 0.0015);
       this.shell.add(emb);
     }
 
