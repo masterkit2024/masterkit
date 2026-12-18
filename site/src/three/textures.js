@@ -338,39 +338,45 @@ export function contactShadow(aspect = 1) {
   });
 }
 
-export function embroideryTexture(text, color = '#c9a24e', aspect = 5) {
-  // этикетка: тканая основа, строчка по краю, вышитый текст
-  const W = 1024, H = Math.max(120, Math.round(W / aspect));
+export function embroideryTexture(text, color = '#c9a24e', aspect = 1) {
+  // тканая этикетка, вшитая в шов: сверху полоса бренда, ниже вышитое имя
+  const W = 1024, H = Math.round(W / aspect);
   const [c, ctx] = canvas(W, H);
-  const rgb = new THREE.Color(color);
-  const dark = rgb.r * 0.3 + rgb.g * 0.59 + rgb.b * 0.11 < 0.45;
-  const bg = dark ? '#f2eee5' : '#25262c';
-  const r = H * 0.14;
-  ctx.fillStyle = bg;
-  ctx.beginPath(); ctx.roundRect(2, 2, W - 4, H - 4, r); ctx.fill();
-  // фактура ткани
-  ctx.globalAlpha = 0.07; ctx.strokeStyle = dark ? '#000' : '#fff'; ctx.lineWidth = 1;
-  for (let y = 4; y < H; y += 3) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+  ctx.fillStyle = '#f7f6f2'; ctx.fillRect(0, 0, W, H);
+  // фактура сатина
+  ctx.globalAlpha = 0.06; ctx.strokeStyle = '#000'; ctx.lineWidth = 1;
+  for (let y = 2; y < H; y += 3) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
   ctx.globalAlpha = 1;
-  // строчка по краю
-  const m = H * 0.12;
-  ctx.setLineDash([H * 0.06, H * 0.04]); ctx.lineWidth = Math.max(2, H * 0.018); ctx.strokeStyle = color;
-  ctx.beginPath(); ctx.roundRect(m, m, W - 2 * m, H - 2 * m, r * 0.6); ctx.stroke(); ctx.setLineDash([]);
+  // полоса бренда
+  const band = H * 0.3;
+  ctx.fillStyle = '#74071d'; ctx.fillRect(0, 0, W, band);
+  ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = `600 ${band * 0.42}px "Noto Serif Display Variable", "Noto Serif Display", Georgia, serif`;
+  ctx.fillText('BALUYA', W / 2, band * 0.56);
+  // тень от шва сверху
+  const g = ctx.createLinearGradient(0, 0, 0, band * 0.35);
+  g.addColorStop(0, 'rgba(0,0,0,0.35)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, band * 0.35);
   if (text) {
-    let fs = H * 0.5;
-    ctx.font = `500 ${fs}px "Noto Serif Display Variable", "Noto Serif Display", Georgia, serif`;
-    const tw = ctx.measureText(text).width, max = W - 4 * m;
-    if (tw > max) { fs *= max / tw; ctx.font = `500 ${fs}px "Noto Serif Display Variable", "Noto Serif Display", Georgia, serif`; }
+    const hex = new THREE.Color(color).getHex(THREE.SRGBColorSpace);
+    const thread = (((hex >> 16) & 255) * 0.3 + ((hex >> 8) & 255) * 0.59 + (hex & 255) * 0.11) / 255 > 0.5 ? '#74071d' : color;
+    let fs = (H - band) * 0.42;
+    const font = (f) => `500 ${f}px "Noto Serif Display Variable", "Noto Serif Display", Georgia, serif`;
+    ctx.font = font(fs);
+    const max = W * 0.84, tw = ctx.measureText(text).width;
+    if (tw > max) { fs *= max / tw; ctx.font = font(fs); }
+    const cy = band + (H - band) / 2;
     const [tc, tx] = canvas(W, H);
     tx.font = ctx.font; tx.textAlign = 'center'; tx.textBaseline = 'middle';
-    tx.fillStyle = color; tx.fillText(text, W / 2, H / 2 + 2);
+    tx.fillStyle = thread; tx.fillText(text, W / 2, cy);
     tx.globalCompositeOperation = 'source-atop';
-    tx.strokeStyle = 'rgba(255,255,255,0.22)'; tx.lineWidth = 2;
+    tx.strokeStyle = 'rgba(255,255,255,0.25)'; tx.lineWidth = 2;
     for (let x = -H; x < W; x += 5) { tx.beginPath(); tx.moveTo(x, 0); tx.lineTo(x + H, H); tx.stroke(); }
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillText(text, W / 2 + 2, H / 2 + 4);
+    ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillText(text, W / 2 + 2, cy + 3);
     ctx.drawImage(tc, 0, 0);
   }
+  // мягкий край ткани
+  ctx.strokeStyle = 'rgba(0,0,0,0.12)'; ctx.lineWidth = 4; ctx.strokeRect(2, 2, W - 4, H - 4);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;

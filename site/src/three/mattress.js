@@ -320,14 +320,18 @@ export class Mattress extends THREE.Group {
       }
     }
     if (s.embroidery) {
-      // вышивка — на нашитой этикетке на торце в ногах
-      const eh = Math.min(0.075, H * 0.55);
-      const ew = Math.min(0.5, Math.max(0.2, eh * (1.4 + 0.42 * [...s.embroidery].length)), W * 0.7);
+      // вышивка — на тканой этикетке, вшитой в верхний шов торца в ногах
+      const eh = Math.min(0.1, H * 0.62);
+      const ew = Math.min(0.24, Math.max(0.085, eh * (0.35 + 0.16 * [...s.embroidery].length)));
       this.m.emb.map?.dispose();
       this.m.emb.map = embroideryTexture(s.embroidery, s.piping, ew / eh);
       this.m.emb.needsUpdate = true;
       const emb = part(new THREE.Mesh(new THREE.PlaneGeometry(ew, eh), this.m.emb), 'embroidery', false);
-      emb.position.set(0, H * 0.5, L / 2 + BULGE + 0.0015);
+      // верх вшит в шов под кантом, низ лежит на выпуклой боковине
+      const yTop = H - 0.002, yBot = yTop - eh;
+      const zTop = PIPE_R * 0.6, zBot = BULGE * Math.sin(Math.PI * (yBot / H)) + 0.003;
+      emb.position.set(0, (yTop + yBot) / 2, L / 2 + (zTop + zBot) / 2);
+      emb.rotation.x = Math.atan2(zTop - zBot, eh);
       this.shell.add(emb);
     }
 
