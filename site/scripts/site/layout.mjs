@@ -49,7 +49,6 @@ function header(p, current) {
   const mob = NAV.map((n) => n.children
     ? `<p class="menu-cap">${n.label}</p>${n.children.map(link).join('')}`
     : link(n)).join('');
-  const mega = CATS.map(([base, name, href]) => `<div class="mega-col"><a class="mega-cap" href="${p}${href}">${name}</a>${MODELS.filter((m) => m.base === base).map((m) => `<a href="${p}models/${m.slug}.html">${m.name}<small>${m.H} см</small></a>`).join('')}</div>`).join('');
   const phone = BRAND.phone.replace(/\s/g, '');
   return `<a class="skip" href="#main">К содержанию</a>
   <div class="hdr-util"><div class="hdr-row">
@@ -60,14 +59,7 @@ function header(p, current) {
   <header class="hdr" id="top">
     <div class="hdr-main"><div class="hdr-row">
       <a class="logo" href="${p}index.html" aria-label="${esc(BRAND.name)} — на главную"><img class="logo-mark" src="${p}brand/mark.png" alt="" width="70" height="64" /><img class="logo-word" src="${p}brand/word.png" alt="BALUYA" width="382" height="64" /></a>
-      <div class="shop-dd">
-        <button type="button" class="shop-btn" id="shop-btn" aria-expanded="false" aria-controls="mega"${current === 'catalog' ? ' data-current' : ''}>${I.shop}<span>Магазин</span></button>
-        <div class="mega" id="mega" hidden>
-          <div class="mega-in">${mega}
-            <div class="mega-col mega-side"><a class="mega-cap" href="${p}catalog.html">Все модели</a><a href="${p}configurator.html">Собрать свой в 3D</a><a href="${p}podbor.html">Подбор за 4 вопроса</a><a href="${p}compare.html">Сравнить модели</a><a href="${p}calculator.html">Калькулятор цены</a></div>
-          </div>
-        </div>
-      </div>
+      <a class="shop-btn" href="${p}catalog.html"${current === 'catalog' ? ' aria-current="page"' : ''}>${I.shop}<span>Магазин</span></a>
       <nav class="top-nav" aria-label="Основное меню">${desk}</nav>
       <div class="top-end">
         <a class="cart-link" href="${p}cart.html" aria-label="Корзина"${current === 'cart' ? ' aria-current="page"' : ''}>${I.cart}<span class="cart-t">Корзина</span><span class="cart-n" data-cart-count hidden></span></a>

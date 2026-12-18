@@ -44,14 +44,6 @@ export function initLayout() {
   addEventListener('storage', paintCart);
   paintCart();
 
-  // «Магазин»: категории и модели
-  const shopBtn = $('#shop-btn'), mega = $('#mega');
-  const setMega = (open) => { shopBtn.setAttribute('aria-expanded', String(open)); mega.hidden = !open; document.body.classList.toggle('mega-open', open); };
-  shopBtn.addEventListener('click', () => setMega(mega.hidden));
-  document.addEventListener('click', (e) => { if (!mega.hidden && !e.target.closest('.shop-dd')) setMega(false); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !mega.hidden) { setMega(false); shopBtn.focus(); } });
-  mega.addEventListener('click', (e) => { if (e.target.closest('a')) setMega(false); });
-
   // выпадающее меню «О матрасах»
   $$('.dd').forEach((dd) => {
     const btn = $('.dd-btn', dd);
